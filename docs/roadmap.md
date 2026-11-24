@@ -11,12 +11,14 @@ Done:
 - Placeholder page at `/` reporting database reachability
 - `docker-compose.yml`, `.env.example`, agent docs
 
-Remaining (need the owner):
-- Install Docker and confirm `/` reports "connected" locally
-- First commit and push to `git@github.com:alesmit/xigua.git`
-- Railway project: app service from GitHub + Postgres service, with
-  `DATABASE_URL` referencing the Postgres service; confirm the Railway URL
-  reports "connected"
+- Docker (OrbStack) installed; `/` reports "connected" locally
+- Pushed to `git@github.com:alesmit/xigua.git`
+- Railway project with app and Postgres services, `DATABASE_URL` set as a
+  reference, public domain generated
+
+Remaining:
+- Confirm https://xigua-production.up.railway.app reports "connected" after
+  the build fix (`allowBuilds` for esbuild) is deployed
 
 ## 2. Google sign-in — not started
 

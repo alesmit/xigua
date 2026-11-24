@@ -92,5 +92,11 @@ docker-compose.yml   local Postgres only
 
 - Railway builds and deploys the app service from GitHub on every push to
   `main`, using its default builder (no Dockerfile).
+- Railway project `spectacular-connection`, environment `production`, with
+  two services: `xigua` (the app) and `Postgres`. Public URL:
+  https://xigua-production.up.railway.app
+- pnpm fails the Railway install if a dependency's install script is neither
+  allowed nor denied. Every such package must be listed under `allowBuilds`
+  in `pnpm-workspace.yaml` (currently `esbuild`, needed by drizzle-kit).
 - From step 2 on, migrations run as the Railway pre-deploy command
   (`pnpm db:migrate`). Not configured yet because there are no migrations.
