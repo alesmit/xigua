@@ -49,8 +49,8 @@ style per voice, hence the `*_voice_style` columns.
 
 **No automated tests, no reviewer agents** (owner). Keeps token cost down.
 
-**Single package at the repository root** (agent). The owner said "monorepo
-+ monolith"; with one app, workspace tooling would be empty overhead.
+**Single package at the repository root** (agent). The owner said
+"monorepo + monolith"; with one app, workspace tooling would be empty overhead.
 
 **Docker only for local Postgres** (agent). The app runs directly with
 `pnpm dev`; Railway builds it with its default builder.
