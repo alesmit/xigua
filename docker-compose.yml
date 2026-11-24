@@ -1,0 +1,15 @@
+# Local development only. Production Postgres is a Railway service.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: xigua
+      POSTGRES_PASSWORD: xigua
+      POSTGRES_DB: xigua
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
