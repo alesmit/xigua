@@ -3,27 +3,32 @@
 The owner drives one step at a time and may reorder or change steps. Do not
 start a step until the owner asks for it.
 
-## 1. Project setup — in progress
+## 1. Project setup — done (2026-11-24)
 
 Done:
 - Next.js app scaffolded; lint, typecheck and build pass
 - Drizzle wired to Postgres (`src/db`), no tables yet
 - Placeholder page at `/` reporting database reachability
 - `docker-compose.yml`, `.env.example`, agent docs
-
 - Docker (OrbStack) installed; `/` reports "connected" locally
 - Pushed to `git@github.com:alesmit/xigua.git`
 - Railway project with app and Postgres services, `DATABASE_URL` set as a
   reference, public domain generated
 
+- https://xigua-production.up.railway.app reports "connected"
+
+## 2. Google sign-in — built, awaiting owner's test
+
+Done:
+- `users` table and first migration; Railway pre-deploy runs `pnpm db:migrate`
+- Sign-in flow (`arctic` + `jose`), allowlist, `/sign-in`, sign out
+- `/` requires sign-in
+- Google OAuth client created; Railway has `AUTH_GOOGLE_ID`,
+  `AUTH_GOOGLE_SECRET`, `ALLOWED_EMAILS`, `APP_URL`
+
 Remaining:
-- Confirm https://xigua-production.up.railway.app reports "connected" after
-  the build fix (`allowBuilds` for esbuild) is deployed
-
-## 2. Google sign-in — not started
-
-`users` table, first migration, Railway pre-deploy migrate command,
-allowlist. Needs a Google Cloud OAuth client.
+- Owner adds `AUTH_SECRET` on Railway
+- Owner signs in locally and on Railway to confirm
 
 ## 3. Sets page — not started
 

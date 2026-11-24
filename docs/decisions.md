@@ -54,3 +54,20 @@ style per voice, hence the `*_voice_style` columns.
 
 **Docker only for local Postgres** (agent). The app runs directly with
 `pnpm dev`; Railway builds it with its default builder.
+
+**Hand-written Google sign-in with `arctic` and `jose`, not Auth.js or
+Better Auth** (owner, on agent's recommendation). Auth.js v5 was still a
+beta in maintenance mode; Better Auth wants its own tables in its own shape.
+The hand-written flow is about 150 lines, fits the `users` table exactly and
+has no framework to break on Next upgrades. Cost: a second provider would
+mean more code.
+
+**Stateless session cookie, no sessions table** (agent). 30 days, signed
+JWT. Individual sessions cannot be revoked, but the allowlist is re-checked
+on every request, which covers the realistic case.
+
+**Pages guard themselves with `requireUser()`; no middleware/proxy** (agent).
+One obvious place for the check, next to the data access.
+
+**Sign-in page: centred card with a "Continue with Google" button; signed-in
+users land on `/`** (owner accepted agent's proposal).

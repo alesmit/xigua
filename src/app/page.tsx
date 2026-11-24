@@ -1,32 +1,30 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { requireUser } from "@/lib/auth";
+import { signOut } from "@/lib/auth/actions";
 
-// Placeholder page: proves the app and the database are connected.
-// Replaced when the real pages arrive (see docs/pages.md).
-async function DbStatus() {
-  await connection();
-  let ok = true;
-  try {
-    await db.execute(sql`select 1`);
-  } catch {
-    ok = false;
-  }
+// Placeholder home page until the sets page exists (see docs/pages.md).
+async function Account() {
+  const user = await requireUser();
   return (
-    <p className={ok ? "text-green-600" : "text-red-600"}>
-      Database: {ok ? "connected" : "unreachable"}
-    </p>
+    <>
+      <p>
+        Signed in as <span className="font-medium">{user.name ?? user.email}</span>
+      </p>
+      <form action={signOut}>
+        <button className="rounded-lg border border-neutral-300 px-4 py-2 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900">
+          Sign out
+        </button>
+      </form>
+    </>
   );
 }
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4">
       <h1 className="text-4xl font-semibold">西瓜 Xigua</h1>
-      <p className="text-neutral-500">Learn Chinese by listening.</p>
-      <Suspense fallback={<p className="text-neutral-400">Database: checking…</p>}>
-        <DbStatus />
+      <Suspense fallback={<p className="text-neutral-400">Loading…</p>}>
+        <Account />
       </Suspense>
     </main>
   );

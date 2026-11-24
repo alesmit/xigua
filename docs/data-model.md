@@ -1,7 +1,7 @@
 # Data model
 
-No tables exist yet. Each roadmap step adds the tables it needs. This is the
-agreed design; update it as tables are built or changed.
+Each roadmap step adds the tables it needs. Built so far: `users`. The rest
+is the agreed design; update it as tables are built or changed.
 
 ## Conventions
 
@@ -13,11 +13,11 @@ agreed design; update it as tables are built or changed.
   (the last two reference `users.id`).
 - Language-neutral names: `source` is English, `target` is Chinese.
 
-## `users` (step 2)
+## `users` (built)
 
 | Column | Notes |
 |---|---|
-| `email` | unique |
+| `email` | unique; text |
 | `name`, `image_url` | from Google |
 | `google_sub` | unique; Google's account ID |
 | `created_at`, `updated_at` | no `created_by`/`updated_by`: a user row is only written by that user's own sign-in |

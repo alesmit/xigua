@@ -21,8 +21,10 @@ unfamiliar API.
 
 ```
 src/app/        pages and layouts
-src/db/         index.ts (database client), schema.ts (tables)
-drizzle/        generated migrations (appears with the first table)
+src/app/api/auth/   Google sign-in start and callback route handlers
+src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut
+src/db/         index.ts (client), schema.ts (tables), migrate.mts (applies migrations)
+drizzle/        generated SQL migrations; commit them
 docs/           project documentation for agents
 docker-compose.yml   local Postgres only
 ```
@@ -34,15 +36,30 @@ docker-compose.yml   local Postgres only
 - The only route handlers will be the ones sign-in needs and the audio
   download.
 
-## Sign-in (step 2, not built)
+## Sign-in
 
-- Google sign-in only; no passwords.
-- Plan: Auth.js with stateless JWT-cookie sessions and no library-owned
-  tables. On sign-in the app creates or updates its own `users` row keyed by
-  Google's account ID. Confirm the library choice is still sensible when
-  step 2 starts.
-- `ALLOWED_EMAILS` (comma-separated) limits who may sign in. This protects
-  the speech quota.
+- Google sign-in only; no passwords. Hand-written flow using `arctic`
+  (Google OAuth with PKCE) and `jose` (signed JWT). No auth framework and no
+  library-owned tables.
+- Flow: `/sign-in` links to `GET /api/auth/google`, which stores a state and
+  PKCE verifier in 10-minute cookies and redirects to Google. Google returns
+  to `GET /api/auth/callback/google`, which verifies the state, exchanges
+  the code, requires a verified email on the allowlist, upserts the `users`
+  row by `google_sub`, sets the session cookie and redirects to `/`.
+- Session: an HS256 JWT signed with `AUTH_SECRET`, holding only the user's
+  `uuid`, in an httpOnly cookie named `session` that lasts 30 days. Stateless:
+  there is no sessions table.
+- `ALLOWED_EMAILS` (comma-separated) limits who may sign in; empty means
+  nobody. It protects the speech quota. It is re-checked on every request,
+  so removing an email locks that user out at once.
+- **Protecting pages and actions:** call `requireUser()` from
+  `src/lib/auth` at the top of every signed-in page component and server
+  action. It returns the `users` row or redirects to `/sign-in`. There is no
+  `proxy.ts`/middleware; do not rely on one.
+- Reading the session uses cookies, so (with `cacheComponents`) the
+  component that calls `requireUser()` must be inside `<Suspense>`.
+- The Google redirect address is built from `APP_URL`, not from the request,
+  because behind Railway's proxy the request URL is internal.
 
 ## Voices and speech (step 5, not built)
 
@@ -78,9 +95,11 @@ docker-compose.yml   local Postgres only
 
 | Variable | Needed from | Purpose |
 |---|---|---|
-| `DATABASE_URL` | step 1 | Postgres connection string |
-| `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | step 2 | Sign-in |
-| `ALLOWED_EMAILS` | step 2 | Who may sign in |
+| `DATABASE_URL` | built | Postgres connection string |
+| `APP_URL` | built | Public base URL, no trailing slash. Railway: `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
+| `AUTH_SECRET` | built | Signs the session cookie |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | built | Google OAuth client |
+| `ALLOWED_EMAILS` | built | Who may sign in |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | step 5 | Speech |
 | `STORAGE_DIR` | step 5 | Where audio is stored |
 
@@ -98,5 +117,10 @@ docker-compose.yml   local Postgres only
 - pnpm fails the Railway install if a dependency's install script is neither
   allowed nor denied. Every such package must be listed under `allowBuilds`
   in `pnpm-workspace.yaml` (currently `esbuild`, needed by drizzle-kit).
-- From step 2 on, migrations run as the Railway pre-deploy command
-  (`pnpm db:migrate`). Not configured yet because there are no migrations.
+- Migrations run as the Railway pre-deploy command (`pnpm db:migrate`), so a
+  deploy never serves against an out-of-date schema. The script
+  (`src/db/migrate.mts`) uses only `drizzle-orm`, not `drizzle-kit`.
+- The Google OAuth client (Google Cloud project `xigua`) lists two redirect
+  URIs: `http://localhost:3000/api/auth/callback/google` and
+  `https://xigua-production.up.railway.app/api/auth/callback/google`. A new
+  domain needs a new entry there.

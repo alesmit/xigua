@@ -5,7 +5,10 @@ ahead of time; record them here once built.
 
 | Path | Status | What it shows |
 |---|---|---|
-| `/` | Built (placeholder) | Product name and whether the database is reachable. Exists only to prove the setup works; to be replaced. |
-| Sign-in | Step 2 | Not designed yet |
+| `/sign-in` | Built | Centred card: product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
+| `/` | Built (placeholder) | Requires sign-in. Product name, "Signed in as <name>", Sign out button. To be replaced by the sets page. |
 | Sets list | Step 3 | Not designed yet |
 | Set detail (sentences and set parameters) | Step 4 | Not designed yet |
+
+Not pages: `GET /api/auth/google` and `GET /api/auth/callback/google` are
+the sign-in route handlers (see `architecture.md`).
