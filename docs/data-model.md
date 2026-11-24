@@ -1,6 +1,6 @@
 # Data model
 
-Each roadmap step adds the tables it needs. Built so far: `users`. The rest
+Each roadmap step adds the tables it needs. Built so far: `users`, `sets` (title and description only). The rest
 is the agreed design; update it as tables are built or changed.
 
 ## Conventions
@@ -22,7 +22,12 @@ is the agreed design; update it as tables are built or changed.
 | `google_sub` | unique; Google's account ID |
 | `created_at`, `updated_at` | no `created_by`/`updated_by`: a user row is only written by that user's own sign-in |
 
-## `sets` (step 3)
+## `sets` (built in part)
+
+Built: `user_id`, `title` (varchar 200), `description` (text, default
+empty), audit columns, index on `user_id`. `created_by`/`updated_by` are set
+to null if that user is deleted. The pause and voice columns below are
+**not built yet**; step 4 adds them.
 
 | Column | Notes |
 |---|---|

@@ -4,8 +4,10 @@
 
 - One Next.js application (App Router, React, TypeScript) at the repository
   root. No workspaces: there is one package.
-- Tailwind CSS v4. shadcn/ui components are added one at a time as pages
-  need them (none installed yet).
+- Tailwind CSS v4, hand-written. Shared button/input styles live in
+  `src/components/ui.ts`; dialogs use the native `<dialog>` element.
+  shadcn/ui was the plan but has not been needed so far; add it only if a
+  page needs components that are costly to hand-write.
 - Postgres, accessed with Drizzle ORM and the `postgres` driver. Migrations
   are SQL files in `drizzle/`, generated from `src/db/schema.ts`.
 - pnpm, Node 24.
@@ -20,7 +22,11 @@ unfamiliar API.
 ## Folder layout
 
 ```
-src/app/        pages and layouts
+src/app/            root layout, sign-in page
+src/app/(app)/      signed-in pages; layout.tsx is the shell (header)
+src/app/(app)/sets/ sets pages and actions.ts (server actions)
+src/components/     shared client components; ui.ts holds shared Tailwind class strings
+src/lib/sets.ts     set queries, always scoped to the owner
 src/app/api/auth/   Google sign-in start and callback route handlers
 src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut
 src/db/         index.ts (client), schema.ts (tables), migrate.mts (applies migrations)
@@ -31,8 +37,19 @@ docker-compose.yml   local Postgres only
 
 ## How data flows
 
-- Pages are server components that query the database directly.
-- Changes go through Server Actions. There is no REST or GraphQL API.
+- Pages are server components. They read through helpers in `src/lib`
+  (for example `src/lib/sets.ts`), which always filter by the signed-in user.
+- Changes go through Server Actions (`actions.ts` next to the pages). Every
+  action starts with `requireUser()` and scopes its query to that user.
+- Forms use `useActionState`; actions return `{ error }` or `{ saved }`.
+- Next keeps up to three recently visited pages mounted in the background
+  (React Activity), so client state such as form messages and typed input
+  survives navigating away and back. Forms must reset themselves when
+  hidden; copy the wrapper in `src/components/set-form.tsx`. See
+  `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`.
+- `pnpm typecheck` runs `next typegen` first, because pages use the
+  generated `PageProps<"/route">` types. If typecheck or build complains
+  about `.next/dev/types`, delete that folder (stale dev-server output). There is no REST or GraphQL API.
 - The only route handlers will be the ones sign-in needs and the audio
   download.
 

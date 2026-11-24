@@ -17,7 +17,7 @@ Done:
 
 - https://xigua-production.up.railway.app reports "connected"
 
-## 2. Google sign-in — built, awaiting owner's test
+## 2. Google sign-in — done (2026-11-24)
 
 Done:
 - `users` table and first migration; Railway pre-deploy runs `pnpm db:migrate`
@@ -26,13 +26,16 @@ Done:
 - Google OAuth client created; Railway has `AUTH_GOOGLE_ID`,
   `AUTH_GOOGLE_SECRET`, `ALLOWED_EMAILS`, `APP_URL`
 
-Remaining:
-- Owner adds `AUTH_SECRET` on Railway
-- Owner signs in locally and on Railway to confirm
+- Owner confirmed sign-in locally and on Railway
 
-## 3. Sets page — not started
+## 3. Sets page — done (2026-11-24)
 
-List, create, edit, delete sets. `sets` table.
+Done:
+- `sets` table (title, description, audit) and migration
+- Shell with header; `/` links to `/sets`
+- `/sets` table, `/sets/new`, `/sets/[uuid]` (edit + delete with confirmation)
+
+- Owner tested in the browser
 
 ## 4. Set detail page — not started
 

@@ -71,3 +71,21 @@ One obvious place for the check, next to the data access.
 
 **Sign-in page: centred card with a "Continue with Google" button; signed-in
 users land on `/`** (owner accepted agent's proposal).
+
+**Sets page design** (owner). Table showing only title and last updated.
+Create and edit on separate pages. Only title and description at creation;
+pauses and voices are set later on the set page. Delete asks for
+confirmation in a dialog. Sets live at `/sets`, a set at `/sets/[uuid]`.
+
+**Shell** (owner). Header with "Xigua" on the left; name, avatar and sign
+out on the right.
+
+**`/` is reserved for a future dashboard** (owner). For now it only links to
+`/sets`.
+
+**No shadcn/ui yet** (agent). The sets pages needed only a table, a form and
+a dialog, which plain Tailwind and native `<dialog>` cover.
+
+**Pause and voice columns wait for step 4** (agent). A set is created with
+title and description only, and the voice catalog does not exist yet, so
+adding those columns now would mean inventing defaults early.
