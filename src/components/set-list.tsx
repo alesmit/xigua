@@ -15,11 +15,11 @@ function WritingSquare({ character }: { character: string }) {
     <span
       aria-hidden="true"
       lang="zh-Hans"
-      className="relative flex size-14 shrink-0 items-center justify-center rounded-md border border-primary/50 text-[2rem] leading-none font-medium"
+      className="relative flex size-14 shrink-0 items-center justify-center rounded-md border border-primary-ink/50 text-[2rem] leading-none font-medium"
       style={{ fontFamily: HANZI }}
     >
-      <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-primary/25" />
-      <span className="absolute inset-y-0 left-1/2 border-l border-dashed border-primary/25" />
+      <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-primary-ink/25" />
+      <span className="absolute inset-y-0 left-1/2 border-l border-dashed border-primary-ink/25" />
       <span className="relative">{character}</span>
     </span>
   );
@@ -35,11 +35,11 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
         <li key={set.uuid} className="flex items-center gap-2">
           <Link
             href={`/sets/${set.uuid}`}
-            className="group flex min-w-0 flex-1 items-center gap-4 rounded-lg py-4 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary"
+            className="group flex min-w-0 flex-1 items-center gap-4 rounded-lg py-4 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary-ink"
           >
             <WritingSquare character={[...set.firstTarget.trim()][0] ?? ""} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold group-hover:text-primary">{set.title}</span>
+              <span className="block truncate font-semibold group-hover:text-primary-ink">{set.title}</span>
               {set.firstTarget ? (
                 <span className="mt-1 flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-3">
                   <span className="truncate text-lg" style={{ fontFamily: HANZI }} lang="zh-Hans">

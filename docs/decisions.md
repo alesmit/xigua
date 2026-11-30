@@ -181,5 +181,12 @@ off-white background the palest red was too faint behind delete controls.
 **Primary colour is `#1f6b45`** (owner). The first green (`#1b7a43`) read
 like a stock "success" green and a deeper one (`#17543a`) was too dark. The
 owner chose this one, "Rind", by trying colours live on a temporary `/lab`
-page with a colour picker (since removed). The dark theme's `#7fc79b` is the
-agent's call; the owner has not picked it.
+page with a colour picker (since removed). The dark theme uses the same
+green: the owner disliked the lighter sage (`#7fc79b`) the agent had chosen
+for it, accepting that green text is dimmer on the dark background.
+
+**Dark theme softened** (owner). The same green on a near-black page still
+looked wrong to the owner, who suspected too little contrast or too black a
+background. The background went from `#0a0a0a` to `#141714`, and green text
+and lines got a lighter shade there (`--primary-ink`); filled buttons keep
+`#1f6b45`. Both shades are the agent's proposals.

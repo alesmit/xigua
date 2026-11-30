@@ -168,7 +168,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             {saving ? "Saving…" : "Save"}
           </button>
           {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
-          {!dirty && message?.kind === "ok" && <p className="text-sm text-primary">{message.text}</p>}
+          {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink">{message.text}</p>}
           {message?.kind === "error" && <p className="text-sm text-red-600">{message.text}</p>}
         </div>
       </div>
@@ -247,7 +247,7 @@ function SentenceRow({
         disabled={translating || !row.source.trim()}
         title="Translate English to Chinese"
         aria-label="Translate English to Chinese"
-        className="mt-0.5 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm hover:bg-black/5 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-900"
+        className="mt-0.5 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm hover:bg-black/5 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-white/10"
       >
         {translating ? "…" : "→"}
       </button>

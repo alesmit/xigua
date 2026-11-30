@@ -81,15 +81,20 @@ browser. `/sign-in` has no toggle but uses the same theme.
 
 ## Brand
 
-The primary colour is a watermelon-rind green, `#1f6b45` (a muted sage,
-`#7fc79b`, in the dark theme), defined once as `--primary` in `src/app/globals.css`. It is used for primary
+The primary colour is a watermelon-rind green, `#1f6b45`, the same in both
+themes, defined once as `--primary` in `src/app/globals.css`. It is used for primary
 buttons, the focus border of fields, the "Saved." message and the hover of
 set titles. The logo is a slice of yellow watermelon with a green rind
 (`src/components/logo.tsx`); it sits next to the product name in the header
 and on the sign-in card, and is the favicon (`src/app/icon.svg`).
 
-The light theme's page background is a soft off-white (`--background`), not
-pure white. Hover tints are translucent black so they show on it.
+Where the green is text or a thin line (the "Saved." message, title hover,
+focus borders, writing squares) it uses `--primary-ink`: the same green in
+the light theme, a lighter `#5db487` in the dark one so it stays readable.
+
+The light theme's page background is a soft off-white and the dark theme's a
+soft charcoal with a hint of green (`--background`), not pure white or black.
+Hover tints are translucent black or white so they show on them.
 
 ## Deleting a set
 

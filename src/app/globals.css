@@ -11,6 +11,8 @@
   --primary: #1f6b45;
   --primary-hover: #185638;
   --primary-foreground: #ffffff;
+  /* The green when it is text or a thin line instead of a filled shape. */
+  --primary-ink: #1f6b45;
   color-scheme: light;
 }
 
@@ -20,16 +22,18 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 .dark {
-  --background: #0a0a0a;
+  --background: #141714;
   --foreground: #ededed;
-  --primary: #7fc79b;
-  --primary-hover: #99d4af;
-  --primary-foreground: #0b2417;
+  /* Same green as the light theme; hover goes lighter instead of darker. */
+  --primary-hover: #26805a;
+  /* Lighter, so green text and outlines stay readable on the dark page. */
+  --primary-ink: #5db487;
   color-scheme: dark;
 }
 
