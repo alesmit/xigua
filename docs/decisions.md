@@ -175,6 +175,9 @@ cartoonish. Each row shows the number of sentences, a sample sentence and
 the last-updated date. Delete is a bin icon at the end of the row (agent's
 proposal, accepted). This supersedes the table in "Sets page design" above.
 
+**Red hover tints one step darker in the light theme** (owner). On the
+off-white background the palest red was too faint behind delete controls.
+
 **Primary colour is `#1f6b45`** (owner). The first green (`#1b7a43`) read
 like a stock "success" green and a deeper one (`#17543a`) was too dark. The
 owner chose this one, "Rind", by trying colours live on a temporary `/lab`

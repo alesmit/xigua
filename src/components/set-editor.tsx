@@ -272,7 +272,7 @@ function SentenceRow({
         onClick={onDelete}
         aria-label="Delete sentence"
         title="Delete sentence"
-        className="mt-0.5 rounded-lg px-2 py-1.5 text-sm text-neutral-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+        className="mt-0.5 rounded-lg px-2 py-1.5 text-sm text-neutral-500 hover:bg-red-100 hover:text-red-700 dark:text-neutral-400 dark:hover:bg-red-950 dark:hover:text-red-500"
       >
         ✕
       </button>
