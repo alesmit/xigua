@@ -5,10 +5,10 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
-import { createSet, describeSet, saveSet, translateSentence } from "@/app/(app)/sets/actions";
+import { createSet, describeSet, saveSet, suggestSentences, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
-import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
+import { AI_SENTENCES, LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
@@ -24,6 +24,10 @@ import { SpeakButton } from "./voice-preview";
 
 // The device's own modern Chinese typeface; nothing is downloaded.
 const HANZI = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif';
+
+// The dashed buttons under the sentence list.
+const addButton =
+  "flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-neutral-500 hover:border-primary-ink hover:bg-primary-ink/5 hover:text-primary-ink disabled:opacity-50 disabled:hover:border-neutral-300 disabled:hover:bg-transparent disabled:hover:text-neutral-500 dark:border-neutral-700 dark:disabled:hover:border-neutral-700";
 
 type Row = { key: string; uuid: string | null; source: string; target: string };
 
@@ -140,6 +144,39 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const addRow = () =>
     setRows((list) => [...list, { key: crypto.randomUUID(), uuid: null, source: "", target: "" }]);
 
+  // "Add sentences with AI" writes a few more sentences, in both languages,
+  // from the title, description and sentences on screen. They are appended
+  // as unsaved rows like hand-written ones.
+  const [suggesting, startSuggesting] = useTransition();
+  const [suggestNote, setSuggestNote] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const suggest = () =>
+    startSuggesting(async () => {
+      const result = await suggestSentences(title, description, rows.map(({ source, target }) => ({ source, target })));
+      if ("error" in result) {
+        setSuggestNote({ kind: "error", text: result.error });
+      } else if ("unclear" in result) {
+        setSuggestNote({
+          kind: "info",
+          text: "AI does not have enough context to write sentences. Give the set a clearer title or description, or add some sentences.",
+        });
+      } else {
+        setSuggestNote(null);
+        setRows((list) =>
+          [...list, ...result.sentences.map((s) => ({ key: crypto.randomUUID(), uuid: null, ...s }))].slice(0, LIMITS.sentences),
+        );
+      }
+    });
+  const suggestLabel = (
+    <>
+      {suggesting ? (
+        <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+      ) : (
+        <SparklesIcon />
+      )}
+      {suggesting ? "Writing sentences…" : `Add ${AI_SENTENCES} sentences with AI`}
+    </>
+  );
+
   const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -212,10 +249,15 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         <h2 className="text-lg font-semibold">Sentences</h2>
         {rows.length === 0 && (
           <EmptyState title="No sentences yet" description="Add the sentences you want to hear in this set's audio.">
-            <button type="button" className={`${button.primary} gap-1.5`} onClick={addRow}>
-              <PlusIcon />
-              Add the first sentence
-            </button>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button type="button" className={`${button.primary} gap-1.5`} onClick={addRow}>
+                <PlusIcon />
+                Add the first sentence
+              </button>
+              <button type="button" className={`${button.secondary} gap-1.5`} disabled={suggesting} onClick={suggest}>
+                {suggestLabel}
+              </button>
+            </div>
           </EmptyState>
         )}
         <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -235,15 +277,25 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           </SortableContext>
         </DndContext>
         {rows.length > 0 && (
-          <button
-            type="button"
-            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-neutral-500 hover:border-primary-ink hover:bg-primary-ink/5 hover:text-primary-ink disabled:opacity-50 disabled:hover:border-neutral-300 disabled:hover:bg-transparent disabled:hover:text-neutral-500 dark:border-neutral-700 dark:disabled:hover:border-neutral-700"
-            disabled={rows.length >= LIMITS.sentences}
-            onClick={addRow}
-          >
-            <PlusIcon />
-            Add sentence
-          </button>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button type="button" className={addButton} disabled={rows.length >= LIMITS.sentences} onClick={addRow}>
+              <PlusIcon />
+              Add sentence
+            </button>
+            <button
+              type="button"
+              className={addButton}
+              disabled={suggesting || rows.length + AI_SENTENCES > LIMITS.sentences}
+              onClick={suggest}
+            >
+              {suggestLabel}
+            </button>
+          </div>
+        )}
+        {suggestNote && (
+          <p role="status" className={`text-sm ${suggestNote.kind === "error" ? "text-red-600" : "text-neutral-500"}`}>
+            {suggestNote.text}
+          </p>
         )}
       </section>
 

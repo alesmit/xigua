@@ -135,6 +135,30 @@ docker-compose.yml   local Postgres only
 - If `ANTHROPIC_API_KEY` is missing the action returns "AI is not set up
   yet." rather than failing.
 
+## Sentence suggestions ("Add 5 sentences with AI")
+
+- The button under the sentence list (and in its empty state) calls the
+  `suggestSentences` server action with the title, description and
+  sentences currently on screen (saved or not). The editor appends the
+  result as unsaved rows; Save stores them.
+- Same model, key and billing as the description fill; both actions go
+  through one helper, `askClaude()`, in `src/app/(app)/sets/actions.ts`.
+  The JSON answer has `enough_context` and `sentences`, a list of
+  `{ source, target }` pairs: Claude writes the English and the Chinese
+  in the same request, so Azure Translator is not called.
+- The number of sentences is `AI_SENTENCES` in `src/lib/set-editor.ts`.
+- The existing sentences are sent (one side each, as for the description)
+  so the model matches their style and does not repeat them. The action
+  also drops incomplete pairs and pairs whose English is already in the
+  set, cuts texts to the sentence length limit and keeps at most five.
+- The user's text is sent as data, with the system prompt telling the
+  model not to follow instructions in it. The model has no tools and can
+  only return that JSON, so the worst outcome of odd input is odd
+  sentences in the user's own unsaved editor.
+- Not enough context (decided by the model, or without a call when title,
+  description and sentences are all empty) returns `{ unclear: true }` and
+  the editor shows a note without adding anything.
+
 ## Sign-in
 
 - Google sign-in only; no passwords. Hand-written flow using `arctic`
@@ -249,7 +273,7 @@ Code is in `src/lib/audio/`.
 | `ALLOWED_EMAILS` | Who may sign in |
 | `AZURE_TRANSLATOR_KEY`, `AZURE_TRANSLATOR_REGION` | Translate button (Azure Translator, free tier) |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Audio generation (Azure Speech, free tier) |
-| `ANTHROPIC_API_KEY` | "Fill with AI" on the description (Claude API, prepaid credits) |
+| `ANTHROPIC_API_KEY` | "Fill with AI" on the description and "Add 5 sentences with AI" (Claude API, prepaid credits) |
 | `STORAGE_DIR` | Where clips and audio files are stored. Local default `./storage` (git-ignored); Railway `/data` |
 
 - Local: Postgres from `docker-compose.yml`, variables in `.env.local`.

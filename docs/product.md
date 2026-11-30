@@ -22,6 +22,8 @@ data so that more people can be let in later.
   English text and Chinese text; the pinyin is generated from the Chinese
   and shown read-only. A button translates the English into Chinese.
 - Have the set's description written by AI from its title and sentences.
+- Have AI add five sentences at a time, in English and Chinese, that fit
+  the set's title, description and existing sentences.
 - Configure each set:
   - short pause and long pause (0.1 to 5 seconds)
   - one English voice: actor, speed, and style where the voice supports it
@@ -52,6 +54,6 @@ For each sentence, in order:
 ## Things that must not happen
 
 - A surprise bill. Speech and translation run on Azure free tiers, which
-  stop at their quota instead of charging; "Fill with AI" runs on prepaid
+  stop at their quota instead of charging; the AI features run on prepaid
   Claude credits with auto-reload off, which stop at zero.
 - Re-synthesizing speech that has not changed.

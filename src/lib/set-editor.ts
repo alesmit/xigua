@@ -24,7 +24,12 @@ export type EditorData = {
   sentences: EditorSentence[];
 };
 
-export const LIMITS = { titleLength: 200, sentenceLength: 500, sentences: 500 };
+// aiDescriptionLength is only how much of the description the AI is sent;
+// the description itself has no limit.
+export const LIMITS = { titleLength: 200, sentenceLength: 500, sentences: 500, aiDescriptionLength: 2000 };
+
+// How many sentences "Add sentences with AI" writes at a time.
+export const AI_SENTENCES = 5;
 
 // What the editor starts from on the new-set page: nothing written, and the
 // same audio settings a set gets by default in the database.

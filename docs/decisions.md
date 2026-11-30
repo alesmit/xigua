@@ -312,3 +312,19 @@ set, a set stuck in `running`, the stall check during long encodes, typing
 during a save, stale audio state on Back, the email conflict on sign-in, an
 orphan MP3 after deleting mid-generation) stay: the owner is the only user
 and the app is not meant for heavy concurrency.
+
+**"Add 5 sentences with AI" in the editor; no separate "Create set with AI"**
+(owner, 2026-11-30). The owner asked for a button next to "Add sentence"
+that adds five sentences from the title, description and existing
+sentences, with a "not enough context" message like the description fill.
+The owner also considered a "Create set with AI" textarea on the sets list
+and dropped it on the agent's advice: the new-set page is the empty
+editor, so typing a title or description there and pressing the button
+gives nearly the same result without a second entry point and prompt.
+Free text as a prompt was not the reason: the title and description are
+already free text sent to the model, sign-in is allowlisted, and the model
+can only return sentences. The agent's calls: Claude writes the English
+and the Chinese in one request instead of calling Azure Translator five
+times; the sentences are appended as unsaved rows; the button also sits in
+the empty state of the sentence list; it is disabled when fewer than five
+sentences fit; sentences whose English is already in the set are dropped.

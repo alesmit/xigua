@@ -109,10 +109,21 @@ The play buttons use the text and the voice (actor, speed, style) as they
 are in the editor, saved or not; they are disabled while their field is
 empty and turn into a stop button while playing.
 
-"Add sentence", a full-width dashed button with a plus icon under the list,
-appends an empty row. With no sentences, it is replaced by the same empty
-state as the sets list, with an "Add the first sentence" button. Rows left
-completely empty are dropped on save.
+Under the list are two dashed buttons side by side (stacked on narrow
+screens). "Add sentence", with a plus icon, appends an empty row. "Add 5
+sentences with AI", with a sparkle icon, appends five new sentences with
+both English and Chinese filled in, written from the title, the description
+and the sentences on screen; they are unsaved rows like any other, so they
+can be edited or deleted before Save. While it works the button reads
+"Writing sentences…". If the title, description and sentences do not say
+what the set is about, a grey note under the buttons says the AI does not
+have enough context and nothing is added; errors (not set up, credit run
+out) show there in red. The button is disabled when fewer than five more
+sentences fit in the set. With no sentences, the buttons are replaced by
+the same empty state as the sets list, with an "Add the first sentence"
+button and the "Add 5 sentences with AI" button beside it, so a new set can
+be filled from its title and description alone. Rows left completely empty
+are dropped on save.
 
 Leaving with unsaved changes: in-app links (header "Xigua", "← All sets")
 open a "Leave without saving?" dialog; reload, tab close and typing a new
