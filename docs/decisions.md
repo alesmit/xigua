@@ -261,3 +261,11 @@ it; the stale-audio warning shortened to "Out of date" with the full
 sentence as a tooltip, so the bar fits on one line; the description styled
 like the title field (no label or box, grey text, hover border) and growing
 with its text, which replaces the earlier drag-to-resize.
+
+**Regenerate is a link inside the stale-audio warning** (owner, 2026-11-30).
+The owner asked for the separate "Regenerate" button to become part of the
+warning: "Out of date. Click to regenerate", with the second sentence
+clickable, and for the link to look like the "All sets" back link: not
+underlined, underlined on hover. The agent's calls: the link keeps the
+warning's amber colour, and the explanatory tooltip stays on "Out of date."
+only, so the link can show "Save your changes first" when it is disabled.

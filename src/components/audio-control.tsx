@@ -8,8 +8,8 @@ import { button } from "./ui";
 // One control that changes with the audio's state:
 //   nothing yet / failed -> "Generate audio"
 //   generating           -> disabled progress button with a tooltip
-//   ready                -> "Download audio", plus a warning and a
-//                           "Regenerate" button if the set changed since
+//   ready                -> "Download audio", plus a warning ending in a
+//                           "Click to regenerate" link if the set changed since
 // Generation always uses the saved set, so it is disabled while there are
 // unsaved edits.
 
@@ -72,17 +72,21 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
           Download audio
         </a>
         {audio.stale && (
-          <>
-            <p
-              className="flex items-center gap-1.5 text-sm text-amber-600"
-              data-tooltip="The set has changed since this audio was generated."
+          <p className="flex items-center gap-1.5 text-sm text-amber-600">
+            <span data-tooltip="The set has changed since this audio was generated.">
+              <span aria-hidden>⚠</span> Out of date.
+            </span>
+            <button
+              type="button"
+              className="hover:underline disabled:opacity-50 disabled:hover:no-underline"
+              disabled={unsaved}
+              data-tooltip={saveFirst}
+              aria-description={saveFirst}
+              onClick={generate}
             >
-              <span aria-hidden>⚠</span> Out of date
-            </p>
-            <button type="button" className={button.secondary} disabled={unsaved} data-tooltip={saveFirst} aria-description={saveFirst} onClick={generate}>
-              Regenerate
+              Click to regenerate
             </button>
-          </>
+          </p>
         )}
         {message && <p className="text-sm text-red-600">{message}</p>}
       </div>

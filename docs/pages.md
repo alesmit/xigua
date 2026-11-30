@@ -70,8 +70,10 @@ Top section:
     12/40", and a tooltip explaining it is being generated;
   - ready: "Download audio";
   - ready but the saved set has changed since: "Download audio" still
-    works, plus a warning sign with "Out of date" (tooltip: "The set has
-    changed since this audio was generated.") and a "Regenerate" button.
+    works, plus a warning sign with "Out of date. Click to regenerate".
+    "Out of date." has the tooltip "The set has changed since this audio
+    was generated."; "Click to regenerate" is a link (underlined on
+    hover, like "All sets") that regenerates the audio.
   Generating uses the saved set, so Generate/Regenerate are disabled while
   there are unsaved edits (tooltip: "Save your changes first").
 
