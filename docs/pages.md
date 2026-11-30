@@ -5,7 +5,7 @@ record every change here.
 
 | Path | What it shows |
 |---|---|
-| `/sign-in` | Centred card: product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
+| `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
 | `/sets` | Table of the user's sets, newest update first. Columns: title (links to the set) and last updated, plus a Delete button per row. "New set" button top right. Empty state when there are none. |
 | `/sets/new` | Form with title and description only. On create, goes to the new set's page. |
@@ -54,7 +54,7 @@ guarded.
 ## Shell
 
 Every signed-in page (the `(app)` route group) shares one layout: a header
-with "Xigua" on the left (links to `/`) and, on the right, the user's name,
+with the logo and "Xigua" on the left (link to `/`) and, on the right, the user's name,
 avatar, a Sign out button and, to its right, a theme toggle. `/sign-in` is
 outside the shell.
 
@@ -62,6 +62,15 @@ The theme toggle is an icon button showing the current theme (sun for light,
 moon for dark); clicking it switches to the other one. Until it is used the
 app follows the system setting; after that the choice is remembered in the
 browser. `/sign-in` has no toggle but uses the same theme.
+
+## Brand
+
+The primary colour is a watermelon-rind green, `#1f6b45` (a muted sage,
+`#7fc79b`, in the dark theme), defined once as `--primary` in `src/app/globals.css`. It is used for primary
+buttons, the focus border of fields, the "Saved." message and the hover of
+set titles. The logo is a slice of yellow watermelon with a green rind
+(`src/components/logo.tsx`); it sits next to the product name in the header
+and on the sign-in card, and is the favicon (`src/app/icon.svg`).
 
 ## Deleting a set
 

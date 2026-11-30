@@ -155,3 +155,15 @@ account.
 used the stored choice wins until site data is cleared. A third "system"
 state would need a different control than the on/off switch the owner asked
 for.
+
+**Brand: green primary colour and a watermelon logo** (owner). The owner
+found the all-grey UI generic. A slightly dark green replaces black as the
+primary colour, and a small yellow-and-green watermelon slice sits next to
+the app's name. The exact shades, the slice drawing and using it as the
+favicon are the agent's calls.
+
+**Primary colour is `#1f6b45`** (owner). The first green (`#1b7a43`) read
+like a stock "success" green and a deeper one (`#17543a`) was too dark. The
+owner chose this one, "Rind", by trying colours live on a temporary `/lab`
+page with a colour picker (since removed). The dark theme's `#7fc79b` is the
+agent's call; the owner has not picked it.

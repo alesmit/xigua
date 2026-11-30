@@ -168,7 +168,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             {saving ? "Saving…" : "Save"}
           </button>
           {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
-          {!dirty && message?.kind === "ok" && <p className="text-sm text-green-600">{message.text}</p>}
+          {!dirty && message?.kind === "ok" && <p className="text-sm text-primary">{message.text}</p>}
           {message?.kind === "error" && <p className="text-sm text-red-600">{message.text}</p>}
         </div>
       </div>
