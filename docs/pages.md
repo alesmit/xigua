@@ -35,13 +35,25 @@ shows "Unsaved changes", "Saved." or an error.
 
 Top section:
 - Title, description.
-- "Audio settings" box: short pause and long pause in ms (100 to 5000); English voice;
-  one to three Chinese voices ("Add Chinese voice" / "Remove"). Each voice
-  has an actor picker, a play button, a speed (0.5× to 2×) and, only for
-  actors that have styles, a style picker. The play button speaks a fixed
-  sample ("Hi, what's your name?" for the English voice, "你好，你叫什么名字？"
-  for Chinese voices) with the actor, speed and style as currently chosen,
-  saved or not. Pressing it again stops it; only one sample plays at a time.
+- **Audio settings**, shown as a timeline under the description: one
+  sentence drawn the way it will be heard. From left to right: the English
+  voice (outlined block), short pause, each Chinese voice (green blocks,
+  short pause between them), long pause, then a loop mark for "next
+  sentence". Pauses are gaps as wide as they are long, labelled in seconds.
+  - Selecting a block or a gap opens its controls in the panel underneath.
+    A voice has an actor picker, only for actors that have styles a style
+    picker, and a speed slider (0.5× to 2× in 0.05 steps); with more than one Chinese voice,
+    also "Remove this voice". A pause has a slider (0.1 to 5 s in 0.1 s
+    steps). The English voice is selected at first.
+  - Each voice block has a round play button that speaks a fixed sample
+    ("Hi, what's your name?" for the English voice, "你好，你叫什么名字？" for
+    Chinese voices) with the actor, speed and style as currently chosen,
+    saved or not.
+  - "Play one sentence" plays every voice's sample in order with the real
+    pauses; the block being spoken lifts and the pause being waited fills
+    in. It turns into "Stop" while playing. Only one thing plays at a time.
+  - "Add Chinese voice" (up to three) adds a block and selects it.
+  - On narrow screens the timeline scrolls sideways.
 - Delete button for the set (with confirmation).
 - **Audio control**, one control that changes with the state:
   - no audio yet, or last attempt failed: "Generate audio" (with the error

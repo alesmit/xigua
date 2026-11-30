@@ -202,3 +202,14 @@ speaks "Hi, what's your name?" (English voice) or "你好，你叫什么名字�
 (Chinese voices); the sentences are the owner's. The agent chose that the
 sample uses the speed and style currently in the editor, not only the
 actor, and that samples are stored in the shared clip cache.
+
+**Audio settings are a timeline, not a form** (owner). The form of pickers
+and number fields looked like a corporate internal app. The agent built
+three alternatives on a temporary `/lab` page (timeline, playlist, lighter
+form; since removed) and the owner chose the timeline. It also replaced the
+per-row play and remove buttons tried just before. Pauses are now set with
+a slider in 0.1 s steps instead of a number field in ms.
+
+**Speed is a slider** (owner). Typing a number for a voice's speed felt
+awkward; the owner asked for a slider or a knob. The agent chose a slider,
+matching the pause control.

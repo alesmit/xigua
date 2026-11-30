@@ -7,21 +7,12 @@ import { useId, useLayoutEffect, useMemo, useState, useTransition } from "react"
 import { saveSet, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
-import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
-import {
-  DEFAULT_TARGET_VOICE,
-  MAX_TARGET_VOICES,
-  PAUSE_MS,
-  SPEED,
-  findVoice,
-  voicesFor,
-  type VoiceLanguage,
-} from "@/lib/voices";
+import { LIMITS, type EditorData, type SetSettings } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
+import { AudioTimeline } from "./audio-timeline";
 import { DeleteSetButton } from "./delete-set-button";
 import { button, input, label } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
-import { VoicePreviewButton } from "./voice-preview";
 
 // The whole set page: title, description, settings and sentences, saved
 // together with one Save button. Nothing is stored until Save is pressed.
@@ -131,7 +122,11 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             className={input}
           />
         </div>
-        <Settings settings={settings} onChange={setSettings} />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Audio settings</h2>
+        <AudioTimeline settings={settings} onChange={setSettings} />
       </section>
 
       <section className="flex flex-col gap-3">
@@ -278,170 +273,5 @@ function SentenceRow({
         ✕
       </button>
     </li>
-  );
-}
-
-function Settings({ settings, onChange }: { settings: SetSettings; onChange: (s: SetSettings) => void }) {
-  const setTarget = (index: number, voice: VoiceChoice) =>
-    onChange({ ...settings, targetVoices: settings.targetVoices.map((v, i) => (i === index ? voice : v)) });
-
-  return (
-    <fieldset className="flex flex-col gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-      <legend className="px-1 text-sm font-medium">Audio settings</legend>
-
-      <div className="grid grid-cols-2 gap-4">
-        <PauseField
-          id="pause-short"
-          text="Short pause (ms)"
-          hint="After the English sentence"
-          value={settings.msPauseShort}
-          onChange={(msPauseShort) => onChange({ ...settings, msPauseShort })}
-        />
-        <PauseField
-          id="pause-long"
-          text="Long pause (ms)"
-          hint="Before the next sentence"
-          value={settings.msPauseLong}
-          onChange={(msPauseLong) => onChange({ ...settings, msPauseLong })}
-        />
-      </div>
-
-      <VoiceFields
-        title="English voice"
-        language="source"
-        voice={settings.sourceVoice}
-        onChange={(sourceVoice) => onChange({ ...settings, sourceVoice })}
-      />
-
-      {settings.targetVoices.map((voice, index) => (
-        <VoiceFields
-          key={index}
-          title={settings.targetVoices.length > 1 ? `Chinese voice ${index + 1}` : "Chinese voice"}
-          language="target"
-          voice={voice}
-          onChange={(v) => setTarget(index, v)}
-          onRemove={
-            settings.targetVoices.length > 1
-              ? () => onChange({ ...settings, targetVoices: settings.targetVoices.filter((_, i) => i !== index) })
-              : undefined
-          }
-        />
-      ))}
-
-      {settings.targetVoices.length < MAX_TARGET_VOICES && (
-        <div>
-          <button
-            type="button"
-            className={button.secondary}
-            onClick={() =>
-              onChange({
-                ...settings,
-                targetVoices: [...settings.targetVoices, { actor: DEFAULT_TARGET_VOICE, speed: SPEED.default, style: null }],
-              })
-            }
-          >
-            Add Chinese voice
-          </button>
-        </div>
-      )}
-    </fieldset>
-  );
-}
-
-function PauseField(props: { id: string; text: string; hint: string; value: number; onChange: (ms: number) => void }) {
-  return (
-    <div>
-      <label htmlFor={props.id} className={label}>
-        {props.text}
-      </label>
-      <input
-        id={props.id}
-        type="number"
-        min={PAUSE_MS.min}
-        max={PAUSE_MS.max}
-        step={100}
-        value={Number.isNaN(props.value) ? "" : props.value}
-        onChange={(e) => props.onChange(e.target.valueAsNumber)}
-        className={input}
-      />
-      <p className="mt-1 text-xs text-neutral-500">{props.hint}</p>
-    </div>
-  );
-}
-
-function VoiceFields({
-  title,
-  language,
-  voice,
-  onChange,
-  onRemove,
-}: {
-  title: string;
-  language: VoiceLanguage;
-  voice: VoiceChoice;
-  onChange: (voice: VoiceChoice) => void;
-  onRemove?: () => void;
-}) {
-  const id = useId();
-  const styles = findVoice(voice.actor)?.styles ?? [];
-  const [previewError, setPreviewError] = useState<string | null>(null);
-
-  return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-sm font-medium">{title}</span>
-        {onRemove && (
-          <button type="button" onClick={onRemove} className="text-sm text-red-600 hover:underline">
-            Remove
-          </button>
-        )}
-      </div>
-      <div className="grid grid-cols-[1fr_auto_6rem] gap-3 sm:grid-cols-[1fr_auto_6rem_12rem]">
-        <select
-          aria-label={`${title}: actor`}
-          value={voice.actor}
-          // A style belongs to one actor, so changing actor clears it.
-          onChange={(e) => onChange({ ...voice, actor: e.target.value, style: null })}
-          className={input}
-        >
-          {voicesFor(language).map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.label}
-            </option>
-          ))}
-        </select>
-        <VoicePreviewButton voice={voice} title={title} onError={setPreviewError} />
-        <div className="relative">
-          <input
-            id={`${id}-speed`}
-            aria-label={`${title}: speed`}
-            type="number"
-            min={SPEED.min}
-            max={SPEED.max}
-            step={SPEED.step}
-            value={Number.isNaN(voice.speed) ? "" : voice.speed}
-            onChange={(e) => onChange({ ...voice, speed: e.target.valueAsNumber })}
-            className={`${input} pr-6`}
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-sm text-neutral-400">×</span>
-        </div>
-        {styles.length > 0 && (
-          <select
-            aria-label={`${title}: style`}
-            value={voice.style ?? ""}
-            onChange={(e) => onChange({ ...voice, style: e.target.value || null })}
-            className={`${input} col-span-3 sm:col-span-1`}
-          >
-            <option value="">Default style</option>
-            {styles.map((style) => (
-              <option key={style} value={style}>
-                {style}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-      {previewError && <p className="mt-1 text-xs text-red-600">{previewError}</p>}
-    </div>
   );
 }

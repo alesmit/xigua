@@ -189,9 +189,13 @@ Code is in `src/lib/audio/`.
   `saveSet` and uses the same clip cache (`getClip`), so each voice, speed
   and style combination costs one Azure call ever, but that call shares the
   18-a-minute limit: a new preview can wait while a set is generating. The
-  button (`src/components/voice-preview.tsx`) points an `Audio` element at
-  the URL and calls `play()` inside the click, because Safari blocks audio
-  started after a fetch.
+  playback hooks in `src/components/voice-preview.tsx` point an `Audio`
+  element at the URL and call `play()` inside the click, because Safari
+  blocks audio started after a fetch. `useSentencePreview` (the timeline's
+  "Play one sentence") reuses one element for every sample for the same
+  reason; this is untested in Safari.
+- The audio settings UI is `src/components/audio-timeline.tsx`. It only
+  edits the editor's `settings` state; saving is still the page's Save.
 - Changing only the pauses re-encodes but synthesizes nothing. Title and
   description do not affect the fingerprint.
 - Storage is a disk directory, so the app must run as a **single
