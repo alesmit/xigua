@@ -279,3 +279,18 @@ agent's calls: `/sets/new` and `/sets/[uuid]` keep their addresses, and
 **Default pauses are 300 ms short and 1500 ms long** (owner, 2026-11-30).
 Was 1000 and 3000. The agent's call: only new sets get the new defaults;
 existing sets keep the pauses they were saved with.
+
+**"Fill with AI" for the description, on Claude Haiku with prepaid credits**
+(owner, 2026-11-30). A button in the set editor writes a short description
+from the title and sentences, from the title alone when there are no
+sentences, and says the AI lacks context when the title is not meaningful.
+The owner first asked for a small, free model on Azure; Azure has no free
+AI model (Azure OpenAI is pay-as-you-go with no hard stop), so the owner
+chose Claude. A Claude subscription cannot fund API calls, so it runs on
+prepaid Console credits with auto-reload off, which stop at zero like the
+Azure free tiers. This is the first paid service; a fill costs about a
+tenth of a cent. The agent's calls: Haiku 5.5 as the small model; a
+sparkle icon button with a tooltip beside the description, in the editor
+only (not on the new-set form); it uses what is on screen and replaces any
+existing description as an unsaved edit; the model itself judges whether
+the context is enough.

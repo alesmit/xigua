@@ -111,6 +111,25 @@ docker-compose.yml   local Postgres only
 - Translation is English to Simplified Chinese only, in line with the
   product's scope; the language codes are in that one action.
 
+## Description fill ("Fill with AI")
+
+- The sparkle button beside the description in the set editor calls the
+  `describeSet` server action with the title and sentences currently on
+  screen (saved or not). The result only fills the field; Save stores it.
+- The action calls **Claude Haiku 5.5** (`claude-haiku-5-5`) through
+  `@anthropic-ai/sdk`: one request, low effort, JSON output with
+  `enough_context` and `description`. It sends the title and one side of
+  each sentence (English, or Chinese when the English is empty).
+- The model decides whether there is enough to go on. If not (or if the
+  title and sentences are all empty, which is answered without a call) the
+  action returns `{ unclear: true }` and the editor shows a "not enough
+  context" note without touching the description.
+- Billing is **prepaid credits in the Claude Console with auto-reload
+  off**, so calls fail when the balance is empty instead of billing. A
+  Claude subscription cannot pay for API calls.
+- If `ANTHROPIC_API_KEY` is missing the action returns "AI is not set up
+  yet." rather than failing.
+
 ## Sign-in
 
 - Google sign-in only; no passwords. Hand-written flow using `arctic`
@@ -225,6 +244,7 @@ Code is in `src/lib/audio/`.
 | `ALLOWED_EMAILS` | Who may sign in |
 | `AZURE_TRANSLATOR_KEY`, `AZURE_TRANSLATOR_REGION` | Translate button (Azure Translator, free tier) |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Audio generation (Azure Speech, free tier) |
+| `ANTHROPIC_API_KEY` | "Fill with AI" on the description (Claude API, prepaid credits) |
 | `STORAGE_DIR` | Where clips and audio files are stored. Local default `./storage` (git-ignored); Railway `/data` |
 
 - Local: Postgres from `docker-compose.yml`, variables in `.env.local`.

@@ -43,6 +43,12 @@ Top section:
 - Description: directly under the title, in grey text, with the same
   plain-text look and hover border and no label. Empty, it reads "Add a
   description…". It grows with the text; there is no resize handle.
+  A sparkle icon to its right ("Fill with AI") writes a short description
+  from the title and the sentences on screen, replacing what is there; it
+  is an unsaved edit like any other. If the title and sentences do not say
+  what the set is about, a grey note under the field says the AI does not
+  have enough context and the description is left alone. Errors (not set
+  up, credit run out) show there in red.
 - **Audio settings**, shown as a timeline under the description: one
   sentence drawn the way it will be heard. From left to right: the English
   voice (outlined block), short pause, each Chinese voice (green blocks,

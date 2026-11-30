@@ -4,14 +4,14 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
-import { saveSet, translateSentence } from "@/app/(app)/sets/actions";
+import { describeSet, saveSet, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
 import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
-import { PlusIcon } from "./icons";
+import { PlusIcon, SparklesIcon } from "./icons";
 import { button } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { SpeakButton } from "./voice-preview";
@@ -63,6 +63,26 @@ function Editor({ uuid, initial, initialAudio }: Props) {
     box.style.height = "auto";
     box.style.height = `${box.scrollHeight + 2}px`;
   }, [description]);
+
+  // "Fill with AI" writes a description from the title and sentences on
+  // screen. It only changes the field; Save still stores it.
+  const [describing, startDescribing] = useTransition();
+  const [describeNote, setDescribeNote] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const describe = () =>
+    startDescribing(async () => {
+      const result = await describeSet(title, rows.map(({ source, target }) => ({ source, target })));
+      if ("error" in result) {
+        setDescribeNote({ kind: "error", text: result.error });
+      } else if ("unclear" in result) {
+        setDescribeNote({
+          kind: "info",
+          text: "AI does not have enough context to write a description. Give the set a clearer title or add some sentences.",
+        });
+      } else {
+        setDescribeNote(null);
+        setDescription(result.text);
+      }
+    });
 
   const current = snapshot(title, description, settings, rows);
   const dirty = JSON.stringify(current) !== saved;
@@ -122,15 +142,36 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             className="-mx-2 w-[calc(100%+1rem)] truncate rounded-lg border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:hover:border-neutral-700"
           />
         </h1>
-        <textarea
-          ref={descriptionRef}
-          aria-label="Description"
-          placeholder="Add a description…"
-          rows={1}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-lg border border-transparent bg-transparent px-2 py-1 text-neutral-600 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:text-neutral-400 dark:placeholder:text-neutral-600 dark:hover:border-neutral-700"
-        />
+        <div className="flex items-start gap-1">
+          <textarea
+            ref={descriptionRef}
+            aria-label="Description"
+            placeholder="Add a description…"
+            rows={1}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="-ml-2 block min-w-0 flex-1 resize-none overflow-hidden rounded-lg border border-transparent bg-transparent px-2 py-1 text-neutral-600 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:text-neutral-400 dark:placeholder:text-neutral-600 dark:hover:border-neutral-700"
+          />
+          <button
+            type="button"
+            onClick={describe}
+            disabled={describing}
+            data-tooltip="Fill with AI"
+            aria-label="Fill description with AI"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400"
+          >
+            {describing ? (
+              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+            ) : (
+              <SparklesIcon className="size-4.5" />
+            )}
+          </button>
+        </div>
+        {describeNote && (
+          <p role="status" className={`text-sm ${describeNote.kind === "error" ? "text-red-600" : "text-neutral-500"}`}>
+            {describeNote.text}
+          </p>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">
