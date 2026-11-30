@@ -1,15 +1,15 @@
 # Pages
 
-The owner decides page design when each step starts. Do not design pages
-ahead of time; record them here once built.
+The owner decides page design. Do not redesign or add pages unless asked;
+record every change here.
 
-| Path | Status | What it shows |
-|---|---|---|
-| `/sign-in` | Built | Centred card: product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
-| `/` | Built (placeholder) | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
-| `/sets` | Built | Table of the user's sets, newest update first. Columns: title (links to the set) and last updated, plus a Delete button per row. "New set" button top right. Empty state when there are none. |
-| `/sets/new` | Built | Form with title and description only. On create, goes to the new set's page. |
-| `/sets/[uuid]` | Built | The set editor; see below. |
+| Path | What it shows |
+|---|---|
+| `/sign-in` | Centred card: product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
+| `/` | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
+| `/sets` | Table of the user's sets, newest update first. Columns: title (links to the set) and last updated, plus a Delete button per row. "New set" button top right. Empty state when there are none. |
+| `/sets/new` | Form with title and description only. On create, goes to the new set's page. |
+| `/sets/[uuid]` | The set editor; see below. |
 
 ## Set editor (`/sets/[uuid]`)
 

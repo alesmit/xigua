@@ -1,7 +1,7 @@
 # Data model
 
-Each roadmap step adds the tables it needs. Built so far: `users`, `sets`, `sentences`, `audio_clips`. The rest
-is the agreed design; update it as tables are built or changed.
+Tables: `users`, `sets`, `sentences`, `audio_clips`. The definitions are in
+`src/db/schema.ts`; update this file whenever that one changes.
 
 ## Conventions
 
@@ -13,7 +13,7 @@ is the agreed design; update it as tables are built or changed.
   (the last two reference `users.id`).
 - Language-neutral names: `source` is English, `target` is Chinese.
 
-## `users` (built)
+## `users`
 
 | Column | Notes |
 |---|---|
@@ -22,10 +22,10 @@ is the agreed design; update it as tables are built or changed.
 | `google_sub` | unique; Google's account ID |
 | `created_at`, `updated_at` | no `created_by`/`updated_by`: a user row is only written by that user's own sign-in |
 
-## `sets` (built)
+## `sets`
 
 Index on `user_id`. `created_by`/`updated_by` become null if that user is
-deleted. Existing rows got the defaults when the settings columns were added.
+deleted. Column defaults come from `src/lib/voices.ts`.
 
 | Column | Notes |
 |---|---|
@@ -42,9 +42,9 @@ deleted. Existing rows got the defaults when the settings columns were added.
 | audit columns | all four |
 
 The three target voices are column groups by the owner's design, not a
-child table. Step 5 adds audio status and fingerprint columns.
+child table.
 
-## `sentences` (built)
+## `sentences`
 
 Index on (`set_id`, `position`). Written only by the `saveSet` action, which
 replaces the set's whole list in one transaction.
@@ -58,7 +58,7 @@ replaces the set's whole list in one transaction.
 | `target2` | pinyin with tone marks, generated from `target` on save (`src/lib/pinyin.ts`); never typed by the user |
 | audit columns | all four |
 
-## Audio columns on `sets` (built)
+## Audio columns on `sets`
 
 | Column | Notes |
 |---|---|
@@ -69,7 +69,7 @@ replaces the set's whole list in one transaction.
 | `audio_generated_at` | when the current file was finished |
 | `audio_error` | message shown to the user when `failed` |
 
-## `audio_clips` (built)
+## `audio_clips`
 
 Bookkeeping for the clip cache; the audio is the file
 `<STORAGE_DIR>/clips/<hash>.pcm`. Not tied to a user or set.

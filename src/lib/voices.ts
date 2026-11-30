@@ -23,7 +23,7 @@ const azure = (
   styles: string[] = [],
 ): CatalogVoice => ({ id: `azure:${providerVoice}`, provider: "azure", providerVoice, language, label, styles });
 
-export const VOICES: CatalogVoice[] = [
+const VOICES: CatalogVoice[] = [
   azure("en-US-JennyNeural", "source", "Jenny (US, female)"),
   azure("en-US-GuyNeural", "source", "Guy (US, male)"),
   azure("en-US-AriaNeural", "source", "Aria (US, female)"),

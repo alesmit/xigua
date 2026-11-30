@@ -9,8 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node src/db/migrate.mts",
-    "db:studio": "drizzle-kit studio"
+    "db:migrate": "node src/db/migrate.mts"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

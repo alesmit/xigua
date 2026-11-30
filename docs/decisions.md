@@ -141,3 +141,7 @@ for large sets. Batching per request is the known improvement.
 **The short pause is also used between repeated Chinese readings** (agent).
 The owner specified pauses after the English and at the end; this fills the
 gap between voices without adding a third setting.
+
+**Robotic voices dropped** (owner). After hearing the Azure voices the owner
+no longer wants a second, robotic speech engine. The provider interface
+stays, so one could still be added later.

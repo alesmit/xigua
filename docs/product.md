@@ -18,8 +18,9 @@ data so that more people can be let in later.
 - Sign in with Google.
 - Create, edit and delete **sentence sets** ("Basic conversation", "Food",
   "Transport"...). A set does not have to be about one topic.
-- Inside a set, create, edit and delete **sentences**. Each has English
-  text, Chinese text and pinyin.
+- Inside a set, create, edit, delete and reorder **sentences**. Each has
+  English text and Chinese text; the pinyin is generated from the Chinese
+  and shown read-only. A button translates the English into Chinese.
 - Configure each set:
   - short pause and long pause, in milliseconds
   - one English voice: actor, speed, and style where the voice supports it
@@ -41,11 +42,12 @@ For each sentence, in order:
   use `source` / `target` so that multi-language support is a later
   migration, not a rename.
 - Traditional Chinese.
-- Automatic translation. (Automatic pinyin is undecided; see roadmap step 4.)
 - In-browser playback, spaced repetition, progress tracking, sharing sets.
-- Public sign-up.
+- Public sign-up. Only emails on an allowlist can sign in.
+- A second, "robotic" speech engine (planned, then dropped by the owner).
 
 ## Things that must not happen
 
-- A bill from the speech provider. The design must not be able to produce one.
+- A bill from the speech or translation provider. Both run on Azure free
+  tiers, which stop at their quota instead of charging.
 - Re-synthesizing speech that has not changed.

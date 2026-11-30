@@ -1,7 +1,7 @@
 import "server-only";
 import { Google } from "arctic";
 
-export const GOOGLE_CALLBACK_PATH = "/api/auth/callback/google";
+const GOOGLE_CALLBACK_PATH = "/api/auth/callback/google";
 
 export const google = new Google(
   process.env.AUTH_GOOGLE_ID!,

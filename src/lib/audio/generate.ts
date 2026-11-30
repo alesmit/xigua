@@ -16,8 +16,6 @@ import { clipPath, ensureStorage, setAudioPath } from "./storage";
 const MP3_KBPS = 48;
 const running = new Set<number>();
 
-export const isGenerating = (setId: number) => running.has(setId);
-
 // Returns the clip's PCM, synthesizing it only if it is not cached yet.
 async function getClip(clip: Clip): Promise<Buffer> {
   const file = clipPath(clip.hash);

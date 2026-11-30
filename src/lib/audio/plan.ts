@@ -10,7 +10,7 @@ import { findVoice, type CatalogVoice } from "@/lib/voices";
 // are built from it, so they can never disagree.
 
 export type Clip = { hash: string; text: string; voice: CatalogVoice; speed: number; style: string | null };
-export type Step = { clip: Clip } | { silenceMs: number };
+type Step = { clip: Clip } | { silenceMs: number };
 export type Plan = { steps: Step[]; clips: Clip[]; fingerprint: string };
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");

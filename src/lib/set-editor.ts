@@ -9,7 +9,7 @@ export type SetSettings = {
   targetVoices: VoiceChoice[]; // 1 to 3
 };
 
-export type EditorSentence = {
+type EditorSentence = {
   uuid: string | null; // null until first saved
   source: string;
   target: string;

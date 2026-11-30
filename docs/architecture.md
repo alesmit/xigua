@@ -51,7 +51,8 @@ docker-compose.yml   local Postgres only
 - Next keeps up to three recently visited pages mounted in the background
   (React Activity), so client state such as form messages and typed input
   survives navigating away and back. Forms must reset themselves when
-  hidden; copy the wrapper in `src/components/set-form.tsx`. See
+  hidden; copy the wrapper in `src/components/set-form.tsx` (also used in
+  `set-editor.tsx`). See
   `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`.
 - `pnpm typecheck` runs `next typegen` first, because pages use the
   generated `PageProps<"/route">` types. If typecheck or build complains
@@ -141,8 +142,8 @@ docker-compose.yml   local Postgres only
   later generations reuse cached clips and take seconds. Batching several
   sentences per request (Speech SDK with bookmarks) would lift this and is
   not built.
-- Azure has no "robotic" setting. Robotic voices are a later step (6): a
-  second engine such as eSpeak NG, exposed as more catalog entries.
+- Azure has no "robotic" setting. A second, robotic engine was planned and
+  then dropped by the owner; the provider interface would still allow one.
 
 ## Audio generation
 
@@ -180,16 +181,16 @@ Code is in `src/lib/audio/`.
 
 ## Environments
 
-| Variable | Needed from | Purpose |
-|---|---|---|
-| `DATABASE_URL` | built | Postgres connection string |
-| `APP_URL` | built | Public base URL, no trailing slash. Railway: `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
-| `AUTH_SECRET` | built | Signs the session cookie |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | built | Google OAuth client |
-| `ALLOWED_EMAILS` | built | Who may sign in |
-| `AZURE_TRANSLATOR_KEY`, `AZURE_TRANSLATOR_REGION` | built | Translate button (Azure Translator, free tier) |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | built | Audio generation (Azure Speech, free tier) |
-| `STORAGE_DIR` | built | Where clips and audio files are stored. Local default `./storage` (git-ignored); Railway `/data` |
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `APP_URL` | Public base URL, no trailing slash. Railway: `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
+| `AUTH_SECRET` | Signs the session cookie |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth client |
+| `ALLOWED_EMAILS` | Who may sign in |
+| `AZURE_TRANSLATOR_KEY`, `AZURE_TRANSLATOR_REGION` | Translate button (Azure Translator, free tier) |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Audio generation (Azure Speech, free tier) |
+| `STORAGE_DIR` | Where clips and audio files are stored. Local default `./storage` (git-ignored); Railway `/data` |
 
 - Local: Postgres from `docker-compose.yml`, variables in `.env.local`.
 - Production: Railway service variables. `DATABASE_URL` on the app service

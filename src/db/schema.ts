@@ -1,4 +1,5 @@
 import { index, integer, numeric, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { DEFAULT_SOURCE_VOICE, DEFAULT_TARGET_VOICE, PAUSE_MS } from "../lib/voices";
 
 // See docs/data-model.md for the meaning of each table and column.
 
@@ -34,14 +35,14 @@ export const sets = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: varchar({ length: 200 }).notNull(),
     description: text().notNull().default(""),
-    msPauseLong: integer("ms_pause_long").notNull().default(3000),
-    msPauseShort: integer("ms_pause_short").notNull().default(1000),
+    msPauseLong: integer("ms_pause_long").notNull().default(PAUSE_MS.defaultLong),
+    msPauseShort: integer("ms_pause_short").notNull().default(PAUSE_MS.defaultShort),
     // *_actor holds a voice catalog id (src/lib/voices.ts). Speed is a
     // multiplier, 1.00 = normal. Style is null unless the voice has styles.
-    sourceVoiceActor: text("source_voice_actor").notNull().default("azure:en-US-JennyNeural"),
+    sourceVoiceActor: text("source_voice_actor").notNull().default(DEFAULT_SOURCE_VOICE),
     sourceVoiceSpeed: speed("source_voice_speed").notNull().default("1.00"),
     sourceVoiceStyle: text("source_voice_style"),
-    targetVoice1Actor: text("target_voice_1_actor").notNull().default("azure:zh-CN-XiaoxiaoNeural"),
+    targetVoice1Actor: text("target_voice_1_actor").notNull().default(DEFAULT_TARGET_VOICE),
     targetVoice1Speed: speed("target_voice_1_speed").notNull().default("1.00"),
     targetVoice1Style: text("target_voice_1_style"),
     targetVoice2Actor: text("target_voice_2_actor"),
@@ -84,8 +85,6 @@ export const sentences = pgTable(
   },
   (t) => [index("sentences_set_id_position_idx").on(t.setId, t.position)],
 );
-
-export type Sentence = typeof sentences.$inferSelect;
 
 // Cache of synthesized clips, shared by all sets and users. One row per
 // distinct (provider voice, speed, style, text). The audio itself is the
