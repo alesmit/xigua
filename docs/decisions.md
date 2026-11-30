@@ -312,3 +312,8 @@ sentences and audio settings at once and replaces `/sets/new` with the
 set's address (Back does not return to the empty page); the button still
 reads "Save"; there is no Cancel button ("← All sets" leaves); "Fill with
 AI" is therefore available on a new set too.
+
+**Red watermelon logo, Chinese name in the header** (owner, 2026-11-30). The
+owner asked for the slice to be red instead of yellow, and for the header to
+show "西瓜 Xigua" as the sign-in card already does. The red shade (`#e63946`)
+and the darker seeds are the agent's calls.

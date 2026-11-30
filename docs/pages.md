@@ -123,7 +123,7 @@ guarded.
 ## Shell
 
 Every signed-in page (the `(app)` route group) shares one layout: a header
-with the logo and "Xigua" on the left (link to `/`) and, on the right, the user's name,
+with the logo and "西瓜 Xigua" on the left (link to `/`) and, on the right, the user's name,
 avatar, a Sign out button and, to its right, a theme toggle. `/sign-in` is
 outside the shell.
 
@@ -156,7 +156,7 @@ three messages described above.
 The primary colour is a watermelon-rind green, `#1f6b45`, the same in both
 themes, defined once as `--primary` in `src/app/globals.css`. It is used for primary
 buttons, the focus border of fields, the "Saved." message and the hover of
-set titles. The logo is a slice of yellow watermelon with a green rind
+set titles. The logo is a slice of red watermelon with a green rind
 (`src/components/logo.tsx`); it sits next to the product name in the header
 and on the sign-in card, and is the favicon (`src/app/icon.svg`).
 

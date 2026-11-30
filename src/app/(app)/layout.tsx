@@ -42,7 +42,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between px-4">
           <GuardedLink href="/" className="flex items-center gap-2 text-lg font-semibold">
             <Logo className="size-6" />
-            Xigua
+            西瓜 Xigua
           </GuardedLink>
           <Suspense>
             <UserMenu />
