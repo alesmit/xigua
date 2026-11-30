@@ -310,8 +310,11 @@ export async function getAudio(uuid: string): Promise<AudioResult> {
 
 export async function deleteSet(uuid: string) {
   const user = await requireUser();
-  await db.delete(sets).where(ownedSet(user, uuid));
-  await rm(setAudioPath(uuid), { force: true }).catch(() => {});
+  const set = await getSet(user, uuid);
+  if (set) {
+    await db.delete(sets).where(ownedSet(user, set.uuid));
+    await rm(setAudioPath(set.uuid), { force: true }).catch(() => {});
+  }
   revalidatePath("/");
   redirect("/");
 }
