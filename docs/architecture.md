@@ -8,6 +8,10 @@
   `src/components/ui.ts`; dialogs use the native `<dialog>` element.
   shadcn/ui was the plan but has not been needed so far; add it only if a
   page needs components that are costly to hand-write.
+- Pointer cursor: a base-layer rule in `globals.css` gives every link,
+  enabled button and select the hand cursor (Tailwind v4 resets buttons to
+  the arrow). Do not add `cursor-pointer` per element; a utility such as
+  `cursor-grab` still overrides the rule.
 - Theme: dark styles hang off a `dark` class on `<html>` (`@custom-variant`
   in `globals.css`). An inline script in the root layout's `<head>`
   (`themeScript` in `src/components/theme-toggle.tsx`) sets the class before
