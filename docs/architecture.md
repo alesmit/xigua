@@ -6,6 +6,8 @@
   root. No workspaces: there is one package.
 - Tailwind CSS v4, hand-written. Shared button/input styles live in
   `src/components/ui.ts`; dialogs use the native `<dialog>` element.
+  Empty lists use `EmptyState` from `src/components/empty-state.tsx` (text
+  plus one action passed as children).
   shadcn/ui was the plan but has not been needed so far; add it only if a
   page needs components that are costly to hand-write.
 - Tooltips: put `data-tooltip="…"` on the element; do not use `title`.

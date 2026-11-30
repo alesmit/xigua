@@ -7,8 +7,8 @@ record every change here.
 |---|---|
 | `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
-| `/sets` | List of the user's sets, newest update first; see "Sets list" below. "New set" button top right. Empty state when there are none. |
-| `/sets/new` | Form with title and description only. On create, goes to the new set's page. |
+| `/sets` | List of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
+| `/sets/new` | Form with title and description only, each with a grey placeholder hint. On create, goes to the new set's page. |
 | `/sets/[uuid]` | The set editor; see below. |
 
 ## Sets list (`/sets`)
@@ -87,8 +87,10 @@ The play buttons use the text and the voice (actor, speed, style) as they
 are in the editor, saved or not; they are disabled while their field is
 empty and turn into a stop button while playing.
 
-"Add sentence" appends an empty row. Rows left completely empty are dropped
-on save.
+"Add sentence", a full-width dashed button with a plus icon under the list,
+appends an empty row. With no sentences, it is replaced by the same empty
+state as the sets list, with an "Add the first sentence" button. Rows left
+completely empty are dropped on save.
 
 Leaving with unsaved changes: in-app links (header "Xigua", "← All sets")
 open a "Leave without saving?" dialog; reload, tab close and typing a new

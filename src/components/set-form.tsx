@@ -37,6 +37,7 @@ function SetFormFields({ action, submitLabel }: Props) {
           name="title"
           required
           maxLength={200}
+          placeholder="e.g. Ordering at a restaurant"
           className={input}
         />
       </div>
@@ -48,6 +49,7 @@ function SetFormFields({ action, submitLabel }: Props) {
           id="description"
           name="description"
           rows={4}
+          placeholder="Optional: what the sentences are about, or a note to yourself"
           className={`${input} max-h-60 min-h-20`}
         />
       </div>

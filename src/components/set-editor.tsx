@@ -10,6 +10,8 @@ import { toPinyin } from "@/lib/pinyin";
 import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
+import { EmptyState } from "./empty-state";
+import { PlusIcon } from "./icons";
 import { button, input, label } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { SpeakButton } from "./voice-preview";
@@ -77,6 +79,9 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const updateRow = (key: string, patch: Partial<Row>) =>
     setRows((list) => list.map((row) => (row.key === key ? { ...row, ...patch } : row)));
 
+  const addRow = () =>
+    setRows((list) => [...list, { key: crypto.randomUUID(), uuid: null, source: "", target: "" }]);
+
   const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -131,7 +136,14 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Sentences</h2>
-        {rows.length === 0 && <p className="text-sm text-neutral-500">No sentences yet.</p>}
+        {rows.length === 0 && (
+          <EmptyState title="No sentences yet" description="Add the sentences you want to hear in this set's audio.">
+            <button type="button" className={`${button.primary} gap-1.5`} onClick={addRow}>
+              <PlusIcon />
+              Add the first sentence
+            </button>
+          </EmptyState>
+        )}
         <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={rows.map((r) => r.key)} strategy={verticalListSortingStrategy}>
             <ul className="flex flex-col gap-4">
@@ -148,16 +160,17 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             </ul>
           </SortableContext>
         </DndContext>
-        <div>
+        {rows.length > 0 && (
           <button
             type="button"
-            className={button.secondary}
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-neutral-500 hover:border-primary-ink hover:bg-primary-ink/5 hover:text-primary-ink disabled:opacity-50 disabled:hover:border-neutral-300 disabled:hover:bg-transparent disabled:hover:text-neutral-500 dark:border-neutral-700 dark:disabled:hover:border-neutral-700"
             disabled={rows.length >= LIMITS.sentences}
-            onClick={() => setRows((list) => [...list, { key: crypto.randomUUID(), uuid: null, source: "", target: "" }])}
+            onClick={addRow}
           >
+            <PlusIcon />
             Add sentence
           </button>
-        </div>
+        )}
       </section>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
