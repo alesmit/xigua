@@ -244,3 +244,20 @@ and the wording.
 disliked the dashed circle with "→". The agent replaced it with a grey
 "文A" icon styled like the bin, green on hover, with a spinner while
 translating; the owner approved it.
+
+**The set page heading is the title field** (owner, 2026-11-30). The page
+showed the title as a heading and again in a "Title" box, which the owner
+found repetitive. The heading is now an input styled as heading text. The
+agent's calls: a thin border on hover as the hint that it is editable, the
+"Untitled set" placeholder when empty, and Enter leaving the field. The
+change is still stored only on Save.
+
+**Set page actions live in the bottom bar; the description is plain text**
+(owner, 2026-11-30). The owner asked for Save on the right of the fixed
+bar, for the audio buttons to move into that bar, and for a description
+field that does not look like a corporate form. The agent's calls: audio
+control on the left and Save on the right with its status message beside
+it; the stale-audio warning shortened to "Out of date" with the full
+sentence as a tooltip, so the bar fits on one line; the description styled
+like the title field (no label or box, grey text, hover border) and growing
+with its text, which replaces the earlier drag-to-resize.

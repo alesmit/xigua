@@ -3,7 +3,7 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useId, useLayoutEffect, useMemo, useState, useTransition } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveSet, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
@@ -12,7 +12,7 @@ import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
 import { PlusIcon } from "./icons";
-import { button, input, label } from "./ui";
+import { button } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { SpeakButton } from "./voice-preview";
 
@@ -54,6 +54,15 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const [rows, setRows] = useState(() => toRows(initial));
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
   const [saving, startSaving] = useTransition();
+
+  // The description box is as tall as its text.
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const box = descriptionRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight + 2}px`;
+  }, [description]);
 
   const current = snapshot(title, description, settings, rows);
   const dirty = JSON.stringify(current) !== saved;
@@ -99,34 +108,29 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-10 pb-24">
-      <section className="flex flex-col gap-5">
-        <h1 className="truncate text-2xl font-semibold">{title || "Untitled set"}</h1>
-        <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} />
-        <div>
-          <label htmlFor="title" className={label}>
-            Title
-          </label>
+    <div className="flex flex-col gap-10 pb-32">
+      {/* Title and description look like plain text until hovered or focused. */}
+      <section className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">
           <input
-            id="title"
+            aria-label="Title"
+            placeholder="Untitled set"
             value={title}
             maxLength={LIMITS.titleLength}
             onChange={(e) => setTitle(e.target.value)}
-            className={input}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            className="-mx-2 w-[calc(100%+1rem)] truncate rounded-lg border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:hover:border-neutral-700"
           />
-        </div>
-        <div>
-          <label htmlFor="description" className={label}>
-            Description
-          </label>
-          <textarea
-            id="description"
-            rows={3}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={`${input} max-h-60 min-h-20`}
-          />
-        </div>
+        </h1>
+        <textarea
+          ref={descriptionRef}
+          aria-label="Description"
+          placeholder="Add a description…"
+          rows={1}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className="-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-lg border border-transparent bg-transparent px-2 py-1 text-neutral-600 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:text-neutral-400 dark:placeholder:text-neutral-600 dark:hover:border-neutral-700"
+        />
       </section>
 
       <section className="flex flex-col gap-3">
@@ -174,13 +178,16 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       </section>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
-        <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-4 px-4">
-          <button type="button" className={button.primary} disabled={saving || !dirty} onClick={save}>
-            {saving ? "Saving…" : "Save"}
-          </button>
-          {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
-          {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink">{message.text}</p>}
-          {message?.kind === "error" && <p className="text-sm text-red-600">{message.text}</p>}
+        <div className="mx-auto flex min-h-16 w-full max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} />
+          <div className="ml-auto flex items-center gap-4">
+            {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
+            {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink">{message.text}</p>}
+            {message?.kind === "error" && <p className="text-sm text-red-600">{message.text}</p>}
+            <button type="button" className={button.primary} disabled={saving || !dirty} onClick={save}>
+              {saving ? "Saving…" : "Save"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

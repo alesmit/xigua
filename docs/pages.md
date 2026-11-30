@@ -30,11 +30,20 @@ font. On narrow screens the count and date move under the sentence.
 ## Set editor (`/sets/[uuid]`)
 
 One page edits everything about a set, and **nothing is stored until the
-user presses Save**. The Save bar is fixed to the bottom of the window and
-shows "Unsaved changes", "Saved." or an error.
+user presses Save**.
+
+A bar fixed to the bottom of the window holds the page's actions: the audio
+control on the left (see below) and, on the right, "Unsaved changes",
+"Saved." or an error followed by the Save button. On narrow screens the bar
+wraps onto two lines.
 
 Top section:
-- Title, description. The description box can be dragged taller or shorter, between a minimum and a maximum height.
+- Title: the page heading is itself the title field. It looks like plain
+  heading text; hovering shows a thin border, and clicking it lets the user
+  type. Enter leaves the field. There is no separate title box.
+- Description: directly under the title, in grey text, with the same
+  plain-text look and hover border and no label. Empty, it reads "Add a
+  description…". It grows with the text; there is no resize handle.
 - **Audio settings**, shown as a timeline under the description: one
   sentence drawn the way it will be heard. From left to right: the English
   voice (outlined block), short pause, each Chinese voice (green blocks,
@@ -54,15 +63,15 @@ Top section:
     in. It turns into "Stop" while playing. Only one thing plays at a time.
   - "Add Chinese voice" (up to three) adds a block and selects it.
   - On narrow screens the timeline scrolls sideways.
-- **Audio control**, one control that changes with the state:
+- **Audio control**, in the bottom bar: one control that changes with the state:
   - no audio yet, or last attempt failed: "Generate audio" (with the error
     message if it failed);
   - generating: a disabled button with a spinner and "Generating audio
     12/40", and a tooltip explaining it is being generated;
   - ready: "Download audio";
   - ready but the saved set has changed since: "Download audio" still
-    works, plus a warning sign with "The set has changed since this audio
-    was generated." and a "Regenerate" button.
+    works, plus a warning sign with "Out of date" (tooltip: "The set has
+    changed since this audio was generated.") and a "Regenerate" button.
   Generating uses the saved set, so Generate/Regenerate are disabled while
   there are unsaved edits (tooltip: "Save your changes first").
 
@@ -126,7 +135,7 @@ one sentence the way it will sound in the audio"); in a sentence row, the
 drag handle ("Drag to reorder"), the play buttons ("Listen to the English"
 / "Listen to the Chinese" / "Stop"), the translate button ("Translate
 English to Chinese") and the bin ("Delete sentence"); the audio control's
-two messages described above.
+three messages described above.
 
 ## Brand
 

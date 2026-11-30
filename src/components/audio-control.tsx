@@ -73,8 +73,11 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
         </a>
         {audio.stale && (
           <>
-            <p className="flex items-center gap-1.5 text-sm text-amber-600">
-              <span aria-hidden>⚠</span> The set has changed since this audio was generated.
+            <p
+              className="flex items-center gap-1.5 text-sm text-amber-600"
+              data-tooltip="The set has changed since this audio was generated."
+            >
+              <span aria-hidden>⚠</span> Out of date
             </p>
             <button type="button" className={button.secondary} disabled={unsaved} data-tooltip={saveFirst} aria-description={saveFirst} onClick={generate}>
               Regenerate
