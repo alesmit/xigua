@@ -72,6 +72,9 @@ set titles. The logo is a slice of yellow watermelon with a green rind
 (`src/components/logo.tsx`); it sits next to the product name in the header
 and on the sign-in card, and is the favicon (`src/app/icon.svg`).
 
+The light theme's page background is a soft off-white (`--background`), not
+pure white. Hover tints are translucent black so they show on it.
+
 ## Deleting a set
 
 Always asks for confirmation in a dialog that names the set and warns that

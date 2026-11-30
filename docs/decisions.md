@@ -162,6 +162,10 @@ primary colour, and a small yellow-and-green watermelon slice sits next to
 the app's name. The exact shades, the slice drawing and using it as the
 favicon are the agent's calls.
 
+**Light theme background is off-white** (owner). Pure white felt too
+bright. The shade (`#f4f5f0`, slightly warm to sit with the green) is the
+agent's call.
+
 **Primary colour is `#1f6b45`** (owner). The first green (`#1b7a43`) read
 like a stock "success" green and a deeper one (`#17543a`) was too dark. The
 owner chose this one, "Rind", by trying colours live on a temporary `/lab`
