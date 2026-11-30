@@ -258,9 +258,15 @@ function SentenceRow({
             disabled={translating || !row.source.trim()}
             data-tooltip="Translate English to Chinese"
             aria-label="Translate English to Chinese"
-            className="inline-flex size-9 shrink-0 items-center justify-center self-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-primary-ink hover:text-primary-ink disabled:opacity-40 disabled:hover:border-neutral-400 disabled:hover:text-neutral-500"
+            className="inline-flex size-8 shrink-0 items-center justify-center self-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400"
           >
-            {translating ? "…" : <span className="rotate-90 sm:rotate-0">→</span>}
+            {translating ? (
+              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4.5" aria-hidden>
+                <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
+              </svg>
+            )}
           </button>
 
           <div className={`${block} bg-primary text-primary-foreground`}>

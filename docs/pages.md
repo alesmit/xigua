@@ -70,8 +70,9 @@ Sentences, one per row, drawn like the audio timeline. Left to right:
 - drag handle (reorder by drag and drop, also works from the keyboard)
 - an outlined English block: a round play button that speaks what is
   written with the set's English voice, then the English text
-- translate button, a dashed circle with "→": fills the Chinese text from
-  the English one
+- translate button, a borderless grey "文A" translate icon like the bin
+  (green on hover, a spinner while translating): fills the Chinese text
+  from the English one
 - a green Chinese block: a round play button that speaks what is written
   with the set's first Chinese voice, then the Chinese text (editable, in
   the device's Chinese typeface) with its pinyin under it, read-only,
@@ -80,7 +81,7 @@ Sentences, one per row, drawn like the audio timeline. Left to right:
 
 The text fields have no box of their own; the block is outlined while one
 is being typed in. On narrow screens the two blocks stack, with the
-translate arrow pointing down between them.
+translate button between them.
 
 The play buttons use the text and the voice (actor, speed, style) as they
 are in the editor, saved or not; they are disabled while their field is
@@ -121,7 +122,7 @@ sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),
 the loop mark ("Then the next sentence") and "Play one sentence" ("Hear
 one sentence the way it will sound in the audio"); in a sentence row, the
 drag handle ("Drag to reorder"), the play buttons ("Listen to the English"
-/ "Listen to the Chinese" / "Stop"), the translate arrow ("Translate
+/ "Listen to the Chinese" / "Stop"), the translate button ("Translate
 English to Chinese") and the bin ("Delete sentence"); the audio control's
 two messages described above.
 

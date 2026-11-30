@@ -239,3 +239,8 @@ that reads a `data-tooltip` attribute, instead of a library or CSS-only
 bubbles: the timeline scrolls sideways and would clip a bubble drawn inside
 it. Also the agent's calls: the 0.4 s hover delay, no tooltips on touch,
 and the wording.
+
+**Translate button is a borderless translate icon** (2026-11-30). The owner
+disliked the dashed circle with "→". The agent replaced it with a grey
+"文A" icon styled like the bin, green on hover, with a spinner while
+translating; the owner approved it.
