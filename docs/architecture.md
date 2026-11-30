@@ -8,6 +8,12 @@
   `src/components/ui.ts`; dialogs use the native `<dialog>` element.
   shadcn/ui was the plan but has not been needed so far; add it only if a
   page needs components that are costly to hand-write.
+- Tooltips: put `data-tooltip="…"` on the element; do not use `title`.
+  `src/components/tooltips.tsx`, mounted once in the root layout, listens
+  on the document and draws the bubble fixed to the viewport, so scrolling
+  containers cannot clip it. Icon buttons still need their own `aria-label`;
+  a tooltip on a button with visible text should also be given as
+  `aria-description`.
 - Pointer cursor: a base-layer rule in `globals.css` gives every link,
   enabled button and select the hand cursor (Tailwind v4 resets buttons to
   the arrow). Do not add `cursor-pointer` per element; a utility such as

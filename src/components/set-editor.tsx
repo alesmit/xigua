@@ -229,7 +229,7 @@ function SentenceRow({
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
-          aria-label="Drag to reorder"
+          aria-label="Drag to reorder" data-tooltip="Drag to reorder"
           className="shrink-0 cursor-grab touch-none rounded p-1 text-neutral-400 hover:text-foreground active:cursor-grabbing"
         >
           <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden>
@@ -256,7 +256,7 @@ function SentenceRow({
             type="button"
             onClick={translate}
             disabled={translating || !row.source.trim()}
-            title="Translate English to Chinese"
+            data-tooltip="Translate English to Chinese"
             aria-label="Translate English to Chinese"
             className="inline-flex size-9 shrink-0 items-center justify-center self-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-primary-ink hover:text-primary-ink disabled:opacity-40 disabled:hover:border-neutral-400 disabled:hover:text-neutral-500"
           >
@@ -293,7 +293,7 @@ function SentenceRow({
           type="button"
           onClick={onDelete}
           aria-label="Delete sentence"
-          title="Delete sentence"
+          data-tooltip="Delete sentence"
           className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>

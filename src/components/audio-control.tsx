@@ -55,7 +55,7 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
         <button
           type="button"
           disabled
-          title="The audio is being generated. The first time can take several minutes; you can leave this page and come back."
+          data-tooltip="The audio is being generated. The first time can take several minutes; you can leave this page and come back."
           className={`${button.secondary} gap-2`}
         >
           <span className="size-3.5 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" aria-hidden />
@@ -76,7 +76,7 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
             <p className="flex items-center gap-1.5 text-sm text-amber-600">
               <span aria-hidden>⚠</span> The set has changed since this audio was generated.
             </p>
-            <button type="button" className={button.secondary} disabled={unsaved} title={saveFirst} onClick={generate}>
+            <button type="button" className={button.secondary} disabled={unsaved} data-tooltip={saveFirst} aria-description={saveFirst} onClick={generate}>
               Regenerate
             </button>
           </>
@@ -88,7 +88,7 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" className={button.primary} disabled={unsaved} title={saveFirst} onClick={generate}>
+      <button type="button" className={button.primary} disabled={unsaved} data-tooltip={saveFirst} aria-description={saveFirst} onClick={generate}>
         Generate audio
       </button>
       {message && <p className="text-sm text-red-600">{message}</p>}

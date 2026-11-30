@@ -230,3 +230,12 @@ Keeping drag-to-reorder and the bin icon for delete are the agent's calls.
 
 **No delete button in the set editor** (owner). A set is deleted only from
 the sets list, with the bin icon on its row.
+
+**Tooltips are our own, not the browser's** (owner asked for tooltips on
+icon buttons, 2026-11-30). The buttons already had `title` attributes, but
+the browser shows those late and inconsistently, so the owner did not
+notice them. The agent chose one small component mounted in the root layout
+that reads a `data-tooltip` attribute, instead of a library or CSS-only
+bubbles: the timeline scrolls sideways and would clip a bubble drawn inside
+it. Also the agent's calls: the 0.4 s hover delay, no tooltips on touch,
+and the wording.

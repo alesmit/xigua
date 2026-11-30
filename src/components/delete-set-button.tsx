@@ -36,7 +36,7 @@ export function DeleteSetButton({ uuid, title }: { uuid: string; title: string }
         type="button"
         className={iconClass}
         aria-label={`Delete “${title}”`}
-        title="Delete"
+        data-tooltip="Delete set"
         onClick={() => dialog.current?.showModal()}
       >
         <BinIcon />

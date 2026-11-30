@@ -106,6 +106,25 @@ moon for dark); clicking it switches to the other one. Until it is used the
 app follows the system setting; after that the choice is remembered in the
 browser. `/sign-in` has no toggle but uses the same theme.
 
+## Tooltips
+
+Every icon button, and a few controls that need explaining, show a small
+dark bubble (light in the dark theme) naming what they do. It appears above
+the control after the mouse rests on it for a moment, or at once when the
+control is focused from the keyboard, and goes away on click, scroll,
+Escape or when the mouse leaves. Nothing shows on touch screens. The
+browser's own `title` tooltips are not used.
+
+Controls with a tooltip: theme toggle ("Switch theme"); bin on a set row
+("Delete set"); in the timeline, the play button of a voice block ("Play a
+sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),
+the loop mark ("Then the next sentence") and "Play one sentence" ("Hear
+one sentence the way it will sound in the audio"); in a sentence row, the
+drag handle ("Drag to reorder"), the play buttons ("Listen to the English"
+/ "Listen to the Chinese" / "Stop"), the translate arrow ("Translate
+English to Chinese") and the bin ("Delete sentence"); the audio control's
+two messages described above.
+
 ## Brand
 
 The primary colour is a watermelon-rind green, `#1f6b45`, the same in both

@@ -25,7 +25,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="Switch between light and dark theme"
-      title="Switch theme"
+      data-tooltip="Switch theme"
       className={button.icon}
     >
       <svg

@@ -28,7 +28,7 @@ function SampleButton(props: { voice: VoiceChoice; title: string; filled: boolea
       type="button"
       onClick={toggle}
       aria-label={`${props.title}: ${state === "idle" ? "play a sample" : "stop the sample"}`}
-      title={state === "idle" ? "Play a sample" : "Stop the sample"}
+      data-tooltip={state === "idle" ? "Play a sample" : "Stop the sample"}
       className={`relative z-10 inline-flex size-9 shrink-0 items-center justify-center rounded-full ${
         props.filled ? "bg-white/20 text-white hover:bg-white/30" : "border border-primary-ink/50 text-primary-ink hover:bg-primary-ink/10"
       }`}
@@ -85,7 +85,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
                 type="button"
                 onClick={() => setSelected(segment)}
                 aria-label={`${segment.which === "short" ? "Short" : "Long"} pause, ${seconds(ms)}`}
-                title={segment.which === "short" ? "Short pause" : "Long pause"}
+                data-tooltip={segment.which === "short" ? "Short pause" : "Long pause"}
                 style={{ width: `${1.5 + (ms / 1000) * 1.25}rem` }}
                 className={`group mx-2 flex h-20 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl ${outline}`}
               >
@@ -132,7 +132,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
         })}
         <span
           className="flex h-20 shrink-0 items-center pl-1 text-lg text-neutral-400"
-          title="Then the next sentence"
+          data-tooltip="Then the next sentence"
           aria-label="Then the next sentence"
         >
           ↻
@@ -143,6 +143,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
         <button
           type="button"
           onClick={sentence.active === null ? playSentence : sentence.stop}
+          data-tooltip={sentence.active === null ? "Hear one sentence the way it will sound in the audio" : undefined}
           className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
         >
           <PlayIcon state={sentence.active === null ? "idle" : "playing"} />

@@ -152,7 +152,7 @@ export function SpeakButton(props: {
       onClick={toggle}
       disabled={!props.text.trim()}
       aria-label={title}
-      title={title}
+      data-tooltip={title}
       className={
         props.className ??
         "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-ink/50 text-primary-ink hover:bg-primary-ink/10 disabled:opacity-40 disabled:hover:bg-transparent"
