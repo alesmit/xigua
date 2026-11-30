@@ -275,3 +275,7 @@ the sets page to become `/` and for the old welcome page to be deleted, so
 `/` is no longer reserved for a dashboard and `/sets` no longer exists. The
 agent's calls: `/sets/new` and `/sets/[uuid]` keep their addresses, and
 `/sets` has no redirect to `/`.
+
+**Default pauses are 300 ms short and 1500 ms long** (owner, 2026-11-30).
+Was 1000 and 3000. The agent's call: only new sets get the new defaults;
+existing sets keep the pauses they were saved with.

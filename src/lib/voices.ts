@@ -43,7 +43,7 @@ export const DEFAULT_SOURCE_VOICE = "azure:en-US-JennyNeural";
 export const DEFAULT_TARGET_VOICE = "azure:zh-CN-XiaoxiaoNeural";
 
 export const SPEED = { min: 0.5, max: 2, step: 0.05, default: 1 };
-export const PAUSE_MS = { min: 100, max: 5000, defaultShort: 1000, defaultLong: 3000 };
+export const PAUSE_MS = { min: 100, max: 5000, defaultShort: 300, defaultLong: 1500 };
 export const MAX_TARGET_VOICES = 3;
 
 // What a voice says when it is previewed on the set page.
