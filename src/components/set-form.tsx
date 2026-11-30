@@ -48,7 +48,7 @@ function SetFormFields({ action, submitLabel }: Props) {
           id="description"
           name="description"
           rows={4}
-          className={input}
+          className={`${input} max-h-60 min-h-20`}
         />
       </div>
       <div className="flex items-center gap-3">

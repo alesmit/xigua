@@ -34,7 +34,7 @@ user presses Save**. The Save bar is fixed to the bottom of the window and
 shows "Unsaved changes", "Saved." or an error.
 
 Top section:
-- Title, description.
+- Title, description. The description box can be dragged taller or shorter, between a minimum and a maximum height.
 - **Audio settings**, shown as a timeline under the description: one
   sentence drawn the way it will be heard. From left to right: the English
   voice (outlined block), short pause, each Chinese voice (green blocks,

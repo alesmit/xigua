@@ -119,7 +119,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className={input}
+            className={`${input} max-h-60 min-h-20`}
           />
         </div>
       </section>
