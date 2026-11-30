@@ -270,6 +270,14 @@ underlined, underlined on hover. The agent's calls: the link keeps the
 warning's amber colour, and the explanatory tooltip stays on "Out of date."
 only, so the link can show "Save your changes first" when it is disabled.
 
+**The bottom bar shows fewer messages at once** (owner, 2026-11-30). The
+owner disliked seeing "Saved.", "Out of date. Click to regenerate" and the
+"Add at least one sentence…" error together. The agent's calls: Generate
+and Regenerate are disabled (with a tooltip) when the saved set has no
+complete sentence, so that error is prevented rather than shown; a
+generate error is dropped on the next save or generation; "Saved."
+disappears after three seconds.
+
 **The sets list is the home page** (owner, 2026-11-30). The owner asked for
 the sets page to become `/` and for the old welcome page to be deleted, so
 `/` is no longer reserved for a dashboard and `/sets` no longer exists. The

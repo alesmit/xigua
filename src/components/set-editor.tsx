@@ -3,7 +3,7 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { describeSet, saveSet, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
@@ -55,6 +55,13 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
   const [saving, startSaving] = useTransition();
 
+  // "Saved." is a short confirmation, not a permanent label.
+  useEffect(() => {
+    if (message?.kind !== "ok") return;
+    const timer = setTimeout(() => setMessage(null), 3000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
   // The description box is as tall as its text.
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -87,6 +94,12 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const current = snapshot(title, description, settings, rows);
   const dirty = JSON.stringify(current) !== saved;
   useUnsavedChanges(dirty);
+
+  // Audio is made from the saved set, and needs a sentence with both texts.
+  const nothingToGenerate = useMemo(
+    () => !(JSON.parse(saved) as EditorData).sentences.some((s) => s.source.trim() && s.target.trim()),
+    [saved],
+  );
 
   const save = () =>
     startSaving(async () => {
@@ -220,7 +233,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
       <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
         <div className="mx-auto flex min-h-16 w-full max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} />
+          <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} empty={nothingToGenerate} />
           <div className="ml-auto flex items-center gap-4">
             {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
             {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink">{message.text}</p>}

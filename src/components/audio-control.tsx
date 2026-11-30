@@ -11,17 +11,21 @@ import { button } from "./ui";
 //   ready                -> "Download audio", plus a warning ending in a
 //                           "Click to regenerate" link if the set changed since
 // Generation always uses the saved set, so it is disabled while there are
-// unsaved edits.
+// unsaved edits, and while the saved set has no complete sentence.
 
 type Props = {
   uuid: string;
   audio: AudioState;
   onChange: (audio: AudioState) => void;
   unsaved: boolean;
+  // The saved set has no sentence with both texts, so there is nothing to generate.
+  empty: boolean;
 };
 
-export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
-  const [error, setError] = useState<string | null>(null);
+export function AudioControl({ uuid, audio, onChange, unsaved, empty }: Props) {
+  // An error belongs to the audio state it happened in: saving or generating
+  // gives a new state, and the old error goes away with it.
+  const [error, setError] = useState<{ audio: AudioState; text: string } | null>(null);
   const [starting, startTransition] = useTransition();
   const generating = audio.status === "generating";
 
@@ -39,15 +43,19 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
     startTransition(async () => {
       const result = await generateAudio(uuid);
       if ("error" in result) {
-        setError(result.error);
+        setError({ audio, text: result.error });
       } else {
         setError(null);
         onChange(result.audio);
       }
     });
 
-  const saveFirst = unsaved ? "Save your changes first" : undefined;
-  const message = error ?? (audio.status === "failed" ? audio.error : null);
+  const blocked = unsaved
+    ? "Save your changes first"
+    : empty
+      ? "Add a sentence with both English and Chinese first"
+      : undefined;
+  const message = (error?.audio === audio ? error.text : null) ?? (audio.status === "failed" ? audio.error : null);
 
   if (generating || starting) {
     return (
@@ -79,9 +87,9 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
             <button
               type="button"
               className="hover:underline disabled:opacity-50 disabled:hover:no-underline"
-              disabled={unsaved}
-              data-tooltip={saveFirst}
-              aria-description={saveFirst}
+              disabled={!!blocked}
+              data-tooltip={blocked}
+              aria-description={blocked}
               onClick={generate}
             >
               Click to regenerate
@@ -95,7 +103,7 @@ export function AudioControl({ uuid, audio, onChange, unsaved }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" className={button.primary} disabled={unsaved} data-tooltip={saveFirst} aria-description={saveFirst} onClick={generate}>
+      <button type="button" className={button.primary} disabled={!!blocked} data-tooltip={blocked} aria-description={blocked} onClick={generate}>
         Generate audio
       </button>
       {message && <p className="text-sm text-red-600">{message}</p>}

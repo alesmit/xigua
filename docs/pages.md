@@ -33,7 +33,8 @@ user presses Save**.
 
 A bar fixed to the bottom of the window holds the page's actions: the audio
 control on the left (see below) and, on the right, "Unsaved changes",
-"Saved." or an error followed by the Save button. On narrow screens the bar
+"Saved." (for three seconds after a save) or an error followed by the Save
+button. On narrow screens the bar
 wraps onto two lines.
 
 Top section:
@@ -80,7 +81,10 @@ Top section:
     was generated."; "Click to regenerate" is a link (underlined on
     hover, like "All sets") that regenerates the audio.
   Generating uses the saved set, so Generate/Regenerate are disabled while
-  there are unsaved edits (tooltip: "Save your changes first").
+  there are unsaved edits (tooltip: "Save your changes first") and while
+  the saved set has no sentence with both texts (tooltip: "Add a sentence
+  with both English and Chinese first"). An error from a generate attempt
+  disappears on the next save or generation.
 
 Sentences, one per row, drawn like the audio timeline. Left to right:
 - drag handle (reorder by drag and drop, also works from the keyboard)
