@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { buildPlan } from "./audio/plan";
@@ -12,6 +12,39 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export function listSets(user: User): Promise<SentenceSet[]> {
   return db.select().from(sets).where(eq(sets.userId, user.id)).orderBy(desc(sets.updatedAt));
+}
+
+// A set as a list shows it: how many sentences it has and its first Chinese
+// one, on top of the set's own fields.
+export type SetPreview = {
+  uuid: string;
+  title: string;
+  updatedAt: Date;
+  sentenceCount: number;
+  firstTarget: string;
+  firstTarget2: string;
+};
+
+export async function listSetPreviews(user: User): Promise<SetPreview[]> {
+  const all = await listSets(user);
+  if (all.length === 0) return [];
+  const rows = await db
+    .select({ setId: sentences.setId, target: sentences.target, target2: sentences.target2 })
+    .from(sentences)
+    .where(inArray(sentences.setId, all.map((set) => set.id)))
+    .orderBy(asc(sentences.position));
+  return all.map((set) => {
+    const own = rows.filter((row) => row.setId === set.id);
+    const first = own.find((row) => row.target.trim());
+    return {
+      uuid: set.uuid,
+      title: set.title,
+      updatedAt: set.updatedAt,
+      sentenceCount: own.length,
+      firstTarget: first?.target ?? "",
+      firstTarget2: first?.target2 ?? "",
+    };
+  });
 }
 
 export async function getSet(user: User, uuid: string): Promise<SentenceSet | null> {

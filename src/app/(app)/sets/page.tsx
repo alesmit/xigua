@@ -1,51 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
-import { listSets } from "@/lib/sets";
-import { DeleteSetButton } from "@/components/delete-set-button";
-import { LocalDate } from "@/components/local-date";
+import { listSetPreviews } from "@/lib/sets";
+import { SetList } from "@/components/set-list";
 import { button } from "@/components/ui";
 
-async function SetsTable() {
+async function Sets() {
   const user = await requireUser();
-  const sets = await listSets(user);
+  const sets = await listSetPreviews(user);
 
   if (sets.length === 0) {
     return <p className="text-neutral-500">No sets yet. Create your first one.</p>;
   }
 
-  return (
-    <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-neutral-50 text-neutral-500 dark:bg-neutral-900">
-          <tr>
-            <th className="px-4 py-3 font-medium">Title</th>
-            <th className="px-4 py-3 font-medium">Last updated</th>
-            <th className="px-4 py-3">
-              <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-          {sets.map((set) => (
-            <tr key={set.uuid}>
-              <td className="px-4 py-3">
-                <Link href={`/sets/${set.uuid}`} className="font-medium hover:underline">
-                  {set.title}
-                </Link>
-              </td>
-              <td className="px-4 py-3 text-neutral-500">
-                <LocalDate iso={set.updatedAt.toISOString()} />
-              </td>
-              <td className="px-4 py-1.5 text-right">
-                <DeleteSetButton uuid={set.uuid} title={set.title} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <SetList sets={sets} />;
 }
 
 export default function SetsPage() {
@@ -58,7 +26,7 @@ export default function SetsPage() {
         </Link>
       </div>
       <Suspense fallback={<p className="text-neutral-400">Loading…</p>}>
-        <SetsTable />
+        <Sets />
       </Suspense>
     </div>
   );

@@ -166,6 +166,15 @@ favicon are the agent's calls.
 bright. The shade (`#f4f5f0`, slightly warm to sit with the green) is the
 agent's call.
 
+**Sets list replaces the sets table** (owner). The owner found the table
+too "corporate app" and compared four trial styles on a temporary `/lab`
+page (cassettes, exercise book, melon slices, big type; since removed). The
+exercise book won, with changes: a modern, readable Chinese typeface instead
+of brush script, and no paper background or heavy borders, which read as
+cartoonish. Each row shows the number of sentences, a sample sentence and
+the last-updated date. Delete is a bin icon at the end of the row (agent's
+proposal, accepted). This supersedes the table in "Sets page design" above.
+
 **Primary colour is `#1f6b45`** (owner). The first green (`#1b7a43`) read
 like a stock "success" green and a deeper one (`#17543a`) was too dark. The
 owner chose this one, "Rind", by trying colours live on a temporary `/lab`

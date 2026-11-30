@@ -7,9 +7,25 @@ record every change here.
 |---|---|
 | `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
-| `/sets` | Table of the user's sets, newest update first. Columns: title (links to the set) and last updated, plus a Delete button per row. "New set" button top right. Empty state when there are none. |
+| `/sets` | List of the user's sets, newest update first; see "Sets list" below. "New set" button top right. Empty state when there are none. |
 | `/sets/new` | Form with title and description only. On create, goes to the new set's page. |
 | `/sets/[uuid]` | The set editor; see below. |
+
+## Sets list (`/sets`)
+
+Rows sit directly on the page, separated by thin lines; no table, card or
+background. Each row, left to right:
+- the first Chinese character of the set in a writing square (田字格: thin
+  green outline with dashed centre lines), empty when the set has no Chinese
+  yet
+- the title and, under it, the set's first Chinese sentence with its pinyin
+  in grey beside it ("Nothing written yet" when there is none)
+- the number of sentences and the last-updated date (date only)
+- a bin icon that opens the delete confirmation
+
+The whole row except the bin is one link to the set. Chinese text uses the
+device's own modern Chinese typeface (PingFang, YaHei...), not a downloaded
+font. On narrow screens the count and date move under the sentence.
 
 ## Set editor (`/sets/[uuid]`)
 
