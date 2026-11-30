@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import { once } from "node:events";
@@ -17,7 +18,9 @@ const MP3_KBPS = 48;
 const running = new Set<number>();
 
 // Returns the clip's PCM, synthesizing it only if it is not cached yet.
-async function getClip(clip: Clip): Promise<Buffer> {
+// Also used by the voice preview, which may ask for the same clip at the
+// same time as a generation job: hence the unique temporary file name.
+export async function getClip(clip: Clip): Promise<Buffer> {
   const file = clipPath(clip.hash);
   try {
     return await readFile(file);
@@ -25,8 +28,10 @@ async function getClip(clip: Clip): Promise<Buffer> {
     // not cached
   }
   const pcm = await synthesize(clip);
-  await writeFile(`${file}.tmp`, pcm);
-  await rename(`${file}.tmp`, file);
+  await ensureStorage();
+  const tmp = `${file}.${randomUUID()}.tmp`;
+  await writeFile(tmp, pcm);
+  await rename(tmp, file);
   await db
     .insert(audioClips)
     .values({

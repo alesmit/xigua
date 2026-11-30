@@ -41,6 +41,7 @@ src/lib/set-editor.ts  types shared by the set page and the editor
 src/lib/speech/     speech provider interface and the Azure engine
 src/lib/audio/      plan, clip cache, generation job, status, storage paths
 src/app/api/sets/[uuid]/audio/  audio download route handler
+src/app/api/voices/preview/  voice sample route handler
 src/lib/pinyin.ts   pinyin generation (pinyin-pro), used on client and server
 src/app/api/auth/   Google sign-in start and callback route handlers
 src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut
@@ -182,6 +183,15 @@ Code is in `src/lib/audio/`.
 - The editor polls the `getAudio` action every 2 seconds while generating.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
   as an attachment named after the set.
+- **Voice preview**: `GET /api/voices/preview?actor=&speed=&style=`, any
+  signed-in user, returns a WAV of the sample sentence for the voice's
+  language (`PREVIEW_TEXT` in `src/lib/voices.ts`). It validates like
+  `saveSet` and uses the same clip cache (`getClip`), so each voice, speed
+  and style combination costs one Azure call ever, but that call shares the
+  18-a-minute limit: a new preview can wait while a set is generating. The
+  button (`src/components/voice-preview.tsx`) points an `Audio` element at
+  the URL and calls `play()` inside the click, because Safari blocks audio
+  started after a fetch.
 - Changing only the pauses re-encodes but synthesizes nothing. Title and
   description do not affect the fingerprint.
 - Storage is a disk directory, so the app must run as a **single

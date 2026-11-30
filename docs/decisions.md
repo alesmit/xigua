@@ -196,3 +196,9 @@ in `PAUSE_MS` (`src/lib/voices.ts`); the inputs use them as `min`/`max` and
 `saveSet` rejects anything outside before writing. There is no database
 check constraint, so a set saved earlier with an out-of-range pause keeps it
 until its next save, which requires a value in range.
+
+**Voice preview buttons** (owner). A play button beside each voice picker
+speaks "Hi, what's your name?" (English voice) or "你好，你叫什么名字？"
+(Chinese voices); the sentences are the owner's. The agent chose that the
+sample uses the speed and style currently in the editor, not only the
+actor, and that samples are stored in the shared clip cache.

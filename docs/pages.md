@@ -37,8 +37,11 @@ Top section:
 - Title, description.
 - "Audio settings" box: short pause and long pause in ms (100 to 5000); English voice;
   one to three Chinese voices ("Add Chinese voice" / "Remove"). Each voice
-  has an actor picker, a speed (0.5× to 2×) and, only for actors that have
-  styles, a style picker.
+  has an actor picker, a play button, a speed (0.5× to 2×) and, only for
+  actors that have styles, a style picker. The play button speaks a fixed
+  sample ("Hi, what's your name?" for the English voice, "你好，你叫什么名字？"
+  for Chinese voices) with the actor, speed and style as currently chosen,
+  saved or not. Pressing it again stops it; only one sample plays at a time.
 - Delete button for the set (with confirmation).
 - **Audio control**, one control that changes with the state:
   - no audio yet, or last attempt failed: "Generate audio" (with the error

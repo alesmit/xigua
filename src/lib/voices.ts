@@ -45,3 +45,9 @@ export const DEFAULT_TARGET_VOICE = "azure:zh-CN-XiaoxiaoNeural";
 export const SPEED = { min: 0.5, max: 2, step: 0.05, default: 1 };
 export const PAUSE_MS = { min: 100, max: 5000, defaultShort: 1000, defaultLong: 3000 };
 export const MAX_TARGET_VOICES = 3;
+
+// What a voice says when it is previewed on the set page.
+export const PREVIEW_TEXT: Record<VoiceLanguage, string> = {
+  source: "Hi, what's your name?",
+  target: "你好，你叫什么名字？",
+};

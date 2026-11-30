@@ -21,6 +21,7 @@ import { AudioControl } from "./audio-control";
 import { DeleteSetButton } from "./delete-set-button";
 import { button, input, label } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
+import { VoicePreviewButton } from "./voice-preview";
 
 // The whole set page: title, description, settings and sentences, saved
 // together with one Save button. Nothing is stored until Save is pressed.
@@ -383,6 +384,7 @@ function VoiceFields({
 }) {
   const id = useId();
   const styles = findVoice(voice.actor)?.styles ?? [];
+  const [previewError, setPreviewError] = useState<string | null>(null);
 
   return (
     <div>
@@ -394,7 +396,7 @@ function VoiceFields({
           </button>
         )}
       </div>
-      <div className="grid grid-cols-[1fr_6rem] gap-3 sm:grid-cols-[1fr_6rem_12rem]">
+      <div className="grid grid-cols-[1fr_auto_6rem] gap-3 sm:grid-cols-[1fr_auto_6rem_12rem]">
         <select
           aria-label={`${title}: actor`}
           value={voice.actor}
@@ -408,6 +410,7 @@ function VoiceFields({
             </option>
           ))}
         </select>
+        <VoicePreviewButton voice={voice} title={title} onError={setPreviewError} />
         <div className="relative">
           <input
             id={`${id}-speed`}
@@ -427,7 +430,7 @@ function VoiceFields({
             aria-label={`${title}: style`}
             value={voice.style ?? ""}
             onChange={(e) => onChange({ ...voice, style: e.target.value || null })}
-            className={`${input} col-span-2 sm:col-span-1`}
+            className={`${input} col-span-3 sm:col-span-1`}
           >
             <option value="">Default style</option>
             {styles.map((style) => (
@@ -438,6 +441,7 @@ function VoiceFields({
           </select>
         )}
       </div>
+      {previewError && <p className="mt-1 text-xs text-red-600">{previewError}</p>}
     </div>
   );
 }

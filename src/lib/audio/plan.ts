@@ -15,6 +15,13 @@ export type Plan = { steps: Step[]; clips: Clip[]; fingerprint: string };
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
+export const makeClip = (text: string, c: { voice: CatalogVoice; speed: number; style: string | null }): Clip => ({
+  text,
+  ...c,
+  // Everything that changes how the clip sounds, and nothing else.
+  hash: sha256(JSON.stringify([c.voice.provider, c.voice.providerVoice, c.speed.toFixed(2), c.style ?? "", text])),
+});
+
 export async function buildPlan(set: SentenceSet): Promise<Plan> {
   const rows = await db
     .select({ source: sentences.source, target: sentences.target })
@@ -33,13 +40,6 @@ export async function buildPlan(set: SentenceSet): Promise<Plan> {
     choice(set.targetVoice3Actor, set.targetVoice3Speed, set.targetVoice3Style),
   ].filter((t) => t !== null);
 
-  const clip = (text: string, c: NonNullable<ReturnType<typeof choice>>): Clip => ({
-    text,
-    ...c,
-    // Everything that changes how the clip sounds, and nothing else.
-    hash: sha256(JSON.stringify([c.voice.provider, c.voice.providerVoice, c.speed.toFixed(2), c.style ?? "", text])),
-  });
-
   const steps: Step[] = [];
   const unique = new Map<string, Clip>();
   const add = (c: Clip) => {
@@ -50,12 +50,12 @@ export async function buildPlan(set: SentenceSet): Promise<Plan> {
   // Only sentences with both sides filled in are spoken.
   for (const row of rows) {
     if (!source || targets.length === 0 || !row.source.trim() || !row.target.trim()) continue;
-    add(clip(row.source.trim(), source));
+    add(makeClip(row.source.trim(), source));
     steps.push({ silenceMs: set.msPauseShort });
     targets.forEach((target, index) => {
       // Between repeated target readings, reuse the short pause.
       if (index > 0) steps.push({ silenceMs: set.msPauseShort });
-      add(clip(row.target.trim(), target));
+      add(makeClip(row.target.trim(), target));
     });
     steps.push({ silenceMs: set.msPauseLong });
   }
