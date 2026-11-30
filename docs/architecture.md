@@ -40,8 +40,8 @@ unfamiliar API.
 
 ```
 src/app/            root layout, sign-in page
-src/app/(app)/      signed-in pages; layout.tsx is the shell (header)
-src/app/(app)/sets/ sets pages and actions.ts (server actions)
+src/app/(app)/      signed-in pages; layout.tsx is the shell (header), page.tsx the sets list (home)
+src/app/(app)/sets/ new-set and set pages, and actions.ts (server actions)
 src/components/     shared client components; ui.ts holds shared Tailwind class strings
 src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/voices.ts   voice catalog and the limits for speed and pauses

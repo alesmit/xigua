@@ -57,7 +57,7 @@ function SetFormFields({ action, submitLabel }: Props) {
         <button disabled={pending} className={button.primary}>
           {pending ? "Saving…" : submitLabel}
         </button>
-        <Link href="/sets" className={button.secondary}>
+        <Link href="/" className={button.secondary}>
           Cancel
         </Link>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}

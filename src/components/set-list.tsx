@@ -25,9 +25,10 @@ function WritingSquare({ character }: { character: string }) {
   );
 }
 
-// The list on /sets. Each row opens its set; the bin at the end is outside
-// the link and asks before deleting. The first target character of the set
-// sits in a writing square and its first target sentence is the sample.
+// The list on the home page (/). Each row opens its set; the bin at the end
+// is outside the link and asks before deleting. The first target character
+// of the set sits in a writing square and its first target sentence is the
+// sample.
 export function SetList({ sets }: { sets: SetPreview[] }) {
   return (
     <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">

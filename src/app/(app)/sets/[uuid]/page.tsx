@@ -18,7 +18,7 @@ async function SetDetail({ params }: { params: PageProps<"/sets/[uuid]">["params
 export default function SetPage({ params }: PageProps<"/sets/[uuid]">) {
   return (
     <div className="flex flex-col gap-6">
-      <GuardedLink href="/sets" className="self-start text-sm text-neutral-500 hover:underline">
+      <GuardedLink href="/" className="self-start text-sm text-neutral-500 hover:underline">
         ← All sets
       </GuardedLink>
       <Suspense fallback={<p className="text-neutral-400">Loading…</p>}>

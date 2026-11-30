@@ -35,7 +35,7 @@ export async function createSet(_prev: SetFormState, formData: FormData): Promis
     .values({ ...fields, userId: user.id, createdBy: user.id, updatedBy: user.id })
     .returning({ uuid: sets.uuid });
 
-  revalidatePath("/sets");
+  revalidatePath("/");
   redirect(`/sets/${created.uuid}`);
 }
 
@@ -146,7 +146,7 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
     }
   });
 
-  revalidatePath("/sets");
+  revalidatePath("/");
   revalidatePath(`/sets/${uuid}`);
   const saved = (await getSet(user, uuid))!;
   return { data: await getEditorData(saved), audio: await getAudioState(saved) };
@@ -220,6 +220,6 @@ export async function deleteSet(uuid: string) {
   const user = await requireUser();
   await db.delete(sets).where(ownedSet(user, uuid));
   await rm(setAudioPath(uuid), { force: true }).catch(() => {});
-  revalidatePath("/sets");
-  redirect("/sets");
+  revalidatePath("/");
+  redirect("/");
 }

@@ -269,3 +269,9 @@ clickable, and for the link to look like the "All sets" back link: not
 underlined, underlined on hover. The agent's calls: the link keeps the
 warning's amber colour, and the explanatory tooltip stays on "Out of date."
 only, so the link can show "Save your changes first" when it is disabled.
+
+**The sets list is the home page** (owner, 2026-11-30). The owner asked for
+the sets page to become `/` and for the old welcome page to be deleted, so
+`/` is no longer reserved for a dashboard and `/sets` no longer exists. The
+agent's calls: `/sets/new` and `/sets/[uuid]` keep their addresses, and
+`/sets` has no redirect to `/`.

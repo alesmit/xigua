@@ -6,12 +6,11 @@ record every change here.
 | Path | What it shows |
 |---|---|
 | `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
-| `/` | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
-| `/sets` | List of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
+| `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
 | `/sets/new` | Form with title and description only, each with a grey placeholder hint. On create, goes to the new set's page. |
 | `/sets/[uuid]` | The set editor; see below. |
 
-## Sets list (`/sets`)
+## Sets list (`/`)
 
 Rows sit directly on the page, separated by thin lines; no table, card or
 background. Each row, left to right:
@@ -161,7 +160,7 @@ Hover tints are translucent black or white so they show on them.
 Only from the sets list (the bin icon on a row); the set editor has no
 delete button. Always asks for confirmation in a dialog that names the set
 and warns that its sentences are deleted too. After deleting, the user
-stays on `/sets`.
+stays on `/`.
 
 Not pages: `GET /api/auth/google` and `GET /api/auth/callback/google` are
 the sign-in route handlers, and `GET /api/sets/[uuid]/audio` downloads a
