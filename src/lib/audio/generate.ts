@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { readFile, rename, stat, writeFile } from "node:fs/promises";
+import { readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import { Mp3Encoder } from "@breezystack/lamejs";
 import { eq } from "drizzle-orm";
@@ -53,8 +53,16 @@ async function isCached(clip: Clip) {
 
 async function writeMp3(plan: Plan, file: string) {
   const encoder = new Mp3Encoder(PCM.channels, PCM.sampleRate, MP3_KBPS);
-  const out = createWriteStream(`${file}.tmp`);
+  const tmp = `${file}.tmp`;
+  const out = createWriteStream(tmp);
+  // Always listened to, so a disk error (a full volume, say) fails this job
+  // instead of crashing the server as an unhandled stream error.
+  let failure: Error | null = null;
+  out.on("error", (error) => {
+    failure = error;
+  });
   const write = async (chunk: Uint8Array) => {
+    if (failure) throw failure;
     if (chunk.length && !out.write(chunk)) await once(out, "drain");
   };
   const encode = async (samples: Int16Array) => {
@@ -66,18 +74,24 @@ async function writeMp3(plan: Plan, file: string) {
     }
   };
 
-  for (const step of plan.steps) {
-    if ("clip" in step) {
-      const pcm = await readFile(clipPath(step.clip.hash));
-      await encode(new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 2)));
-    } else {
-      await encode(new Int16Array(Math.round((step.silenceMs / 1000) * PCM.sampleRate)));
+  try {
+    for (const step of plan.steps) {
+      if ("clip" in step) {
+        const pcm = await readFile(clipPath(step.clip.hash));
+        await encode(new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 2)));
+      } else {
+        await encode(new Int16Array(Math.round((step.silenceMs / 1000) * PCM.sampleRate)));
+      }
     }
+    await write(encoder.flush());
+    out.end();
+    await once(out, "finish");
+    await rename(tmp, file);
+  } catch (error) {
+    out.destroy();
+    await rm(tmp, { force: true }).catch(() => {});
+    throw error;
   }
-  await write(encoder.flush());
-  out.end();
-  await once(out, "finish");
-  await rename(`${file}.tmp`, file);
 }
 
 // Marks the set as generating and starts the job without waiting for it.

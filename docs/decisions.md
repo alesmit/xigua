@@ -302,3 +302,13 @@ AI" is therefore available on a new set too.
 owner asked for the slice to be red instead of yellow, and for the header to
 show "西瓜 Xigua" as the sign-in card already does. The red shade (`#e63946`)
 and the darker seeds are the agent's calls.
+
+**Concurrency edge cases in audio generation and the editor are left as they
+are** (owner, 2026-11-30). A code review of the whole repository reported
+ten issues. The owner had two fixed: deleting a set now touches only the
+audio file of a set the user owns, and a disk error while writing the MP3
+fails that job instead of crashing the server. The rest (two jobs for one
+set, a set stuck in `running`, the stall check during long encodes, typing
+during a save, stale audio state on Back, the email conflict on sign-in, an
+orphan MP3 after deleting mid-generation) stay: the owner is the only user
+and the app is not meant for heavy concurrency.
