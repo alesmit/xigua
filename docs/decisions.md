@@ -190,3 +190,9 @@ looked wrong to the owner, who suspected too little contrast or too black a
 background. The background went from `#0a0a0a` to `#141714`, and green text
 and lines got a lighter shade there (`--primary-ink`); filled buttons keep
 `#1f6b45`. Both shades are the agent's proposals.
+
+**Pauses are limited to 100–5000 ms** (owner). Was 0–30000. The limits live
+in `PAUSE_MS` (`src/lib/voices.ts`); the inputs use them as `min`/`max` and
+`saveSet` rejects anything outside before writing. There is no database
+check constraint, so a set saved earlier with an out-of-range pause keeps it
+until its next save, which requires a value in range.

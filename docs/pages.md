@@ -35,7 +35,7 @@ shows "Unsaved changes", "Saved." or an error.
 
 Top section:
 - Title, description.
-- "Audio settings" box: short pause and long pause in ms; English voice;
+- "Audio settings" box: short pause and long pause in ms (100 to 5000); English voice;
   one to three Chinese voices ("Add Chinese voice" / "Remove"). Each voice
   has an actor picker, a speed (0.5× to 2×) and, only for actors that have
   styles, a style picker.
