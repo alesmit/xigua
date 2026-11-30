@@ -16,8 +16,10 @@ hosting cost and rejected for that reason; about $5/month is accepted.
 **No REST or GraphQL; Server Actions** (agent). One app, one client, so an
 API layer adds nothing.
 
-**Tailwind with shadcn/ui, not Mantine** (agent). Components live in the
+**Hand-written Tailwind, not Mantine** (agent). Components live in the
 repository, which is easier for agents to edit than a framework's API.
+shadcn/ui was the original plan but has not been needed: plain Tailwind and
+the native `<dialog>` have covered every page so far.
 
 **Drizzle ORM** (agent). Schema stays close to SQL.
 
@@ -36,12 +38,6 @@ the speech quota.
 
 **Voices behind a provider interface with a hand-curated catalog** (agent).
 Lets other engines be added without touching sets.
-
-**Robotic voices come later, as extra catalog entries** (owner). The owner
-wants users free to choose a more robotic voice to hear pronunciation
-clearly. Azure has none, so a second engine (eSpeak NG, maybe the VITS model
-from the owner's old script) is roadmap step 6. Until then: actor, speed and
-style per voice, hence the `*_voice_style` columns.
 
 **`position` column on sentences** (agent). Stable ordering.
 
@@ -72,23 +68,11 @@ One obvious place for the check, next to the data access.
 **Sign-in page: centred card with a "Continue with Google" button; signed-in
 users land on `/`** (owner accepted agent's proposal).
 
-**Sets page design** (owner). Table showing only title and last updated.
-Create and edit on separate pages. Only title and description at creation;
-pauses and voices are set later on the set page. Delete asks for
-confirmation in a dialog. Sets live at `/sets`, a set at `/sets/[uuid]`.
+**Deleting a set asks for confirmation in a dialog; a set lives at
+`/sets/[uuid]`** (owner).
 
 **Shell** (owner). Header with "Xigua" on the left; name, avatar and sign
 out on the right.
-
-**`/` is reserved for a future dashboard** (owner). For now it only links to
-`/sets`.
-
-**No shadcn/ui yet** (agent). The sets pages needed only a table, a form and
-a dialog, which plain Tailwind and native `<dialog>` cover.
-
-**Pause and voice columns wait for step 4** (agent). A set is created with
-title and description only, and the voice catalog does not exist yet, so
-adding those columns now would mean inventing defaults early.
 
 **Set page design** (owner). Top: title, description, settings. Below:
 sentences in rows split in half, English left and Chinese right, pinyin
@@ -110,8 +94,8 @@ and cannot be corrected by hand.
 **Browser Back button is not guarded** (agent). The App Router offers no
 reliable way to cancel it; links, reload and tab close are covered.
 
-**Defaults: short pause 1000 ms, long pause 3000 ms, speed 1.0×, voices
-Jenny (English) and Xiaoxiao (Chinese)** (agent).
+**Defaults: speed 1.0×, voices Jenny (English) and Xiaoxiao (Chinese)**
+(agent).
 
 **Deleting a sentence row asks no confirmation** (agent). Nothing is lost
 until Save.
@@ -142,9 +126,10 @@ for large sets. Batching per request is the known improvement.
 The owner specified pauses after the English and at the end; this fills the
 gap between voices without adding a third setting.
 
-**Robotic voices dropped** (owner). After hearing the Azure voices the owner
-no longer wants a second, robotic speech engine. The provider interface
-stays, so one could still be added later.
+**Robotic voices dropped** (owner). A second, more robotic speech engine
+(eSpeak NG or similar) was planned so users could hear pronunciation very
+clearly. After hearing the Azure voices the owner no longer wants it. The
+provider interface stays, so one could still be added later.
 
 **Light and dark themes with a header toggle** (owner). The system setting
 is the default; the toggle (sun/moon icon, right of Sign out) overrides it
@@ -173,7 +158,7 @@ exercise book won, with changes: a modern, readable Chinese typeface instead
 of brush script, and no paper background or heavy borders, which read as
 cartoonish. Each row shows the number of sentences, a sample sentence and
 the last-updated date. Delete is a bin icon at the end of the row (agent's
-proposal, accepted). This supersedes the table in "Sets page design" above.
+proposal, accepted).
 
 **Red hover tints one step darker in the light theme** (owner). On the
 off-white background the palest red was too faint behind delete controls.

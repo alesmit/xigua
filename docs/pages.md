@@ -37,8 +37,7 @@ Save creates the set.
 A bar fixed to the bottom of the window holds the page's actions: the audio
 control on the left (see below) and, on the right, "Unsaved changes",
 "Saved." (for three seconds after a save) or an error followed by the Save
-button. On narrow screens the bar
-wraps onto two lines.
+button. On narrow screens the bar wraps onto two lines.
 
 Top section:
 - Title: the page heading is itself the title field. It looks like plain
@@ -176,5 +175,6 @@ and warns that its sentences are deleted too. After deleting, the user
 stays on `/`.
 
 Not pages: `GET /api/auth/google` and `GET /api/auth/callback/google` are
-the sign-in route handlers, and `GET /api/sets/[uuid]/audio` downloads a
-set's audio (see `architecture.md`).
+the sign-in route handlers, `GET /api/sets/[uuid]/audio` downloads a set's
+audio and `GET /api/voices/preview` serves what the play buttons speak (see
+`architecture.md`).

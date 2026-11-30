@@ -21,8 +21,9 @@ data so that more people can be let in later.
 - Inside a set, create, edit, delete and reorder **sentences**. Each has
   English text and Chinese text; the pinyin is generated from the Chinese
   and shown read-only. A button translates the English into Chinese.
+- Have the set's description written by AI from its title and sentences.
 - Configure each set:
-  - short pause and long pause, in milliseconds
+  - short pause and long pause (0.1 to 5 seconds)
   - one English voice: actor, speed, and style where the voice supports it
   - one to three Chinese voices, each with actor, speed and style
 - Generate and download one **audio file** per set.
@@ -42,12 +43,15 @@ For each sentence, in order:
   use `source` / `target` so that multi-language support is a later
   migration, not a rename.
 - Traditional Chinese.
-- In-browser playback, spaced repetition, progress tracking, sharing sets.
+- Playing a whole set in the browser (only voice samples and single
+  sentences can be heard there), spaced repetition, progress tracking,
+  sharing sets.
 - Public sign-up. Only emails on an allowlist can sign in.
 - A second, "robotic" speech engine (planned, then dropped by the owner).
 
 ## Things that must not happen
 
-- A bill from the speech or translation provider. Both run on Azure free
-  tiers, which stop at their quota instead of charging.
+- A surprise bill. Speech and translation run on Azure free tiers, which
+  stop at their quota instead of charging; "Fill with AI" runs on prepaid
+  Claude credits with auto-reload off, which stop at zero.
 - Re-synthesizing speech that has not changed.

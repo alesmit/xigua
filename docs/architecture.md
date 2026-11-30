@@ -4,7 +4,8 @@
 
 - One Next.js application (App Router, React, TypeScript) at the repository
   root. No workspaces: there is one package.
-- Tailwind CSS v4, hand-written. Shared button/input styles live in
+- Tailwind CSS v4, hand-written. Text is Arial (set on `body` in
+  `globals.css`); no web font is loaded. Shared button/input styles live in
   `src/components/ui.ts`; dialogs use the native `<dialog>` element.
   Empty lists use `EmptyState` from `src/components/empty-state.tsx` (text
   plus one action passed as children).
@@ -72,9 +73,9 @@ docker-compose.yml   local Postgres only
   `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`.
 - `pnpm typecheck` runs `next typegen` first, because pages use the
   generated `PageProps<"/route">` types. If typecheck or build complains
-  about `.next/dev/types`, delete that folder (stale dev-server output). There is no REST or GraphQL API.
-- The only route handlers are the ones sign-in needs and the audio
-  download.
+  about `.next/dev/types`, delete that folder (stale dev-server output).
+- There is no REST or GraphQL API. The only route handlers are the two
+  sign-in needs, the audio download and the voice preview.
 
 ## Set editor
 

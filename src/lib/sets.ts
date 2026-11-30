@@ -10,7 +10,7 @@ import type { EditorData, VoiceChoice } from "./set-editor";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function listSets(user: User): Promise<SentenceSet[]> {
+function listSets(user: User): Promise<SentenceSet[]> {
   return db.select().from(sets).where(eq(sets.userId, user.id)).orderBy(desc(sets.updatedAt));
 }
 

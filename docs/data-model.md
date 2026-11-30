@@ -46,8 +46,8 @@ child table.
 
 ## `sentences`
 
-Index on (`set_id`, `position`). Written only by the `saveSet` action, which
-replaces the set's whole list in one transaction.
+Index on (`set_id`, `position`). Written only by the `createSet` and `saveSet` actions, which
+write the set's whole list in one transaction.
 
 | Column | Notes |
 |---|---|

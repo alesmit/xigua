@@ -53,7 +53,7 @@ export const sets = pgTable(
     targetVoice3Style: text("target_voice_3_style"),
     // Generated audio file (src/lib/audio). Status: none | generating | ready | failed.
     audioStatus: text("audio_status").notNull().default("none"),
-    // Hash of the inputs the current file was built from; see fingerprint.ts.
+    // Hash of the inputs the current file was built from; see src/lib/audio/plan.ts.
     audioFingerprint: text("audio_fingerprint"),
     audioProgressDone: integer("audio_progress_done").notNull().default(0),
     audioProgressTotal: integer("audio_progress_total").notNull().default(0),
