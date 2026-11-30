@@ -4,7 +4,6 @@ import { useRef, useTransition } from "react";
 import { deleteSet } from "@/app/(app)/sets/actions";
 import { button } from "./ui";
 
-// Quiet bin icon used where a "Delete" label would be too loud, e.g. in a list.
 const iconClass =
   "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-red-100 hover:text-red-700 dark:text-neutral-400 dark:hover:bg-red-950 dark:hover:text-red-500";
 
@@ -25,9 +24,9 @@ function BinIcon() {
   );
 }
 
-// Delete button with a confirmation dialog (native <dialog>). With `icon` it
-// is a bin icon instead of the word "Delete".
-export function DeleteSetButton({ uuid, title, icon }: { uuid: string; title: string; icon?: boolean }) {
+// Bin icon that opens a confirmation dialog (native <dialog>). Used in the
+// sets list, the only place a set can be deleted.
+export function DeleteSetButton({ uuid, title }: { uuid: string; title: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [pending, startTransition] = useTransition();
 
@@ -35,12 +34,12 @@ export function DeleteSetButton({ uuid, title, icon }: { uuid: string; title: st
     <>
       <button
         type="button"
-        className={icon ? iconClass : button.dangerGhost}
-        aria-label={icon ? `Delete “${title}”` : undefined}
-        title={icon ? "Delete" : undefined}
+        className={iconClass}
+        aria-label={`Delete “${title}”`}
+        title="Delete"
         onClick={() => dialog.current?.showModal()}
       >
-        {icon ? <BinIcon /> : "Delete"}
+        <BinIcon />
       </button>
       <dialog
         ref={dialog}

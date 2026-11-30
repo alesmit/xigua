@@ -10,7 +10,6 @@ import { toPinyin } from "@/lib/pinyin";
 import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
-import { DeleteSetButton } from "./delete-set-button";
 import { button, input, label } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { SpeakButton } from "./voice-preview";
@@ -97,10 +96,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   return (
     <div className="flex flex-col gap-10 pb-24">
       <section className="flex flex-col gap-5">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="truncate text-2xl font-semibold">{title || "Untitled set"}</h1>
-          <DeleteSetButton uuid={uuid} title={initial.title} />
-        </div>
+        <h1 className="truncate text-2xl font-semibold">{title || "Untitled set"}</h1>
         <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} />
         <div>
           <label htmlFor="title" className={label}>

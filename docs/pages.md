@@ -54,7 +54,6 @@ Top section:
     in. It turns into "Stop" while playing. Only one thing plays at a time.
   - "Add Chinese voice" (up to three) adds a block and selects it.
   - On narrow screens the timeline scrolls sideways.
-- Delete button for the set (with confirmation).
 - **Audio control**, one control that changes with the state:
   - no audio yet, or last attempt failed: "Generate audio" (with the error
     message if it failed);
@@ -126,8 +125,10 @@ Hover tints are translucent black or white so they show on them.
 
 ## Deleting a set
 
-Always asks for confirmation in a dialog that names the set and warns that
-its sentences are deleted too. After deleting, the user lands on `/sets`.
+Only from the sets list (the bin icon on a row); the set editor has no
+delete button. Always asks for confirmation in a dialog that names the set
+and warns that its sentences are deleted too. After deleting, the user
+stays on `/sets`.
 
 Not pages: `GET /api/auth/google` and `GET /api/auth/callback/google` are
 the sign-in route handlers, and `GET /api/sets/[uuid]/audio` downloads a

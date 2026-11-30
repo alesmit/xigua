@@ -227,3 +227,6 @@ agent built four on a temporary `/lab` page (exercise book, flashcards,
 tape, conversation; since removed) and the owner chose the tape: an
 outlined English block, then a green Chinese block, matching the timeline.
 Keeping drag-to-reorder and the bin icon for delete are the agent's calls.
+
+**No delete button in the set editor** (owner). A set is deleted only from
+the sets list, with the bin icon on its row.

@@ -59,7 +59,7 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
               <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
             </span>
           </Link>
-          <DeleteSetButton uuid={set.uuid} title={set.title} icon />
+          <DeleteSetButton uuid={set.uuid} title={set.title} />
         </li>
       ))}
     </ul>
