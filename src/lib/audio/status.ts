@@ -1,0 +1,35 @@
+import type { SentenceSet } from "@/db/schema";
+
+// Safe to import from client code (types only at runtime on the client).
+
+export type AudioState = {
+  status: "none" | "generating" | "ready" | "failed";
+  // True when a file exists but the saved set no longer matches it.
+  stale: boolean;
+  done: number;
+  total: number;
+  error: string | null;
+};
+
+// A job that has not reported progress for this long is considered dead
+// (for example the server restarted mid-generation).
+const STALLED_AFTER_MS = 3 * 60 * 1000;
+
+export function audioState(set: SentenceSet, currentFingerprint: string): AudioState {
+  const base = { done: set.audioProgressDone, total: set.audioProgressTotal, error: null, stale: false };
+
+  if (set.audioStatus === "generating") {
+    const lastProgress = set.audioProgressAt?.getTime() ?? 0;
+    if (Date.now() - lastProgress > STALLED_AFTER_MS) {
+      return { ...base, status: "failed", error: "Generation was interrupted. Please try again." };
+    }
+    return { ...base, status: "generating" };
+  }
+  if (set.audioStatus === "ready") {
+    return { ...base, status: "ready", stale: set.audioFingerprint !== currentFingerprint };
+  }
+  if (set.audioStatus === "failed") {
+    return { ...base, status: "failed", error: set.audioError ?? "Generation failed." };
+  }
+  return { ...base, status: "none" };
+}

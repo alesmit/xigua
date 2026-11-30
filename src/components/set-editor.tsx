@@ -5,6 +5,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { useId, useLayoutEffect, useMemo, useState, useTransition } from "react";
 import { saveSet, translateSentence } from "@/app/(app)/sets/actions";
+import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
 import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import {
@@ -16,6 +17,7 @@ import {
   voicesFor,
   type VoiceLanguage,
 } from "@/lib/voices";
+import { AudioControl } from "./audio-control";
 import { DeleteSetButton } from "./delete-set-button";
 import { button, input, label } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
@@ -36,7 +38,7 @@ const snapshot = (title: string, description: string, settings: SetSettings, row
   sentences: rows.map(({ uuid, source, target }) => ({ uuid, source, target })),
 });
 
-type Props = { uuid: string; initial: EditorData };
+type Props = { uuid: string; initial: EditorData; initialAudio: AudioState };
 
 // Next keeps recently visited pages alive in the background, so discarded
 // edits would otherwise reappear on return. Remount fresh when hidden.
@@ -46,7 +48,8 @@ export function SetEditor(props: Props) {
   return <Editor key={visit} {...props} />;
 }
 
-function Editor({ uuid, initial }: Props) {
+function Editor({ uuid, initial, initialAudio }: Props) {
+  const [audio, setAudio] = useState(initialAudio);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
@@ -67,6 +70,7 @@ function Editor({ uuid, initial }: Props) {
         return;
       }
       const { data } = result;
+      setAudio(result.audio);
       setSaved(JSON.stringify(data));
       setTitle(data.title);
       setDescription(data.description);
@@ -101,6 +105,7 @@ function Editor({ uuid, initial }: Props) {
           <h1 className="truncate text-2xl font-semibold">{title || "Untitled set"}</h1>
           <DeleteSetButton uuid={uuid} title={initial.title} />
         </div>
+        <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} />
         <div>
           <label htmlFor="title" className={label}>
             Title

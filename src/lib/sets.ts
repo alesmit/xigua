@@ -2,6 +2,8 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
+import { buildPlan } from "./audio/plan";
+import { audioState, type AudioState } from "./audio/status";
 import type { EditorData, VoiceChoice } from "./set-editor";
 
 // All set queries go through here and are always scoped to the owner.
@@ -53,4 +55,10 @@ export async function getEditorData(set: SentenceSet): Promise<EditorData> {
     },
     sentences: rows,
   };
+}
+
+// Where the set's audio file stands, compared with what is saved right now.
+export async function getAudioState(set: SentenceSet): Promise<AudioState> {
+  const { fingerprint } = await buildPlan(set);
+  return audioState(set, fingerprint);
 }

@@ -50,6 +50,16 @@ export const sets = pgTable(
     targetVoice3Actor: text("target_voice_3_actor"),
     targetVoice3Speed: speed("target_voice_3_speed"),
     targetVoice3Style: text("target_voice_3_style"),
+    // Generated audio file (src/lib/audio). Status: none | generating | ready | failed.
+    audioStatus: text("audio_status").notNull().default("none"),
+    // Hash of the inputs the current file was built from; see fingerprint.ts.
+    audioFingerprint: text("audio_fingerprint"),
+    audioProgressDone: integer("audio_progress_done").notNull().default(0),
+    audioProgressTotal: integer("audio_progress_total").notNull().default(0),
+    // Touched on every progress step; a stale value means the job died.
+    audioProgressAt: timestamp("audio_progress_at", { withTimezone: true }),
+    audioGeneratedAt: timestamp("audio_generated_at", { withTimezone: true }),
+    audioError: text("audio_error"),
     ...audit,
   },
   (t) => [index("sets_user_id_idx").on(t.userId)],
@@ -76,3 +86,16 @@ export const sentences = pgTable(
 );
 
 export type Sentence = typeof sentences.$inferSelect;
+
+// Cache of synthesized clips, shared by all sets and users. One row per
+// distinct (provider voice, speed, style, text). The audio itself is the
+// file <STORAGE_DIR>/clips/<hash>.pcm.
+export const audioClips = pgTable("audio_clips", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  uuid: uuid().notNull().unique().defaultRandom(),
+  hash: text().notNull().unique(),
+  voiceActor: text("voice_actor").notNull(),
+  characters: integer().notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

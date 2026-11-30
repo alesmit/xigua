@@ -1,6 +1,6 @@
 # Data model
 
-Each roadmap step adds the tables it needs. Built so far: `users`, `sets`, `sentences`. The rest
+Each roadmap step adds the tables it needs. Built so far: `users`, `sets`, `sentences`, `audio_clips`. The rest
 is the agreed design; update it as tables are built or changed.
 
 ## Conventions
@@ -58,6 +58,26 @@ replaces the set's whole list in one transaction.
 | `target2` | pinyin with tone marks, generated from `target` on save (`src/lib/pinyin.ts`); never typed by the user |
 | audit columns | all four |
 
-## Audio tables (step 5)
+## Audio columns on `sets` (built)
 
-Not designed yet. See "Audio generation" in `architecture.md`.
+| Column | Notes |
+|---|---|
+| `audio_status` | `none`, `generating`, `ready` or `failed` |
+| `audio_fingerprint` | hash of the plan the current file was built from; compared with the current plan to detect "changed since generated" |
+| `audio_progress_done`, `audio_progress_total` | clips available / clips needed, shown while generating |
+| `audio_progress_at` | last progress time; older than 3 minutes while `generating` means the job died |
+| `audio_generated_at` | when the current file was finished |
+| `audio_error` | message shown to the user when `failed` |
+
+## `audio_clips` (built)
+
+Bookkeeping for the clip cache; the audio is the file
+`<STORAGE_DIR>/clips/<hash>.pcm`. Not tied to a user or set.
+
+| Column | Notes |
+|---|---|
+| `hash` | unique; sha256 of provider, provider voice, speed, style and text |
+| `voice_actor` | voice catalog ID |
+| `characters` | length of the text, for tracking quota use |
+| `duration_ms` | length of the clip |
+| `created_at` | when it was synthesized |

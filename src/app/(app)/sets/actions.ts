@@ -1,5 +1,6 @@
 "use server";
 
+import { rm } from "node:fs/promises";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, notInArray } from "drizzle-orm";
@@ -8,7 +9,10 @@ import { sentences, sets } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { toPinyin } from "@/lib/pinyin";
 import { LIMITS, type EditorData, type VoiceChoice } from "@/lib/set-editor";
-import { getEditorData, getSet, ownedSet } from "@/lib/sets";
+import { startGeneration } from "@/lib/audio/generate";
+import type { AudioState } from "@/lib/audio/status";
+import { setAudioPath } from "@/lib/audio/storage";
+import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
 import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, type VoiceLanguage } from "@/lib/voices";
 
 export type SetFormState = { error?: string };
@@ -35,7 +39,7 @@ export async function createSet(_prev: SetFormState, formData: FormData): Promis
   redirect(`/sets/${created.uuid}`);
 }
 
-export type SaveSetResult = { error: string } | { data: EditorData };
+export type SaveSetResult = { error: string } | { data: EditorData; audio: AudioState };
 
 function checkVoice(choice: VoiceChoice, language: VoiceLanguage): string | null {
   const voice = findVoice(choice?.actor);
@@ -144,8 +148,8 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
 
   revalidatePath("/sets");
   revalidatePath(`/sets/${uuid}`);
-  const saved = await getSet(user, uuid);
-  return { data: await getEditorData(saved!) };
+  const saved = (await getSet(user, uuid))!;
+  return { data: await getEditorData(saved), audio: await getAudioState(saved) };
 }
 
 export type TranslateResult = { error: string } | { text: string };
@@ -188,9 +192,34 @@ export async function translateSentence(text: string): Promise<TranslateResult> 
   }
 }
 
+export type AudioResult = { error: string } | { audio: AudioState };
+
+// Starts generating the set's audio from its saved content and returns at
+// once; the editor then polls getAudio() until it is ready.
+export async function generateAudio(uuid: string): Promise<AudioResult> {
+  const user = await requireUser();
+  const set = await getSet(user, uuid);
+  if (!set) return { error: "This set no longer exists." };
+  if (!process.env.AZURE_SPEECH_KEY || !process.env.AZURE_SPEECH_REGION) {
+    return { error: "Speech is not set up yet." };
+  }
+
+  const error = await startGeneration(set);
+  if (error) return { error };
+  return { audio: await getAudioState((await getSet(user, uuid))!) };
+}
+
+export async function getAudio(uuid: string): Promise<AudioResult> {
+  const user = await requireUser();
+  const set = await getSet(user, uuid);
+  if (!set) return { error: "This set no longer exists." };
+  return { audio: await getAudioState(set) };
+}
+
 export async function deleteSet(uuid: string) {
   const user = await requireUser();
   await db.delete(sets).where(ownedSet(user, uuid));
+  await rm(setAudioPath(uuid), { force: true }).catch(() => {});
   revalidatePath("/sets");
   redirect("/sets");
 }

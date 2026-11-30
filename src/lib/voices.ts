@@ -1,9 +1,9 @@
 // The voice catalog: every voice a set can use. Hand-curated; sets store the
 // `id`, never a raw provider voice name. Safe to import from client code.
 //
-// NOTE: the Azure voice names and styles below were written from memory in
-// step 4, before any audio existed. Step 5 must verify them against Azure's
-// voice list before generating audio.
+// Voice names and styles were checked against Azure's voice list
+// (northeurope) on 2026-11-30. Each voice supports more styles than listed;
+// only the ones useful for clear listening practice are offered.
 
 export type VoiceLanguage = "source" | "target";
 

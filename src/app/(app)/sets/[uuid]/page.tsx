@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
-import { getEditorData, getSet } from "@/lib/sets";
+import { getAudioState, getEditorData, getSet } from "@/lib/sets";
 import { SetEditor } from "@/components/set-editor";
 import { GuardedLink } from "@/components/unsaved-changes";
 
@@ -12,7 +12,7 @@ async function SetDetail({ params }: { params: PageProps<"/sets/[uuid]">["params
   const set = await getSet(user, uuid);
   if (!set) notFound();
 
-  return <SetEditor uuid={set.uuid} initial={await getEditorData(set)} />;
+  return <SetEditor uuid={set.uuid} initial={await getEditorData(set)} initialAudio={await getAudioState(set)} />;
 }
 
 export default function SetPage({ params }: PageProps<"/sets/[uuid]">) {

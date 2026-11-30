@@ -115,3 +115,29 @@ Jenny (English) and Xiaoxiao (Chinese)** (agent).
 
 **Deleting a sentence row asks no confirmation** (agent). Nothing is lost
 until Save.
+
+## 2026-11-30
+
+**One audio control that changes state** (owner). Generate, then a progress
+button with a tooltip, then Download. If the set changed since the last
+generation, Download stays and a warning with a Regenerate button appears.
+
+**Generation uses the saved set; disabled while there are unsaved edits**
+(agent). The alternative, saving implicitly on Generate, would bypass the
+owner's explicit single-Save design.
+
+**Clips cached as raw PCM, final file encoded to MP3 in JavaScript**
+(agent). PCM clips join without glitches and silence is just zeros; the
+pure-JS encoder (`@breezystack/lamejs`, about 190x real time) avoids
+installing ffmpeg locally and on Railway. Cost: PCM clips are large on disk
+(about 2.9 MB per minute).
+
+**One Azure request per clip, throttled to the free tier's rate limit**
+(agent). Simple and cache-friendly; the price is a slow first generation
+for large sets. Batching per request is the known improvement.
+
+**Sentences missing English or Chinese are left out of the audio** (agent).
+
+**The short pause is also used between repeated Chinese readings** (agent).
+The owner specified pauses after the English and at the end; this fills the
+gap between voices without adding a third setting.

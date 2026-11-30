@@ -48,11 +48,30 @@ Done:
 - Azure Translator resource (Global, F0) created; key set locally and on
   Railway; owner confirmed translation works
 
-## 5. Audio — not started
+## 5. Audio — built, awaiting owner's browser test
 
-Azure speech provider, verify the voice catalog against Azure, clip cache,
-Generate, download. Needs an
-Azure Speech resource on the free tier and a Railway volume.
+Done:
+- Speech provider interface and Azure engine; clip cache; plan and
+  fingerprint; background generation with progress; MP3 encoding; download
+  route; audio control in the set editor; `audio_clips` table and audio
+  columns on `sets`
+- Railway volume `xigua-audio` at `/data`, `STORAGE_DIR=/data`
+- Tested with fake tone clips in place of Azure: generation, progress,
+  failure path, file length and download all behaved
+
+- Azure Speech resource (F0, northeurope) created; keys set locally and on
+  Railway
+- Voice catalog verified against Azure's voice list (all 10 voices and
+  their listed styles exist)
+- Real generation run locally: 12 clips in 6 s, file length as expected,
+  no rate-limit errors
+
+Remaining:
+- Owner tries the audio control in the browser and listens to a file
+- Real generation on Railway after deploy
+- The free tier's real requests-per-minute limit is still unconfirmed (a
+  burst of 12 was fine); watch for 429s on a large set and adjust
+  `MAX_REQUESTS_PER_MINUTE` in `src/lib/speech/azure.ts`
 
 ## 6. Robotic voices — not started
 

@@ -24,6 +24,17 @@ Top section:
   has an actor picker, a speed (0.5× to 2×) and, only for actors that have
   styles, a style picker.
 - Delete button for the set (with confirmation).
+- **Audio control**, one control that changes with the state:
+  - no audio yet, or last attempt failed: "Generate audio" (with the error
+    message if it failed);
+  - generating: a disabled button with a spinner and "Generating audio
+    12/40", and a tooltip explaining it is being generated;
+  - ready: "Download audio";
+  - ready but the saved set has changed since: "Download audio" still
+    works, plus a warning sign with "The set has changed since this audio
+    was generated." and a "Regenerate" button.
+  Generating uses the saved set, so Generate/Regenerate are disabled while
+  there are unsaved edits (tooltip: "Save your changes first").
 
 Sentences, one per row, left to right:
 - drag handle (reorder by drag and drop, also works from the keyboard)
@@ -52,4 +63,5 @@ Always asks for confirmation in a dialog that names the set and warns that
 its sentences are deleted too. After deleting, the user lands on `/sets`.
 
 Not pages: `GET /api/auth/google` and `GET /api/auth/callback/google` are
-the sign-in route handlers (see `architecture.md`).
+the sign-in route handlers, and `GET /api/sets/[uuid]/audio` downloads a
+set's audio (see `architecture.md`).

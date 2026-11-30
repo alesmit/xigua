@@ -29,6 +29,9 @@ src/components/     shared client components; ui.ts holds shared Tailwind class 
 src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/voices.ts   voice catalog and the limits for speed and pauses
 src/lib/set-editor.ts  types shared by the set page and the editor
+src/lib/speech/     speech provider interface and the Azure engine
+src/lib/audio/      plan, clip cache, generation job, status, storage paths
+src/app/api/sets/[uuid]/audio/  audio download route handler
 src/lib/pinyin.ts   pinyin generation (pinyin-pro), used on client and server
 src/app/api/auth/   Google sign-in start and callback route handlers
 src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut
@@ -53,7 +56,7 @@ docker-compose.yml   local Postgres only
 - `pnpm typecheck` runs `next typegen` first, because pages use the
   generated `PageProps<"/route">` types. If typecheck or build complains
   about `.next/dev/types`, delete that folder (stale dev-server output). There is no REST or GraphQL API.
-- The only route handlers will be the ones sign-in needs and the audio
+- The only route handlers are the ones sign-in needs and the audio
   download.
 
 ## Set editor
@@ -114,37 +117,66 @@ docker-compose.yml   local Postgres only
 - The Google redirect address is built from `APP_URL`, not from the request,
   because behind Railway's proxy the request URL is internal.
 
-## Voices and speech (step 5, not built)
+## Voices and speech
 
 - Provider: **Azure Speech, free tier (F0)**. It stops at its monthly
-  character quota instead of billing. Check the current quota when creating
-  the Azure resource.
-- A **voice catalog** lives in code (`src/lib/voices.ts`, built in step 4):
-  entries with an ID, provider, language, display name and supported styles.
-  **Its Azure voice names and styles were written from memory and must be
-  verified against Azure's voice list in step 5.** Sets store catalog IDs, not raw
-  provider voice names. The catalog is curated by hand.
-- All speech goes through **one provider interface**: text + catalog voice +
-  speed + optional style in, audio out. Azure is the first implementation.
+  character quota instead of billing. It is a separate Azure resource from
+  the Translator, with its own key and a real region (not `global`).
+- A **voice catalog** lives in code (`src/lib/voices.ts`): entries with an
+  ID, provider, language, display name and supported styles. Sets store
+  catalog IDs, not raw provider voice names. The catalog is curated by hand.
+  Names and styles were verified against Azure's voice list on 2026-11-30;
+  re-check with `GET https://<region>.tts.speech.microsoft.com/cognitiveservices/voices/list`
+  when adding voices.
+- All speech goes through **one provider interface**,
+  `synthesize()` in `src/lib/speech/provider.ts`: text + catalog voice +
+  speed + optional style in, raw PCM out (24 kHz, 16-bit, mono). Every
+  engine must return that exact format so clips can be joined.
+- `src/lib/speech/azure.ts` is the first engine: one REST call per clip,
+  SSML with `prosody rate` for speed and `mstts:express-as` for style.
+- **The free tier is believed to allow only about 20 requests a minute**
+  (unconfirmed; a burst of 12 succeeded). `azure.ts`
+  spaces calls to 18 a minute and retries on HTTP 429. So the first
+  generation of a large set is slow (200 new clips take about 11 minutes);
+  later generations reuse cached clips and take seconds. Batching several
+  sentences per request (Speech SDK with bookmarks) would lift this and is
+  not built.
 - Azure has no "robotic" setting. Robotic voices are a later step (6): a
-  second implementation such as eSpeak NG, exposed as more catalog entries.
+  second engine such as eSpeak NG, exposed as more catalog entries.
 
-## Audio generation (step 5, not built)
+## Audio generation
 
-- A **clip** is one reading of one text by one voice at one speed and style.
-  Clips are cached under a hash of exactly those inputs plus the provider.
-  The cache is shared across sets and users.
-- The user presses Generate on a set. A background job inside the app
-  process synthesizes only the missing clips, then joins clips and silences
-  into one file. Changing only the pauses costs no quota.
-- The set records a status (none, generating, ready, failed) and a
-  fingerprint of the inputs the file was built from, so the page can tell
-  when the file is out of date.
-- Clips and finished files are stored on disk under `STORAGE_DIR`; in
-  production that is a Railway volume. Consequence: the app runs as a single
-  instance.
-- Undecided until step 5: audio formats, how joining and encoding are done,
-  exact table shapes.
+Code is in `src/lib/audio/`.
+
+- **Plan** (`plan.ts`): the ordered list of clips and silences the file
+  contains, built from the *saved* set. Per sentence: source clip, short
+  pause, each target voice's clip (short pause between them), long pause.
+  Sentences missing either side are skipped. The plan's **fingerprint** is a
+  hash of that list.
+- A **clip** is one reading of one text by one voice at one speed and style,
+  identified by a hash of exactly those inputs plus the provider. Clips are
+  cached as `<STORAGE_DIR>/clips/<hash>.pcm`, shared across sets and users,
+  with a row in `audio_clips` for bookkeeping. The file is the source of
+  truth: if it is missing the clip is synthesized again.
+- **Generating** (`generate.ts`): the `generateAudio` server action marks
+  the set `generating` and starts a background job in the app process, then
+  returns. The job synthesizes only the missing clips, updating progress on
+  the set row, then encodes clips and silences into
+  `<STORAGE_DIR>/sets/<set uuid>.mp3` (48 kbps mono, pure-JS encoder
+  `@breezystack/lamejs`, no ffmpeg) and marks the set `ready` with the
+  plan's fingerprint. On error it marks the set `failed` with a message.
+- **Status** (`status.ts`): `none`, `generating`, `ready`, `failed`, plus
+  `stale` when the set is `ready` but its current fingerprint differs from
+  the stored one. A `generating` set with no progress for 3 minutes is
+  reported as failed (the job died, e.g. on a redeploy).
+- The editor polls the `getAudio` action every 2 seconds while generating.
+- **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
+  as an attachment named after the set.
+- Changing only the pauses re-encodes but synthesizes nothing. Title and
+  description do not affect the fingerprint.
+- Storage is a disk directory, so the app must run as a **single
+  instance**. Deleting a set deletes its MP3; cached clips are never
+  deleted.
 
 ## Environments
 
@@ -156,8 +188,8 @@ docker-compose.yml   local Postgres only
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | built | Google OAuth client |
 | `ALLOWED_EMAILS` | built | Who may sign in |
 | `AZURE_TRANSLATOR_KEY`, `AZURE_TRANSLATOR_REGION` | built | Translate button (Azure Translator, free tier) |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | step 5 | Speech |
-| `STORAGE_DIR` | step 5 | Where audio is stored |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | built | Audio generation (Azure Speech, free tier) |
+| `STORAGE_DIR` | built | Where clips and audio files are stored. Local default `./storage` (git-ignored); Railway `/data` |
 
 - Local: Postgres from `docker-compose.yml`, variables in `.env.local`.
 - Production: Railway service variables. `DATABASE_URL` on the app service
@@ -173,6 +205,8 @@ docker-compose.yml   local Postgres only
 - pnpm fails the Railway install if a dependency's install script is neither
   allowed nor denied. Every such package must be listed under `allowBuilds`
   in `pnpm-workspace.yaml` (currently `esbuild`, needed by drizzle-kit).
+- The `xigua` service has a Railway volume `xigua-audio` mounted at `/data`
+  for audio (`STORAGE_DIR=/data`).
 - Migrations run as the Railway pre-deploy command (`pnpm db:migrate`), so a
   deploy never serves against an out-of-date schema. The script
   (`src/db/migrate.mts`) uses only `drizzle-orm`, not `drizzle-kit`.
