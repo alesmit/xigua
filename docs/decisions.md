@@ -89,3 +89,29 @@ a dialog, which plain Tailwind and native `<dialog>` cover.
 **Pause and voice columns wait for step 4** (agent). A set is created with
 title and description only, and the voice catalog does not exist yet, so
 adding those columns now would mean inventing defaults early.
+
+**Set page design** (owner). Top: title, description, settings. Below:
+sentences in rows split in half, English left and Chinese right, pinyin
+read-only under the Chinese, a translate button between the two fields, and
+drag-and-drop reordering by a handle on the left.
+
+**One Save button for the whole set page, with a confirmation dialog when
+leaving with unsaved changes** (owner). Autosave per field was offered and
+declined.
+
+**Azure Translator free tier for the translate button** (owner). Rejected:
+Google Cloud Translation (can bill on overage) and an AI model (paid).
+
+**Pinyin generated with `pinyin-pro`, not typed** (owner asked for
+read-only; library is the agent's choice). Free and runs locally. Known
+limit: a character with several readings may occasionally get the wrong one
+and cannot be corrected by hand.
+
+**Browser Back button is not guarded** (agent). The App Router offers no
+reliable way to cancel it; links, reload and tab close are covered.
+
+**Defaults: short pause 1000 ms, long pause 3000 ms, speed 1.0×, voices
+Jenny (English) and Xiaoxiao (Chinese)** (agent).
+
+**Deleting a sentence row asks no confirmation** (agent). Nothing is lost
+until Save.

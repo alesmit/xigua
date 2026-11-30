@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "@/lib/auth/actions";
 import { button } from "@/components/ui";
+import { GuardedLink, UnsavedChangesProvider } from "@/components/unsaved-changes";
 
 // Shell for every signed-in page: header with the product name on the left
 // and the user's name, avatar and sign-out button on the right.
@@ -34,18 +34,18 @@ async function UserMenu() {
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <UnsavedChangesProvider>
       <header className="border-b border-neutral-200 dark:border-neutral-800">
         <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="text-lg font-semibold">
+          <GuardedLink href="/" className="text-lg font-semibold">
             Xigua
-          </Link>
+          </GuardedLink>
           <Suspense>
             <UserMenu />
           </Suspense>
         </div>
       </header>
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
-    </>
+    </UnsavedChangesProvider>
   );
 }

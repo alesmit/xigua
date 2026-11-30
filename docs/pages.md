@@ -9,7 +9,36 @@ ahead of time; record them here once built.
 | `/` | Built (placeholder) | "Welcome" text and a "Go to your sets" link. The owner plans a dashboard here later; do not build it until asked. |
 | `/sets` | Built | Table of the user's sets, newest update first. Columns: title (links to the set) and last updated, plus a Delete button per row. "New set" button top right. Empty state when there are none. |
 | `/sets/new` | Built | Form with title and description only. On create, goes to the new set's page. |
-| `/sets/[uuid]` | Built (partly) | Set detail and edit page: title/description form (stays on the page and shows "Saved."), Delete button, "All sets" back link. Step 4 adds sentences and pause/voice settings here. |
+| `/sets/[uuid]` | Built | The set editor; see below. |
+
+## Set editor (`/sets/[uuid]`)
+
+One page edits everything about a set, and **nothing is stored until the
+user presses Save**. The Save bar is fixed to the bottom of the window and
+shows "Unsaved changes", "Saved." or an error.
+
+Top section:
+- Title, description.
+- "Audio settings" box: short pause and long pause in ms; English voice;
+  one to three Chinese voices ("Add Chinese voice" / "Remove"). Each voice
+  has an actor picker, a speed (0.5× to 2×) and, only for actors that have
+  styles, a style picker.
+- Delete button for the set (with confirmation).
+
+Sentences, one per row, left to right:
+- drag handle (reorder by drag and drop, also works from the keyboard)
+- English field
+- translate button "→": fills the Chinese field from the English one
+- Chinese field, with its pinyin shown underneath, read-only, updating live
+- delete button "✕" (no confirmation; nothing is lost until Save)
+
+"Add sentence" appends an empty row. Rows left completely empty are dropped
+on save.
+
+Leaving with unsaved changes: in-app links (header "Xigua", "← All sets")
+open a "Leave without saving?" dialog; reload, tab close and typing a new
+address get the browser's own prompt. The browser's Back button is **not**
+guarded.
 
 ## Shell
 

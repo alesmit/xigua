@@ -8,13 +8,13 @@ import { button, input, label } from "./ui";
 type Props = {
   action: (prev: SetFormState, formData: FormData) => Promise<SetFormState>;
   submitLabel: string;
-  defaults?: { title: string; description: string };
 };
 
-// Title and description form, used to create a set and to edit one.
+// Title and description form used to create a set. (Editing happens in
+// the set editor, src/components/set-editor.tsx.)
 //
 // Next keeps recently visited pages alive in the background (React Activity),
-// so without this wrapper a stale "Title is required." or "Saved." message
+// so without this wrapper a stale "Title is required." message
 // and half-typed input would still be there when the user comes back. The
 // cleanup runs when the page is hidden and remounts the form fresh.
 export function SetForm(props: Props) {
@@ -23,7 +23,7 @@ export function SetForm(props: Props) {
   return <SetFormFields key={visit} {...props} />;
 }
 
-function SetFormFields({ action, submitLabel, defaults }: Props) {
+function SetFormFields({ action, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
@@ -37,7 +37,6 @@ function SetFormFields({ action, submitLabel, defaults }: Props) {
           name="title"
           required
           maxLength={200}
-          defaultValue={defaults?.title}
           className={input}
         />
       </div>
@@ -49,7 +48,6 @@ function SetFormFields({ action, submitLabel, defaults }: Props) {
           id="description"
           name="description"
           rows={4}
-          defaultValue={defaults?.description}
           className={input}
         />
       </div>
@@ -61,7 +59,6 @@ function SetFormFields({ action, submitLabel, defaults }: Props) {
           Cancel
         </Link>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-        {state.saved && !pending && <p className="text-sm text-green-600">Saved.</p>}
       </div>
     </form>
   );

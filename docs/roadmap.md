@@ -37,14 +37,21 @@ Done:
 
 - Owner tested in the browser
 
-## 4. Set detail page — not started
+## 4. Set detail page — done (2026-11-30)
 
-Sentences CRUD and set parameters (pauses, voices). `sentences` table.
-Open question: fill pinyin automatically or by hand.
+Done:
+- `sentences` table; pause and voice columns on `sets`; migration
+- Voice catalog (`src/lib/voices.ts`), unverified until step 5
+- Set editor: title, description, settings, sentence rows, live pinyin,
+  drag-and-drop ordering, translate button, single Save, leave guard
+
+- Azure Translator resource (Global, F0) created; key set locally and on
+  Railway; owner confirmed translation works
 
 ## 5. Audio — not started
 
-Azure provider, voice catalog, clip cache, Generate, download. Needs an
+Azure speech provider, verify the voice catalog against Azure, clip cache,
+Generate, download. Needs an
 Azure Speech resource on the free tier and a Railway volume.
 
 ## 6. Robotic voices — not started

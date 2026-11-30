@@ -2,12 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { and, eq, notInArray } from "drizzle-orm";
 import { db } from "@/db";
-import { sets } from "@/db/schema";
+import { sentences, sets } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { ownedSet } from "@/lib/sets";
+import { toPinyin } from "@/lib/pinyin";
+import { LIMITS, type EditorData, type VoiceChoice } from "@/lib/set-editor";
+import { getEditorData, getSet, ownedSet } from "@/lib/sets";
+import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, type VoiceLanguage } from "@/lib/voices";
 
-export type SetFormState = { error?: string; saved?: boolean };
+export type SetFormState = { error?: string };
 
 function readFields(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
@@ -31,25 +35,157 @@ export async function createSet(_prev: SetFormState, formData: FormData): Promis
   redirect(`/sets/${created.uuid}`);
 }
 
-export async function updateSet(
-  uuid: string,
-  _prev: SetFormState,
-  formData: FormData,
-): Promise<SetFormState> {
-  const user = await requireUser();
-  const fields = readFields(formData);
-  if ("error" in fields) return { error: fields.error };
+export type SaveSetResult = { error: string } | { data: EditorData };
 
-  const updated = await db
-    .update(sets)
-    .set({ ...fields, updatedAt: new Date(), updatedBy: user.id })
-    .where(ownedSet(user, uuid))
-    .returning({ id: sets.id });
-  if (updated.length === 0) return { error: "This set no longer exists." };
+function checkVoice(choice: VoiceChoice, language: VoiceLanguage): string | null {
+  const voice = findVoice(choice?.actor);
+  if (!voice || voice.language !== language) return "Unknown voice.";
+  if (!(choice.speed >= SPEED.min && choice.speed <= SPEED.max)) {
+    return `Speed must be between ${SPEED.min} and ${SPEED.max}.`;
+  }
+  if (choice.style && !voice.styles.includes(choice.style)) return "Unknown voice style.";
+  return null;
+}
+
+const validPause = (ms: number) => Number.isInteger(ms) && ms >= PAUSE_MS.min && ms <= PAUSE_MS.max;
+
+// Saves the whole set page at once: title, description, settings and the
+// full ordered list of sentences. Sentences missing from the list are
+// deleted; rows with no text at all are dropped.
+export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetResult> {
+  const user = await requireUser();
+  const set = await getSet(user, uuid);
+  if (!set) return { error: "This set no longer exists." };
+
+  const title = String(input.title ?? "").trim();
+  const description = String(input.description ?? "").trim();
+  if (!title) return { error: "Title is required." };
+  if (title.length > LIMITS.titleLength) return { error: "Title is too long." };
+
+  const { settings } = input;
+  if (!validPause(settings?.msPauseShort) || !validPause(settings?.msPauseLong)) {
+    return { error: `Pauses must be whole numbers between ${PAUSE_MS.min} and ${PAUSE_MS.max} ms.` };
+  }
+  const targetVoices = settings.targetVoices ?? [];
+  if (targetVoices.length < 1 || targetVoices.length > MAX_TARGET_VOICES) {
+    return { error: `Choose between 1 and ${MAX_TARGET_VOICES} Chinese voices.` };
+  }
+  const voiceError =
+    checkVoice(settings.sourceVoice, "source") ??
+    targetVoices.map((v) => checkVoice(v, "target")).find(Boolean);
+  if (voiceError) return { error: voiceError };
+
+  const rows = (input.sentences ?? [])
+    .map((s) => ({
+      uuid: s.uuid,
+      source: String(s.source ?? "").trim(),
+      target: String(s.target ?? "").trim(),
+    }))
+    .filter((s) => s.source || s.target);
+  if (rows.length > LIMITS.sentences) return { error: `A set can hold up to ${LIMITS.sentences} sentences.` };
+  if (rows.some((s) => s.source.length > LIMITS.sentenceLength || s.target.length > LIMITS.sentenceLength)) {
+    return { error: `Sentences can be up to ${LIMITS.sentenceLength} characters.` };
+  }
+
+  const speed = (v?: VoiceChoice) => (v ? v.speed.toFixed(2) : null);
+  const style = (v?: VoiceChoice) => (v?.style ? v.style : null);
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(sets)
+      .set({
+        title,
+        description,
+        msPauseShort: settings.msPauseShort,
+        msPauseLong: settings.msPauseLong,
+        sourceVoiceActor: settings.sourceVoice.actor,
+        sourceVoiceSpeed: speed(settings.sourceVoice)!,
+        sourceVoiceStyle: style(settings.sourceVoice),
+        targetVoice1Actor: targetVoices[0].actor,
+        targetVoice1Speed: speed(targetVoices[0])!,
+        targetVoice1Style: style(targetVoices[0]),
+        targetVoice2Actor: targetVoices[1]?.actor ?? null,
+        targetVoice2Speed: speed(targetVoices[1]),
+        targetVoice2Style: style(targetVoices[1]),
+        targetVoice3Actor: targetVoices[2]?.actor ?? null,
+        targetVoice3Speed: speed(targetVoices[2]),
+        targetVoice3Style: style(targetVoices[2]),
+        updatedAt: now,
+        updatedBy: user.id,
+      })
+      .where(eq(sets.id, set.id));
+
+    const existing = await tx
+      .select({ id: sentences.id, uuid: sentences.uuid })
+      .from(sentences)
+      .where(eq(sentences.setId, set.id));
+    const idByUuid = new Map(existing.map((s) => [s.uuid, s.id]));
+    const keptIds = rows.map((r) => (r.uuid ? idByUuid.get(r.uuid) : undefined)).filter((id) => id !== undefined);
+
+    await tx
+      .delete(sentences)
+      .where(
+        keptIds.length
+          ? and(eq(sentences.setId, set.id), notInArray(sentences.id, keptIds))
+          : eq(sentences.setId, set.id),
+      );
+
+    for (const [position, row] of rows.entries()) {
+      const values = { position, source: row.source, target: row.target, target2: toPinyin(row.target) };
+      const id = row.uuid ? idByUuid.get(row.uuid) : undefined;
+      if (id !== undefined) {
+        await tx.update(sentences).set({ ...values, updatedAt: now, updatedBy: user.id }).where(eq(sentences.id, id));
+      } else {
+        await tx.insert(sentences).values({ ...values, setId: set.id, createdBy: user.id, updatedBy: user.id });
+      }
+    }
+  });
 
   revalidatePath("/sets");
   revalidatePath(`/sets/${uuid}`);
-  return { saved: true };
+  const saved = await getSet(user, uuid);
+  return { data: await getEditorData(saved!) };
+}
+
+export type TranslateResult = { error: string } | { text: string };
+
+// Translates one source sentence into the target language with Azure
+// Translator (free tier). Called by the button between the two fields.
+export async function translateSentence(text: string): Promise<TranslateResult> {
+  await requireUser();
+  const input = String(text ?? "").trim();
+  if (!input) return { error: "Nothing to translate." };
+  if (input.length > LIMITS.sentenceLength) return { error: "Sentence is too long to translate." };
+
+  const key = process.env.AZURE_TRANSLATOR_KEY;
+  const region = process.env.AZURE_TRANSLATOR_REGION;
+  if (!key) return { error: "Translation is not set up yet." };
+
+  try {
+    const response = await fetch(
+      "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=en&to=zh-Hans",
+      {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": key,
+          // Only regional resources need the region header; a Global one does not.
+          ...(region && region !== "global" ? { "Ocp-Apim-Subscription-Region": region } : {}),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([{ Text: input }]),
+      },
+    );
+    if (!response.ok) {
+      console.error("Azure Translator error", response.status, await response.text());
+      return { error: response.status === 403 ? "Translation quota reached for this month." : "Translation failed." };
+    }
+    const body = (await response.json()) as { translations: { text: string }[] }[];
+    return { text: body[0].translations[0].text };
+  } catch (error) {
+    console.error("Azure Translator request failed", error);
+    return { error: "Translation failed." };
+  }
 }
 
 export async function deleteSet(uuid: string) {

@@ -1,6 +1,6 @@
 # Data model
 
-Each roadmap step adds the tables it needs. Built so far: `users`, `sets` (title and description only). The rest
+Each roadmap step adds the tables it needs. Built so far: `users`, `sets`, `sentences`. The rest
 is the agreed design; update it as tables are built or changed.
 
 ## Conventions
@@ -22,21 +22,19 @@ is the agreed design; update it as tables are built or changed.
 | `google_sub` | unique; Google's account ID |
 | `created_at`, `updated_at` | no `created_by`/`updated_by`: a user row is only written by that user's own sign-in |
 
-## `sets` (built in part)
+## `sets` (built)
 
-Built: `user_id`, `title` (varchar 200), `description` (text, default
-empty), audit columns, index on `user_id`. `created_by`/`updated_by` are set
-to null if that user is deleted. The pause and voice columns below are
-**not built yet**; step 4 adds them.
+Index on `user_id`. `created_by`/`updated_by` become null if that user is
+deleted. Existing rows got the defaults when the settings columns were added.
 
 | Column | Notes |
 |---|---|
 | `user_id` | references `users.id`, cascade |
 | `title` | varchar |
 | `description` | text |
-| `ms_pause_long`, `ms_pause_short` | integers, milliseconds |
-| `source_voice_actor` | voice catalog ID |
-| `source_voice_speed` | decimal multiplier, 1.00 = normal |
+| `ms_pause_long`, `ms_pause_short` | integers, milliseconds; defaults 3000 and 1000; allowed 0 to 30000 |
+| `source_voice_actor` | voice catalog ID from `src/lib/voices.ts`, e.g. `azure:en-US-JennyNeural` |
+| `source_voice_speed` | numeric(3,2) multiplier, 1.00 = normal; allowed 0.50 to 2.00 |
 | `source_voice_style` | nullable; only for voices that support styles |
 | `target_voice_1_actor`, `_speed`, `_style` | required voice |
 | `target_voice_2_actor`, `_speed`, `_style` | nullable |
@@ -46,15 +44,18 @@ to null if that user is deleted. The pause and voice columns below are
 The three target voices are column groups by the owner's design, not a
 child table. Step 5 adds audio status and fingerprint columns.
 
-## `sentences` (step 4)
+## `sentences` (built)
+
+Index on (`set_id`, `position`). Written only by the `saveSet` action, which
+replaces the set's whole list in one transaction.
 
 | Column | Notes |
 |---|---|
 | `set_id` | references `sets.id`, cascade |
-| `position` | integer; order within the set |
+| `position` | integer; order within the set, 0-based, rewritten on every save |
 | `source` | English text |
 | `target` | Chinese text (Simplified) |
-| `target2` | pinyin |
+| `target2` | pinyin with tone marks, generated from `target` on save (`src/lib/pinyin.ts`); never typed by the user |
 | audit columns | all four |
 
 ## Audio tables (step 5)

@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, integer, numeric, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 // See docs/data-model.md for the meaning of each table and column.
 
@@ -22,7 +22,8 @@ const audit = {
   updatedBy: integer("updated_by").references(() => users.id, { onDelete: "set null" }),
 };
 
-// Pause and voice columns are added in step 4 (see docs/data-model.md).
+const speed = (name: string) => numeric(name, { precision: 3, scale: 2 });
+
 export const sets = pgTable(
   "sets",
   {
@@ -33,9 +34,45 @@ export const sets = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: varchar({ length: 200 }).notNull(),
     description: text().notNull().default(""),
+    msPauseLong: integer("ms_pause_long").notNull().default(3000),
+    msPauseShort: integer("ms_pause_short").notNull().default(1000),
+    // *_actor holds a voice catalog id (src/lib/voices.ts). Speed is a
+    // multiplier, 1.00 = normal. Style is null unless the voice has styles.
+    sourceVoiceActor: text("source_voice_actor").notNull().default("azure:en-US-JennyNeural"),
+    sourceVoiceSpeed: speed("source_voice_speed").notNull().default("1.00"),
+    sourceVoiceStyle: text("source_voice_style"),
+    targetVoice1Actor: text("target_voice_1_actor").notNull().default("azure:zh-CN-XiaoxiaoNeural"),
+    targetVoice1Speed: speed("target_voice_1_speed").notNull().default("1.00"),
+    targetVoice1Style: text("target_voice_1_style"),
+    targetVoice2Actor: text("target_voice_2_actor"),
+    targetVoice2Speed: speed("target_voice_2_speed"),
+    targetVoice2Style: text("target_voice_2_style"),
+    targetVoice3Actor: text("target_voice_3_actor"),
+    targetVoice3Speed: speed("target_voice_3_speed"),
+    targetVoice3Style: text("target_voice_3_style"),
     ...audit,
   },
   (t) => [index("sets_user_id_idx").on(t.userId)],
 );
 
 export type SentenceSet = typeof sets.$inferSelect;
+
+export const sentences = pgTable(
+  "sentences",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    uuid: uuid().notNull().unique().defaultRandom(),
+    setId: integer("set_id")
+      .notNull()
+      .references(() => sets.id, { onDelete: "cascade" }),
+    position: integer().notNull(),
+    source: text().notNull().default(""),
+    target: text().notNull().default(""),
+    // Pinyin of `target`, generated on save (src/lib/pinyin.ts).
+    target2: text().notNull().default(""),
+    ...audit,
+  },
+  (t) => [index("sentences_set_id_position_idx").on(t.setId, t.position)],
+);
+
+export type Sentence = typeof sentences.$inferSelect;
