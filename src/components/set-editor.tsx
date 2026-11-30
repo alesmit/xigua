@@ -7,15 +7,19 @@ import { useId, useLayoutEffect, useMemo, useState, useTransition } from "react"
 import { saveSet, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
-import { LIMITS, type EditorData, type SetSettings } from "@/lib/set-editor";
+import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { DeleteSetButton } from "./delete-set-button";
 import { button, input, label } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
+import { SpeakButton } from "./voice-preview";
 
 // The whole set page: title, description, settings and sentences, saved
 // together with one Save button. Nothing is stored until Save is pressed.
+
+// The device's own modern Chinese typeface; nothing is downloaded.
+const HANZI = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif';
 
 type Row = { key: string; uuid: string | null; source: string; target: string };
 
@@ -134,11 +138,13 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         {rows.length === 0 && <p className="text-sm text-neutral-500">No sentences yet.</p>}
         <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={rows.map((r) => r.key)} strategy={verticalListSortingStrategy}>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-4">
               {rows.map((row) => (
                 <SentenceRow
                   key={row.key}
                   row={row}
+                  sourceVoice={settings.sourceVoice}
+                  targetVoice={settings.targetVoices[0]}
                   onChange={(patch) => updateRow(row.key, patch)}
                   onDelete={() => setRows((list) => list.filter((r) => r.key !== row.key))}
                 />
@@ -174,10 +180,16 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
 function SentenceRow({
   row,
+  sourceVoice,
+  targetVoice,
   onChange,
   onDelete,
 }: {
   row: Row;
+  // The voices the play buttons speak with: the English voice and the first
+  // Chinese voice, as currently chosen in the audio settings.
+  sourceVoice: VoiceChoice;
+  targetVoice: VoiceChoice;
   onChange: (patch: Partial<Row>) => void;
   onDelete: () => void;
 }) {
@@ -199,79 +211,101 @@ function SentenceRow({
       }
     });
 
-  const field = `${input} field-sizing-content min-h-[2.375rem] resize-none`;
+  // The blocks draw the shape, so the fields inside have no box of their own.
+  const field = "field-sizing-content resize-none overflow-hidden bg-transparent outline-none";
+  const block =
+    "flex min-h-18 min-w-0 flex-1 basis-0 items-center gap-2.5 rounded-2xl px-3 py-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-ink";
   const noNewlines = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") e.preventDefault();
   };
 
+  // Drawn like the audio timeline: an outlined English block, then a green
+  // Chinese block, in the order they are heard.
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`flex items-start gap-2 rounded-xl border border-neutral-200 bg-background p-2 dark:border-neutral-800 ${isDragging ? "relative z-10 shadow-lg" : ""}`}
+      className={isDragging ? "relative z-10 opacity-80" : ""}
     >
-      <button
-        type="button"
-        ref={setActivatorNodeRef}
-        {...attributes}
-        {...listeners}
-        aria-label="Drag to reorder"
-        className="mt-1 cursor-grab touch-none rounded px-1 py-1.5 text-neutral-400 hover:text-foreground active:cursor-grabbing"
-      >
-        <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden>
-          {[3, 9, 15].flatMap((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" />))}
-        </svg>
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          {...attributes}
+          {...listeners}
+          aria-label="Drag to reorder"
+          className="shrink-0 cursor-grab touch-none rounded p-1 text-neutral-400 hover:text-foreground active:cursor-grabbing"
+        >
+          <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden>
+            {[3, 9, 15].flatMap((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" />))}
+          </svg>
+        </button>
 
-      <div className="min-w-0 flex-1">
-        <textarea
-          rows={1}
-          aria-label="English"
-          placeholder="English"
-          value={row.source}
-          maxLength={LIMITS.sentenceLength}
-          onKeyDown={noNewlines}
-          onChange={(e) => onChange({ source: e.target.value })}
-          className={field}
-        />
-        {error && <p className="mt-1 px-1 text-sm text-red-600">{error}</p>}
+        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2 sm:flex-row">
+          <div className={`${block} border border-primary-ink/50`}>
+            <SpeakButton text={row.source} voice={sourceVoice} label="English" onError={setError} />
+            <textarea
+              rows={1}
+              aria-label="English"
+              placeholder="English"
+              value={row.source}
+              maxLength={LIMITS.sentenceLength}
+              onKeyDown={noNewlines}
+              onChange={(e) => onChange({ source: e.target.value })}
+              className={`${field} min-w-0 flex-1`}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={translate}
+            disabled={translating || !row.source.trim()}
+            title="Translate English to Chinese"
+            aria-label="Translate English to Chinese"
+            className="inline-flex size-9 shrink-0 items-center justify-center self-center rounded-full border border-dashed border-neutral-400 text-neutral-500 hover:border-primary-ink hover:text-primary-ink disabled:opacity-40 disabled:hover:border-neutral-400 disabled:hover:text-neutral-500"
+          >
+            {translating ? "…" : <span className="rotate-90 sm:rotate-0">→</span>}
+          </button>
+
+          <div className={`${block} bg-primary text-primary-foreground`}>
+            <SpeakButton
+              text={row.target}
+              voice={targetVoice}
+              label="Chinese"
+              onError={setError}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 disabled:opacity-40 disabled:hover:bg-white/20"
+            />
+            <div className="min-w-0 flex-1">
+              <textarea
+                rows={1}
+                lang="zh-Hans"
+                aria-label="Chinese"
+                placeholder="中文"
+                value={row.target}
+                maxLength={LIMITS.sentenceLength}
+                onKeyDown={noNewlines}
+                onChange={(e) => onChange({ target: e.target.value })}
+                style={{ fontFamily: HANZI }}
+                className={`${field} block w-full text-lg caret-white placeholder:text-white/50`}
+              />
+              {pinyin && <p className="text-xs text-white/75">{pinyin}</p>}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label="Delete sentence"
+          title="Delete sentence"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />
+          </svg>
+        </button>
       </div>
-
-      <button
-        type="button"
-        onClick={translate}
-        disabled={translating || !row.source.trim()}
-        title="Translate English to Chinese"
-        aria-label="Translate English to Chinese"
-        className="mt-0.5 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm hover:bg-black/5 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-white/10"
-      >
-        {translating ? "…" : "→"}
-      </button>
-
-      <div className="min-w-0 flex-1">
-        <textarea
-          rows={1}
-          lang="zh-Hans"
-          aria-label="Chinese"
-          placeholder="中文"
-          value={row.target}
-          maxLength={LIMITS.sentenceLength}
-          onKeyDown={noNewlines}
-          onChange={(e) => onChange({ target: e.target.value })}
-          className={field}
-        />
-        {pinyin && <p className="mt-1 px-1 text-sm text-neutral-500">{pinyin}</p>}
-      </div>
-
-      <button
-        type="button"
-        onClick={onDelete}
-        aria-label="Delete sentence"
-        title="Delete sentence"
-        className="mt-0.5 rounded-lg px-2 py-1.5 text-sm text-neutral-500 hover:bg-red-100 hover:text-red-700 dark:text-neutral-400 dark:hover:bg-red-950 dark:hover:text-red-500"
-      >
-        ✕
-      </button>
+      {error && <p className="mt-1 pl-8 text-sm text-red-600">{error}</p>}
     </li>
   );
 }

@@ -6,8 +6,14 @@ import type { VoiceChoice } from "@/lib/set-editor";
 // Only one preview plays at a time, across all the buttons on the page.
 let stopCurrent: (() => void) | null = null;
 
-const previewUrl = (voice: VoiceChoice) =>
-  `/api/voices/preview?${new URLSearchParams({ actor: voice.actor, speed: String(voice.speed), style: voice.style ?? "" })}`;
+// Without `text` the server speaks the fixed sample for the voice's language.
+const previewUrl = (voice: VoiceChoice, text?: string) =>
+  `/api/voices/preview?${new URLSearchParams({
+    actor: voice.actor,
+    speed: String(voice.speed),
+    style: voice.style ?? "",
+    ...(text ? { text } : {}),
+  })}`;
 
 // The audio element hides the server's message, so ask for it again.
 async function failureMessage(url: string) {
@@ -15,11 +21,11 @@ async function failureMessage(url: string) {
   return (response && !response.ok && (await response.text())) || "Could not play the preview.";
 }
 
-// Plays a sample sentence in the voice as currently chosen in the editor
-// (actor, speed and style), saved or not. `toggle` starts it, or stops it
-// if it is loading or playing. Problems are reported through `onError`
-// (null clears the last one).
-export function useVoicePreview(voice: VoiceChoice, onError: (message: string | null) => void) {
+// Plays `text`, or the fixed sample sentence when there is none, in the
+// voice as currently chosen in the editor (actor, speed and style), saved or
+// not. `toggle` starts it, or stops it if it is loading or playing. Problems
+// are reported through `onError` (null clears the last one).
+export function useVoicePreview(voice: VoiceChoice, onError: (message: string | null) => void, text?: string) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const stop = useRef<(() => void) | null>(null);
 
@@ -32,7 +38,7 @@ export function useVoicePreview(voice: VoiceChoice, onError: (message: string | 
     onError(null);
     setState("loading");
 
-    const url = previewUrl(voice);
+    const url = previewUrl(voice, text?.trim());
     const audio = new Audio(url);
     let stopped = false;
     const finish = () => {
@@ -112,4 +118,47 @@ export function useSentencePreview(onError: (message: string | null) => void) {
   };
 
   return { active, play, stop: () => stop.current?.() };
+}
+
+export function PlayIcon({ state }: { state: "idle" | "loading" | "playing" }) {
+  if (state === "loading") {
+    return <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />;
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
+      {state === "idle" ? (
+        <path d="M8 5.5v13a.5.5 0 0 0 .77.42l10-6.5a.5.5 0 0 0 0-.84l-10-6.5A.5.5 0 0 0 8 5.5Z" />
+      ) : (
+        <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+      )}
+    </svg>
+  );
+}
+
+// Round button that speaks `text` in `voice`; disabled while there is no
+// text. `label` names what is spoken ("English", "Chinese").
+export function SpeakButton(props: {
+  text: string;
+  voice: VoiceChoice;
+  label: string;
+  onError: (message: string | null) => void;
+  className?: string;
+}) {
+  const { state, toggle } = useVoicePreview(props.voice, props.onError, props.text);
+  const title = state === "idle" ? `Listen to the ${props.label}` : "Stop";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={!props.text.trim()}
+      aria-label={title}
+      title={title}
+      className={
+        props.className ??
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-ink/50 text-primary-ink hover:bg-primary-ink/10 disabled:opacity-40 disabled:hover:bg-transparent"
+      }
+    >
+      <PlayIcon state={state} />
+    </button>
+  );
 }

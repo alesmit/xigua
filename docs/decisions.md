@@ -213,3 +213,17 @@ a slider in 0.1 s steps instead of a number field in ms.
 **Speed is a slider** (owner). Typing a number for a voice's speed felt
 awkward; the owner asked for a slider or a knob. The agent chose a slider,
 matching the pause control.
+
+**Play buttons on each sentence** (owner). A button next to the English
+field and one next to the Chinese field speak what is written there. The
+agent chose that they use the set's English voice and its *first* Chinese
+voice as currently set in the editor, and that they go through the preview
+route and the shared clip cache. Cost: every distinct text played spends
+Azure free-tier characters, even if the sentence is never saved.
+
+**Sentence rows are drawn as a tape** (owner). After liking the audio
+timeline, the owner asked for alternatives to the plain sentence rows. The
+agent built four on a temporary `/lab` page (exercise book, flashcards,
+tape, conversation; since removed) and the owner chose the tape: an
+outlined English block, then a green Chinese block, matching the timeline.
+Keeping drag-to-reorder and the bin icon for delete are the agent's calls.

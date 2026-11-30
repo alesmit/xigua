@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { SetSettings, VoiceChoice } from "@/lib/set-editor";
 import { DEFAULT_TARGET_VOICE, MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, voicesFor } from "@/lib/voices";
 import { input } from "./ui";
-import { useSentencePreview, useVoicePreview, type SentenceStep } from "./voice-preview";
+import { PlayIcon, useSentencePreview, useVoicePreview, type SentenceStep } from "./voice-preview";
 
 // The audio settings of a set, drawn as one sentence the way it will be
 // heard: the English voice, a short pause, each Chinese voice (short pause
@@ -19,21 +19,6 @@ const sameSegment = (a: Segment, b: Segment) =>
 
 const shortName = (actor: string) => findVoice(actor)?.label.split(" (")[0] ?? "Voice";
 const seconds = (ms: number) => `${ms / 1000} s`;
-
-function PlayIcon({ state }: { state: "idle" | "loading" | "playing" }) {
-  if (state === "loading") {
-    return <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />;
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
-      {state === "idle" ? (
-        <path d="M8 5.5v13a.5.5 0 0 0 .77.42l10-6.5a.5.5 0 0 0 0-.84l-10-6.5A.5.5 0 0 0 8 5.5Z" />
-      ) : (
-        <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
-      )}
-    </svg>
-  );
-}
 
 // Round button on a voice block that plays that voice's sample.
 function SampleButton(props: { voice: VoiceChoice; title: string; filled: boolean; onError: (message: string | null) => void }) {

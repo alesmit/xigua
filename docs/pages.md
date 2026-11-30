@@ -67,12 +67,25 @@ Top section:
   Generating uses the saved set, so Generate/Regenerate are disabled while
   there are unsaved edits (tooltip: "Save your changes first").
 
-Sentences, one per row, left to right:
+Sentences, one per row, drawn like the audio timeline. Left to right:
 - drag handle (reorder by drag and drop, also works from the keyboard)
-- English field
-- translate button "→": fills the Chinese field from the English one
-- Chinese field, with its pinyin shown underneath, read-only, updating live
-- delete button "✕" (no confirmation; nothing is lost until Save)
+- an outlined English block: a round play button that speaks what is
+  written with the set's English voice, then the English text
+- translate button, a dashed circle with "→": fills the Chinese text from
+  the English one
+- a green Chinese block: a round play button that speaks what is written
+  with the set's first Chinese voice, then the Chinese text (editable, in
+  the device's Chinese typeface) with its pinyin under it, read-only,
+  updating live
+- delete button, a bin icon (no confirmation; nothing is lost until Save)
+
+The text fields have no box of their own; the block is outlined while one
+is being typed in. On narrow screens the two blocks stack, with the
+translate arrow pointing down between them.
+
+The play buttons use the text and the voice (actor, speed, style) as they
+are in the editor, saved or not; they are disabled while their field is
+empty and turn into a stop button while playing.
 
 "Add sentence" appends an empty row. Rows left completely empty are dropped
 on save.

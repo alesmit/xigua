@@ -183,11 +183,15 @@ Code is in `src/lib/audio/`.
 - The editor polls the `getAudio` action every 2 seconds while generating.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
   as an attachment named after the set.
-- **Voice preview**: `GET /api/voices/preview?actor=&speed=&style=`, any
-  signed-in user, returns a WAV of the sample sentence for the voice's
-  language (`PREVIEW_TEXT` in `src/lib/voices.ts`). It validates like
-  `saveSet` and uses the same clip cache (`getClip`), so each voice, speed
-  and style combination costs one Azure call ever, but that call shares the
+- **Voice preview**: `GET /api/voices/preview?actor=&speed=&style=&text=`,
+  any signed-in user, returns a WAV of `text` (at most
+  `LIMITS.sentenceLength` characters) or, without it, of the sample sentence
+  for the voice's language (`PREVIEW_TEXT` in `src/lib/voices.ts`). The
+  sentence rows' play buttons (`SpeakButton`) send the row's text. It
+  validates like `saveSet` and uses the same clip cache (`getClip`), so each
+  text, voice, speed and style combination costs one Azure call ever (and a
+  sentence heard here is already cached when the set is generated with the
+  same voice), but that call spends free-tier characters and shares the
   18-a-minute limit: a new preview can wait while a set is generating. The
   playback hooks in `src/components/voice-preview.tsx` point an `Audio`
   element at the URL and call `play()` inside the click, because Safari
