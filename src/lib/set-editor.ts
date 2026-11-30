@@ -1,3 +1,5 @@
+import { DEFAULT_SOURCE_VOICE, DEFAULT_TARGET_VOICE, PAUSE_MS, SPEED } from "./voices";
+
 // Shapes passed between the set page (server) and the set editor (client).
 
 export type VoiceChoice = { actor: string; speed: number; style: string | null };
@@ -23,3 +25,17 @@ export type EditorData = {
 };
 
 export const LIMITS = { titleLength: 200, sentenceLength: 500, sentences: 500 };
+
+// What the editor starts from on the new-set page: nothing written, and the
+// same audio settings a set gets by default in the database.
+export const newSetData = (): EditorData => ({
+  title: "",
+  description: "",
+  settings: {
+    msPauseShort: PAUSE_MS.defaultShort,
+    msPauseLong: PAUSE_MS.defaultLong,
+    sourceVoice: { actor: DEFAULT_SOURCE_VOICE, speed: SPEED.default, style: null },
+    targetVoices: [{ actor: DEFAULT_TARGET_VOICE, speed: SPEED.default, style: null }],
+  },
+  sentences: [],
+});

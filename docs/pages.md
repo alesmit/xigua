@@ -7,7 +7,7 @@ record every change here.
 |---|---|
 | `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
-| `/sets/new` | Form with title and description only, each with a grey placeholder hint. On create, goes to the new set's page. |
+| `/sets/new` | The set editor (see below) with nothing in it: empty title and description, default audio settings, no sentences. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control shows a disabled "Generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |
 
 ## Sets list (`/`)
@@ -30,6 +30,9 @@ font. On narrow screens the count and date move under the sentence.
 
 One page edits everything about a set, and **nothing is stored until the
 user presses Save**.
+
+`/sets/new` is this same page for a set that does not exist yet; its first
+Save creates the set.
 
 A bar fixed to the bottom of the window holds the page's actions: the audio
 control on the left (see below) and, on the right, "Unsaved changes",

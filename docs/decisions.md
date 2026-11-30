@@ -302,3 +302,13 @@ sparkle icon button with a tooltip beside the description, in the editor
 only (not on the new-set form); it uses what is on screen and replaces any
 existing description as an unsaved edit; the model itself judges whether
 the context is enough.
+
+**The new-set page is the set editor, empty** (owner, 2026-11-30). The owner
+found the title-and-description form too different from the set page and
+asked to use the set page with empty fields and sentences instead. The
+agent's calls: nothing is stored until Save, as in the editor, so opening
+`/sets/new` and leaving creates nothing; Save creates the set with its
+sentences and audio settings at once and replaces `/sets/new` with the
+set's address (Back does not return to the empty page); the button still
+reads "Save"; there is no Cancel button ("← All sets" leaves); "Fill with
+AI" is therefore available on a new set too.

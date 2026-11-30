@@ -1,11 +1,16 @@
-import { SetForm } from "@/components/set-form";
-import { createSet } from "../actions";
+import { NO_AUDIO } from "@/lib/audio/status";
+import { newSetData } from "@/lib/set-editor";
+import { SetEditor } from "@/components/set-editor";
+import { GuardedLink } from "@/components/unsaved-changes";
 
+// New set: the set editor with nothing in it. The set is created on Save.
 export default function NewSetPage() {
   return (
-    <div className="flex max-w-xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold">New set</h1>
-      <SetForm action={createSet} submitLabel="Create set" />
+    <div className="flex flex-col gap-6">
+      <GuardedLink href="/" className="self-start text-sm text-neutral-500 hover:underline">
+        ← All sets
+      </GuardedLink>
+      <SetEditor uuid={null} initial={newSetData()} initialAudio={NO_AUDIO} />
     </div>
   );
 }

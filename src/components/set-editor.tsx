@@ -3,8 +3,9 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
-import { describeSet, saveSet, translateSentence } from "@/app/(app)/sets/actions";
+import { createSet, describeSet, saveSet, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
 import { LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
@@ -18,6 +19,8 @@ import { SpeakButton } from "./voice-preview";
 
 // The whole set page: title, description, settings and sentences, saved
 // together with one Save button. Nothing is stored until Save is pressed.
+// The new-set page is the same editor with no uuid: its first Save creates
+// the set and moves to the set's own page.
 
 // The device's own modern Chinese typeface; nothing is downloaded.
 const HANZI = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif';
@@ -35,7 +38,7 @@ const snapshot = (title: string, description: string, settings: SetSettings, row
   sentences: rows.map(({ uuid, source, target }) => ({ uuid, source, target })),
 });
 
-type Props = { uuid: string; initial: EditorData; initialAudio: AudioState };
+type Props = { uuid: string | null; initial: EditorData; initialAudio: AudioState };
 
 // Next keeps recently visited pages alive in the background, so discarded
 // edits would otherwise reappear on return. Remount fresh when hidden.
@@ -54,6 +57,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const [rows, setRows] = useState(() => toRows(initial));
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
   const [saving, startSaving] = useTransition();
+  const router = useRouter();
 
   // "Saved." is a short confirmation, not a permanent label.
   useEffect(() => {
@@ -103,6 +107,18 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
   const save = () =>
     startSaving(async () => {
+      if (!uuid) {
+        const created = await createSet(current);
+        if ("error" in created) {
+          setMessage({ kind: "error", text: created.error });
+          return;
+        }
+        // Nothing is unsaved any more, so leaving is not guarded.
+        setSaved(JSON.stringify(current));
+        setMessage(null);
+        router.replace(`/sets/${created.uuid}`);
+        return;
+      }
       const result = await saveSet(uuid, current);
       if ("error" in result) {
         setMessage({ kind: "error", text: result.error });

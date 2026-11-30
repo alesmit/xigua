@@ -12,5 +12,3 @@ export const button = {
 
 export const input =
   "w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-primary-ink dark:border-neutral-700";
-
-export const label = "mb-1.5 block text-sm font-medium";

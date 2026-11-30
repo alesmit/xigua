@@ -14,7 +14,8 @@ import { button } from "./ui";
 // unsaved edits, and while the saved set has no complete sentence.
 
 type Props = {
-  uuid: string;
+  // null on the new-set page: there is nothing saved to generate from yet.
+  uuid: string | null;
   audio: AudioState;
   onChange: (audio: AudioState) => void;
   unsaved: boolean;
@@ -31,7 +32,7 @@ export function AudioControl({ uuid, audio, onChange, unsaved, empty }: Props) {
 
   // While generating, ask the server for progress every two seconds.
   useEffect(() => {
-    if (!generating) return;
+    if (!generating || !uuid) return;
     const timer = setInterval(async () => {
       const result = await getAudio(uuid);
       if ("audio" in result) onChange(result.audio);
@@ -41,6 +42,7 @@ export function AudioControl({ uuid, audio, onChange, unsaved, empty }: Props) {
 
   const generate = () =>
     startTransition(async () => {
+      if (!uuid) return;
       const result = await generateAudio(uuid);
       if ("error" in result) {
         setError({ audio, text: result.error });

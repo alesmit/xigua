@@ -11,6 +11,9 @@ export type AudioState = {
   error: string | null;
 };
 
+// A set that has not been created yet has no audio.
+export const NO_AUDIO: AudioState = { status: "none", stale: false, done: 0, total: 0, error: null };
+
 // A job that has not reported progress for this long is considered dead
 // (for example the server restarted mid-generation).
 const STALLED_AFTER_MS = 3 * 60 * 1000;

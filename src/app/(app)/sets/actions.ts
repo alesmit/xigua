@@ -16,31 +16,8 @@ import { setAudioPath } from "@/lib/audio/storage";
 import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
 import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, type VoiceLanguage } from "@/lib/voices";
 
-export type SetFormState = { error?: string };
-
-function readFields(formData: FormData) {
-  const title = String(formData.get("title") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  if (!title) return { error: "Title is required." } as const;
-  if (title.length > 200) return { error: "Title must be 200 characters or fewer." } as const;
-  return { title, description } as const;
-}
-
-export async function createSet(_prev: SetFormState, formData: FormData): Promise<SetFormState> {
-  const user = await requireUser();
-  const fields = readFields(formData);
-  if ("error" in fields) return { error: fields.error };
-
-  const [created] = await db
-    .insert(sets)
-    .values({ ...fields, userId: user.id, createdBy: user.id, updatedBy: user.id })
-    .returning({ uuid: sets.uuid });
-
-  revalidatePath("/");
-  redirect(`/sets/${created.uuid}`);
-}
-
 export type SaveSetResult = { error: string } | { data: EditorData; audio: AudioState };
+export type CreateSetResult = { error: string } | { uuid: string };
 
 function checkVoice(choice: VoiceChoice, language: VoiceLanguage): string | null {
   const voice = findVoice(choice?.actor);
@@ -54,14 +31,9 @@ function checkVoice(choice: VoiceChoice, language: VoiceLanguage): string | null
 
 const validPause = (ms: number) => Number.isInteger(ms) && ms >= PAUSE_MS.min && ms <= PAUSE_MS.max;
 
-// Saves the whole set page at once: title, description, settings and the
-// full ordered list of sentences. Sentences missing from the list are
-// deleted; rows with no text at all are dropped.
-export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetResult> {
-  const user = await requireUser();
-  const set = await getSet(user, uuid);
-  if (!set) return { error: "This set no longer exists." };
-
+// Validates what the editor sends and turns it into the set's columns and
+// its sentence rows; rows with no text at all are dropped.
+function readInput(input: EditorData) {
   const title = String(input.title ?? "").trim();
   const description = String(input.description ?? "").trim();
   if (!title) return { error: "Title is required." };
@@ -94,31 +66,83 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
 
   const speed = (v?: VoiceChoice) => (v ? v.speed.toFixed(2) : null);
   const style = (v?: VoiceChoice) => (v?.style ? v.style : null);
+  return {
+    rows,
+    columns: {
+      title,
+      description,
+      msPauseShort: settings.msPauseShort,
+      msPauseLong: settings.msPauseLong,
+      sourceVoiceActor: settings.sourceVoice.actor,
+      sourceVoiceSpeed: speed(settings.sourceVoice)!,
+      sourceVoiceStyle: style(settings.sourceVoice),
+      targetVoice1Actor: targetVoices[0].actor,
+      targetVoice1Speed: speed(targetVoices[0])!,
+      targetVoice1Style: style(targetVoices[0]),
+      targetVoice2Actor: targetVoices[1]?.actor ?? null,
+      targetVoice2Speed: speed(targetVoices[1]),
+      targetVoice2Style: style(targetVoices[1]),
+      targetVoice3Actor: targetVoices[2]?.actor ?? null,
+      targetVoice3Speed: speed(targetVoices[2]),
+      targetVoice3Style: style(targetVoices[2]),
+    },
+  };
+}
+
+const sentenceValues = (row: { source: string; target: string }, position: number) => ({
+  position,
+  source: row.source,
+  target: row.target,
+  target2: toPinyin(row.target),
+});
+
+// Creates a set from the new-set page, which is the set editor with nothing
+// in it: the set and its sentences are stored together on the first Save.
+export async function createSet(input: EditorData): Promise<CreateSetResult> {
+  const user = await requireUser();
+  const parsed = readInput(input);
+  if (parsed.error !== undefined) return { error: parsed.error };
+  const { columns, rows } = parsed;
+
+  const uuid = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(sets)
+      .values({ ...columns, userId: user.id, createdBy: user.id, updatedBy: user.id })
+      .returning({ id: sets.id, uuid: sets.uuid });
+    if (rows.length) {
+      await tx.insert(sentences).values(
+        rows.map((row, position) => ({
+          ...sentenceValues(row, position),
+          setId: created.id,
+          createdBy: user.id,
+          updatedBy: user.id,
+        })),
+      );
+    }
+    return created.uuid;
+  });
+
+  revalidatePath("/");
+  return { uuid };
+}
+
+// Saves the whole set page at once: title, description, settings and the
+// full ordered list of sentences. Sentences missing from the list are
+// deleted; rows with no text at all are dropped.
+export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetResult> {
+  const user = await requireUser();
+  const set = await getSet(user, uuid);
+  if (!set) return { error: "This set no longer exists." };
+
+  const parsed = readInput(input);
+  if (parsed.error !== undefined) return { error: parsed.error };
+  const { columns, rows } = parsed;
   const now = new Date();
 
   await db.transaction(async (tx) => {
     await tx
       .update(sets)
-      .set({
-        title,
-        description,
-        msPauseShort: settings.msPauseShort,
-        msPauseLong: settings.msPauseLong,
-        sourceVoiceActor: settings.sourceVoice.actor,
-        sourceVoiceSpeed: speed(settings.sourceVoice)!,
-        sourceVoiceStyle: style(settings.sourceVoice),
-        targetVoice1Actor: targetVoices[0].actor,
-        targetVoice1Speed: speed(targetVoices[0])!,
-        targetVoice1Style: style(targetVoices[0]),
-        targetVoice2Actor: targetVoices[1]?.actor ?? null,
-        targetVoice2Speed: speed(targetVoices[1]),
-        targetVoice2Style: style(targetVoices[1]),
-        targetVoice3Actor: targetVoices[2]?.actor ?? null,
-        targetVoice3Speed: speed(targetVoices[2]),
-        targetVoice3Style: style(targetVoices[2]),
-        updatedAt: now,
-        updatedBy: user.id,
-      })
+      .set({ ...columns, updatedAt: now, updatedBy: user.id })
       .where(eq(sets.id, set.id));
 
     const existing = await tx
@@ -137,7 +161,7 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
       );
 
     for (const [position, row] of rows.entries()) {
-      const values = { position, source: row.source, target: row.target, target2: toPinyin(row.target) };
+      const values = sentenceValues(row, position);
       const id = row.uuid ? idByUuid.get(row.uuid) : undefined;
       if (id !== undefined) {
         await tx.update(sentences).set({ ...values, updatedAt: now, updatedBy: user.id }).where(eq(sentences.id, id));

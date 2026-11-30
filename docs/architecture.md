@@ -65,12 +65,10 @@ docker-compose.yml   local Postgres only
   (for example `src/lib/sets.ts`), which always filter by the signed-in user.
 - Changes go through Server Actions (`actions.ts` next to the pages). Every
   action starts with `requireUser()` and scopes its query to that user.
-- Forms use `useActionState`; actions return `{ error }` or `{ saved }`.
 - Next keeps up to three recently visited pages mounted in the background
   (React Activity), so client state such as form messages and typed input
   survives navigating away and back. Forms must reset themselves when
-  hidden; copy the wrapper in `src/components/set-form.tsx` (also used in
-  `set-editor.tsx`). See
+  hidden; copy the wrapper in `src/components/set-editor.tsx`. See
   `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`.
 - `pnpm typecheck` runs `next typegen` first, because pages use the
   generated `PageProps<"/route">` types. If typecheck or build complains
@@ -89,6 +87,12 @@ docker-compose.yml   local Postgres only
   sentences missing from the list, updates the rest and inserts new ones
   with their position and pinyin. It returns the fresh data, which becomes
   the new snapshot.
+- `/sets/new` renders the same editor with `uuid={null}` and
+  `newSetData()` (`src/lib/set-editor.ts`: empty texts, default audio
+  settings). Its Save calls `createSet`, which validates like `saveSet`
+  (shared `readInput`), inserts the set and its sentences in one
+  transaction and returns the uuid; the editor then replaces the address
+  with `/sets/[uuid]`.
 - Reordering uses `@dnd-kit` (core + sortable); it only reorders local state.
 - Pinyin is shown live in the browser and stored on save, both through
   `src/lib/pinyin.ts`, so the two always agree.
