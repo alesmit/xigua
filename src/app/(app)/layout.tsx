@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "@/lib/auth/actions";
 import { button } from "@/components/ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { GuardedLink, UnsavedChangesProvider } from "@/components/unsaved-changes";
 
 // Shell for every signed-in page: header with the product name on the left
-// and the user's name, avatar and sign-out button on the right.
+// and the user's name, avatar, sign-out button and theme toggle on the right.
 async function UserMenu() {
   const user = await requireUser();
   const name = user.name ?? user.email;
@@ -28,6 +29,7 @@ async function UserMenu() {
       <form action={signOut}>
         <button className={button.secondary}>Sign out</button>
       </form>
+      <ThemeToggle />
     </div>
   );
 }

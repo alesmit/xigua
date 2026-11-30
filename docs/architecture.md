@@ -8,6 +8,11 @@
   `src/components/ui.ts`; dialogs use the native `<dialog>` element.
   shadcn/ui was the plan but has not been needed so far; add it only if a
   page needs components that are costly to hand-write.
+- Theme: dark styles hang off a `dark` class on `<html>` (`@custom-variant`
+  in `globals.css`). An inline script in the root layout's `<head>`
+  (`themeScript` in `src/components/theme-toggle.tsx`) sets the class before
+  first paint from `localStorage["theme"]` (`light`/`dark`), falling back to
+  the system setting, which it keeps following while nothing is stored.
 - Postgres, accessed with Drizzle ORM and the `postgres` driver. Migrations
   are SQL files in `drizzle/`, generated from `src/db/schema.ts`.
 - pnpm, Node 24.

@@ -55,7 +55,13 @@ guarded.
 
 Every signed-in page (the `(app)` route group) shares one layout: a header
 with "Xigua" on the left (links to `/`) and, on the right, the user's name,
-avatar and a Sign out button. `/sign-in` is outside the shell.
+avatar, a Sign out button and, to its right, a theme toggle. `/sign-in` is
+outside the shell.
+
+The theme toggle is an icon button showing the current theme (sun for light,
+moon for dark); clicking it switches to the other one. Until it is used the
+app follows the system setting; after that the choice is remembered in the
+browser. `/sign-in` has no toggle but uses the same theme.
 
 ## Deleting a set
 

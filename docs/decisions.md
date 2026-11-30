@@ -145,3 +145,13 @@ gap between voices without adding a third setting.
 **Robotic voices dropped** (owner). After hearing the Azure voices the owner
 no longer wants a second, robotic speech engine. The provider interface
 stays, so one could still be added later.
+
+**Light and dark themes with a header toggle** (owner). The system setting
+is the default; the toggle (sun/moon icon, right of Sign out) overrides it
+and the choice is kept in `localStorage`, so it is per browser, not per
+account.
+
+**Two-state toggle, no "back to system" option** (agent). Once the toggle is
+used the stored choice wins until site data is cleared. A third "system"
+state would need a different control than the on/off switch the owner asked
+for.
