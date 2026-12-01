@@ -250,8 +250,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         </div>
       </details>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Sentences</h2>
+      <section aria-label="Sentences" className="flex flex-col gap-3">
         {rows.length === 0 && (
           <EmptyState title="No sentences yet" description="Add the sentences you want to hear in this set's audio.">
             <div className="flex flex-wrap justify-center gap-3">

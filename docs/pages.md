@@ -90,7 +90,8 @@ Top section:
   with both English and Chinese first"). An error from a generate attempt
   disappears on the next save or generation.
 
-Sentences, one per row, drawn like the audio timeline. Left to right:
+Sentences, one per row, drawn like the audio timeline. The list has no
+heading of its own: it starts right under the audio settings. Left to right:
 - drag handle (reorder by drag and drop, also works from the keyboard)
 - an outlined English block: a round play button that speaks what is
   written with the set's English voice, then the English text

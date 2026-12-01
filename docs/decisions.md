@@ -341,3 +341,6 @@ separate section or a modal and kept them in the editor on the agent's
 advice: they are saved by the page's Save, the sentence play buttons use
 the voices chosen there, and collapsed they take one line; a modal would
 make closing it feel like saving.
+
+**No "Sentences" heading above the sentence list** (owner, 2026-12-01). The
+owner found it redundant: the rows are plainly sentences.
