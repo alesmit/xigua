@@ -69,3 +69,53 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
     </ul>
   );
 }
+
+const bar = "block h-4 max-w-full rounded bg-foreground/10";
+
+// Title, sample and count widths of the placeholder rows, so they do not
+// read as a table.
+const SKELETON_ROWS = [
+  ["w-40", "w-64", "w-20"],
+  ["w-28", "w-52", "w-24"],
+  ["w-48", "w-72", "w-20"],
+  ["w-32", "w-44", "w-16"],
+  ["w-44", "w-60", "w-24"],
+];
+
+// What the home page shows while the sets load: five grey rows with the
+// same boxes and heights as real ones, so the list does not jump in.
+export function SetListSkeleton() {
+  return (
+    <ul
+      role="status"
+      aria-label="Loading sets"
+      className="divide-y divide-neutral-200 motion-safe:animate-pulse dark:divide-neutral-800"
+    >
+      {SKELETON_ROWS.map(([title, sample, count], i) => (
+        <li key={i} aria-hidden="true" className="flex items-center gap-2">
+          <span className="flex min-w-0 flex-1 items-center gap-4 py-4">
+            <span className="size-14 shrink-0 rounded-md bg-foreground/10" />
+            <span className="min-w-0 flex-1">
+              <span className="flex h-6 items-center">
+                <span className={`${bar} ${title}`} />
+              </span>
+              <span className="mt-1 flex h-12 flex-col justify-around sm:h-7 sm:justify-center">
+                <span className={`${bar} ${sample}`} />
+                <span className={`${bar} h-3 w-36 sm:hidden`} />
+              </span>
+              <span className="mt-1 flex h-5 items-center sm:hidden">
+                <span className={`${bar} h-3 ${count}`} />
+              </span>
+            </span>
+            <span className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
+              <span className={`${bar} h-3 ${count}`} />
+              <span className={`${bar} h-3 w-16`} />
+            </span>
+          </span>
+          <span className="size-9 shrink-0" />
+          <span className="size-9 shrink-0" />
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -38,10 +38,18 @@ The whole row except the two icons is one link to the set. Chinese text uses the
 device's own modern Chinese typeface (PingFang, YaHei...), not a downloaded
 font. On narrow screens the count and date move under the sentence.
 
+While the sets load, the list's place is taken by five placeholder rows:
+softly pulsing grey shapes (still when the device asks for reduced motion)
+for the writing square, title, sentence, count and date, with the same
+heights as real rows. The "New set" button appears with the list.
+
 ## Set editor (`/sets/[uuid]`)
 
 One page edits everything about a set, and **nothing is stored until the
-user presses Save**.
+user presses Save**. While a saved set loads, two pulsing grey bars
+stand where the title and description fields will be, in boxes of the same
+heights, so the page does not jump when the editor appears; `/sets/new` has
+nothing to load and shows no placeholder.
 
 `/sets/new` is this same page for a set that does not exist yet; its first
 Save creates the set.

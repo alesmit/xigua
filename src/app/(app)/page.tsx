@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { listSetPreviews } from "@/lib/sets";
 import { EmptyState } from "@/components/empty-state";
 import { PlusIcon } from "@/components/icons";
-import { SetList } from "@/components/set-list";
+import { SetList, SetListSkeleton } from "@/components/set-list";
 import { button } from "@/components/ui";
 
 // The "New set" button sits in the heading row, except when there are no
@@ -55,7 +55,7 @@ export default function HomePage() {
         fallback={
           <>
             <Heading />
-            <p className="text-neutral-400">Loading…</p>
+            <SetListSkeleton />
           </>
         }
       >

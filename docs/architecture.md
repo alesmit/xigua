@@ -101,6 +101,9 @@ docker-compose.yml   local Postgres only
   wraps everything in `UnsavedChangesProvider`; a page reports
   `useUnsavedChanges(dirty)`; links that could be clicked while editing must
   be `GuardedLink`, not `next/link`. The browser Back button is not guarded.
+- **Loading placeholders:** each page's `<Suspense>` fallback is a skeleton
+  (`SetListSkeleton` in `src/components/set-list.tsx`, `SetDetailSkeleton`
+  in the set page) with the same heights as the content it stands for.
 
 ## Translation
 

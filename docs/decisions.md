@@ -388,3 +388,13 @@ with the progress, not a spinner; a row whose set has no downloadable
 audio (none yet, failed, out of date) keeps the icon, disabled and faded,
 with a tooltip saying why, so the icons stay aligned; retrying stays in
 the set editor.
+
+**Loading placeholders instead of "Loading…"** (owner, 2026-12-01). The
+owner found the grey "Loading…" text ugly and asked for the sets list to
+load as if it had five rows, and for the set page to show a placeholder
+shadowing the title and description fields so nothing jumps. The agent's
+calls: grey shapes at 10% of the text colour with a soft pulse, still under
+reduced motion; the list placeholder leaves the two icon columns empty and
+does not show the "New set" button, since the page may turn out to have no
+sets; the set page placeholder covers only the title and description, not
+the audio settings or sentences.
