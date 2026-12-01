@@ -20,9 +20,21 @@ background. Each row, left to right:
 - the title and, under it, the set's first Chinese sentence with its pinyin
   in grey beside it ("Nothing written yet" when there is none)
 - the number of sentences and the last-updated date (date only)
+- a download icon for the set's audio (see below)
 - a bin icon that opens the delete confirmation
 
-The whole row except the bin is one link to the set. Chinese text uses the
+The download icon shows on every row and has three looks:
+- the audio is ready and matches the saved set: a link that downloads the
+  file, tooltip "Download audio";
+- the audio is being generated: disabled, the icon replaced by a small ring
+  that fills clockwise with the progress, tooltip "The audio is being
+  generated (42%)". The row asks the server for progress every two seconds
+  and becomes a download link by itself when the file is ready;
+- anything else: disabled and faded, with a tooltip saying why ("No audio
+  yet", "Audio generation failed. Open the set to retry", "The audio is out
+  of date. Open the set to regenerate it").
+
+The whole row except the two icons is one link to the set. Chinese text uses the
 device's own modern Chinese typeface (PingFang, YaHei...), not a downloaded
 font. On narrow screens the count and date move under the sentence.
 
@@ -83,7 +95,8 @@ Top section:
     audio yet (always the case on `/sets/new`). Nothing is shown if the
     page has no sentence with both texts;
   - generating: a disabled button with a spinner and "Generating audio
-    12/40", and a tooltip explaining it is being generated;
+    30%" (a whole number, at most 99%), and a tooltip explaining it is
+    being generated;
   - the audio is ready and matches the saved set: "Download audio";
   - the saved set has no sentence with both texts: nothing;
   - generation failed or was interrupted: the error in red, then a "Retry"
@@ -161,7 +174,8 @@ control is focused from the keyboard, and goes away on click, scroll,
 Escape or when the mouse leaves. Nothing shows on touch screens. The
 browser's own `title` tooltips are not used.
 
-Controls with a tooltip: theme toggle ("Switch theme"); bin on a set row
+Controls with a tooltip: theme toggle ("Switch theme"); download icon on a set row
+("Download audio", or why it is disabled) and the bin next to it
 ("Delete set"); in the timeline, the play button of a voice block ("Play a
 sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),
 the loop mark ("Then the next sentence") and "Play one sentence" ("Hear

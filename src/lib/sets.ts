@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
-import { buildPlan } from "./audio/plan";
+import { buildPlan, planFor } from "./audio/plan";
 import { audioState, type AudioState } from "./audio/status";
 import type { EditorData, VoiceChoice } from "./set-editor";
 
@@ -14,8 +14,8 @@ function listSets(user: User): Promise<SentenceSet[]> {
   return db.select().from(sets).where(eq(sets.userId, user.id)).orderBy(desc(sets.updatedAt));
 }
 
-// A set as a list shows it: how many sentences it has and its first Chinese
-// one, on top of the set's own fields.
+// A set as a list shows it: how many sentences it has, its first Chinese
+// one and where its audio stands, on top of the set's own fields.
 export type SetPreview = {
   uuid: string;
   title: string;
@@ -23,13 +23,14 @@ export type SetPreview = {
   sentenceCount: number;
   firstTarget: string;
   firstTarget2: string;
+  audio: AudioState;
 };
 
 export async function listSetPreviews(user: User): Promise<SetPreview[]> {
   const all = await listSets(user);
   if (all.length === 0) return [];
   const rows = await db
-    .select({ setId: sentences.setId, target: sentences.target, target2: sentences.target2 })
+    .select({ setId: sentences.setId, source: sentences.source, target: sentences.target, target2: sentences.target2 })
     .from(sentences)
     .where(inArray(sentences.setId, all.map((set) => set.id)))
     .orderBy(asc(sentences.position));
@@ -43,6 +44,7 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
       sentenceCount: own.length,
       firstTarget: first?.target ?? "",
       firstTarget2: first?.target2 ?? "",
+      audio: audioState(set, planFor(set, own).fingerprint),
     };
   });
 }

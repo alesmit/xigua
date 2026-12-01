@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { generateAudio, getAudio } from "@/app/(app)/sets/actions";
-import type { AudioState } from "@/lib/audio/status";
+import { audioPercent, type AudioState } from "@/lib/audio/status";
 import { button } from "./ui";
 
 // Shows where the set's audio stands. Saving generates it, so there is no
@@ -82,7 +82,7 @@ export function AudioControl({ uuid, audio, onChange, pending, speakable, empty 
           className={`${button.secondary} gap-2`}
         >
           <span className="size-3.5 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" aria-hidden />
-          Generating audio{generating && audio.total > 0 ? ` ${audio.done}/${audio.total}` : "…"}
+          Generating audio{generating && audio.total > 0 ? ` ${audioPercent(audio)}%` : "…"}
         </button>
       </div>
     );

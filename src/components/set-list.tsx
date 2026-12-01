@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SetPreview } from "@/lib/sets";
 import { DeleteSetButton } from "./delete-set-button";
 import { LocalDate } from "./local-date";
+import { SetAudioButton } from "./set-audio-button";
 
 // The device's own modern Chinese typeface; nothing is downloaded.
 const HANZI = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif';
@@ -25,8 +26,9 @@ function WritingSquare({ character }: { character: string }) {
   );
 }
 
-// The list on the home page (/). Each row opens its set; the bin at the end
-// is outside the link and asks before deleting. The first target character
+// The list on the home page (/). Each row opens its set; the download button
+// and the bin at the end are outside the link, and the bin asks before
+// deleting. The first target character
 // of the set sits in a writing square and its first target sentence is the
 // sample.
 export function SetList({ sets }: { sets: SetPreview[] }) {
@@ -60,6 +62,7 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
               <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
             </span>
           </Link>
+          <SetAudioButton uuid={set.uuid} title={set.title} initial={set.audio} />
           <DeleteSetButton uuid={set.uuid} title={set.title} />
         </li>
       ))}

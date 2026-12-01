@@ -376,3 +376,15 @@ link, and sets saved before this change show "Audio is out of date.
 Regenerate" or "No audio yet. Generate" instead of being regenerated in
 bulk; "Save to generate audio" is the wording when there is no audio yet;
 no database change, the current job per set is kept in memory.
+
+**Audio progress as a percentage; download button on the sets list**
+(owner, 2026-12-01). The owner asked for "Generating audio 30%" instead of
+"12/40", and for a download icon on every row of the sets list, next to
+the bin, disabled with a progress circle and a tooltip while that set's
+audio is being generated. The agent's calls: the percentage is clips
+available out of clips needed, rounded down and capped at 99 so the button
+never reads 100% while still disabled; the circle is a ring that fills
+with the progress, not a spinner; a row whose set has no downloadable
+audio (none yet, failed, out of date) keeps the icon, disabled and faded,
+with a tooltip saying why, so the icons stay aligned; retrying stays in
+the set editor.

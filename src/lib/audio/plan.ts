@@ -28,6 +28,12 @@ export async function buildPlan(set: SentenceSet): Promise<Plan> {
     .from(sentences)
     .where(eq(sentences.setId, set.id))
     .orderBy(asc(sentences.position));
+  return planFor(set, rows);
+}
+
+// The plan for sentences already loaded, in order (the sets list has them
+// for every set at once).
+export function planFor(set: SentenceSet, rows: { source: string; target: string }[]): Plan {
 
   const choice = (actor: string | null, speed: string | null, style: string | null) => {
     const voice = actor ? findVoice(actor) : undefined;

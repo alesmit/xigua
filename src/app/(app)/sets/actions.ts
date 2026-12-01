@@ -373,6 +373,7 @@ export async function generateAudio(uuid: string): Promise<AudioResult> {
 
   const error = await startGeneration(set);
   if (error) return { error };
+  revalidatePath("/");
   return { audio: await getAudioState((await getSet(user, uuid))!) };
 }
 
@@ -381,10 +382,13 @@ export async function getAudio(uuid: string): Promise<AudioResult> {
   const set = await getSet(user, uuid);
   if (!set) return { error: "This set no longer exists." };
   const audio = await getAudioState(set);
-  // The page the browser keeps for this set was rendered while the audio was
-  // generating. Once it is over, refresh that page, or coming back to the
-  // set would show "Generating" again until the first poll.
-  if (audio.status !== "generating") revalidatePath(`/sets/${uuid}`);
+  // The pages the browser keeps (this set's and the sets list) were rendered
+  // while the audio was generating. Once it is over, refresh them, or coming
+  // back would show "Generating" again until the first poll.
+  if (audio.status !== "generating") {
+    revalidatePath(`/sets/${uuid}`);
+    revalidatePath("/");
+  }
   return { audio };
 }
 

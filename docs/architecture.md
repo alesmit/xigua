@@ -258,8 +258,18 @@ Code is in `src/lib/audio/`.
   reported as failed (the job died, e.g. on a redeploy).
 - The editor polls the `getAudio` action while generating: once at once,
   then every 2 seconds. When `getAudio` finds the job over it also
-  revalidates the set's page, because the copy the browser keeps was
-  rendered with "generating" and would show it again on return.
+  revalidates the set's page and the sets list, because the copies the
+  browser keeps were rendered with "generating" and would show it again on
+  return.
+- The sets list shows each set's audio state too: `listSetPreviews` builds
+  every set's plan from the sentences it already loaded (`planFor` in
+  `plan.ts`, no extra query per set). Each row's download button
+  (`src/components/set-audio-button.tsx`) polls `getAudio` the same way
+  while its set is generating.
+- Progress is shown as a percentage, `audioPercent()` in `status.ts`:
+  clips available out of clips needed, rounded down and capped at 99
+  because the MP3 is still to be written when the last clip is made. Clips
+  already cached count as done, so a regeneration can start well above 0.
   It also compares the settings and complete sentences on screen with the
   last save (`audioKey` in `set-editor.tsx`) to know whether a save would
   change the audio; while it would, the audio control hides Download.

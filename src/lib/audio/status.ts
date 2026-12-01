@@ -14,6 +14,11 @@ export type AudioState = {
 // A set that has not been created yet has no audio.
 export const NO_AUDIO: AudioState = { status: "none", stale: false, done: 0, total: 0, error: null };
 
+// Progress of a generating set as a whole percentage. It stops at 99: with
+// every clip made the file still has to be written.
+export const audioPercent = (audio: AudioState) =>
+  audio.total > 0 ? Math.min(99, Math.floor((audio.done / audio.total) * 100)) : 0;
+
 // A job that has not reported progress for this long is considered dead
 // (for example the server restarted mid-generation).
 const STALLED_AFTER_MS = 3 * 60 * 1000;
