@@ -42,7 +42,8 @@ deleted. Column defaults come from `src/lib/voices.ts`.
 | audit columns | all four |
 
 The three target voices are column groups by the owner's design, not a
-child table.
+child table. Only `src/lib/set-voices.ts` reads and writes them
+(`voicesOf`, `voiceColumns`); everything else works with voice choices.
 
 ## `sentences`
 

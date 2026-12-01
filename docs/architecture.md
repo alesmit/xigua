@@ -46,6 +46,7 @@ src/app/(app)/sets/ new-set and set pages, and actions.ts (server actions)
 src/components/     shared client components; ui.ts holds shared Tailwind class strings
 src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/sentences.ts  the one query for a set's sentences in order
+src/lib/set-voices.ts  the one mapping between a set's voice columns and voice choices
 src/lib/voices.ts   voice catalog and the limits for speed and pauses
 src/lib/set-editor.ts  types shared by the set page and the editor
 src/lib/set-input.ts   zod schemas for everything the browser sends
@@ -55,7 +56,7 @@ src/app/api/sets/[uuid]/audio/  audio download route handler; status/ is the pro
 src/app/api/voices/preview/  voice sample route handler
 src/lib/pinyin.ts   pinyin generation (pinyin-pro), used on client and server
 src/app/api/auth/   Google sign-in start and callback route handlers
-src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut
+src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut, cookies.ts (shared cookie options)
 src/db/         index.ts (client), schema.ts (tables), migrate.mts (applies migrations)
 drizzle/        generated SQL migrations; commit them
 docs/           project documentation for agents

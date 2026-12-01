@@ -2,6 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SentenceSet } from "@/db/schema";
 import { listSentences } from "@/lib/sentences";
+import type { VoiceChoice } from "@/lib/set-editor";
+import { voicesOf } from "@/lib/set-voices";
 import { findVoice, type CatalogVoice } from "@/lib/voices";
 
 // The plan is the ordered list of what the audio file contains, derived
@@ -28,17 +30,14 @@ export async function buildPlan(set: SentenceSet): Promise<Plan> {
 // The plan for sentences already loaded, in order (a save and the sets list
 // have them already).
 export function planFor(set: SentenceSet, rows: { source: string; target: string }[]): Plan {
-
-  const choice = (actor: string | null, speed: string | null, style: string | null) => {
-    const voice = actor ? findVoice(actor) : undefined;
-    return voice ? { voice, speed: Number(speed ?? 1), style } : null;
+  // A voice that is no longer in the catalog is left out.
+  const resolve = ({ actor, speed, style }: VoiceChoice) => {
+    const voice = findVoice(actor);
+    return voice ? { voice, speed, style } : null;
   };
-  const source = choice(set.sourceVoiceActor, set.sourceVoiceSpeed, set.sourceVoiceStyle);
-  const targets = [
-    choice(set.targetVoice1Actor, set.targetVoice1Speed, set.targetVoice1Style),
-    choice(set.targetVoice2Actor, set.targetVoice2Speed, set.targetVoice2Style),
-    choice(set.targetVoice3Actor, set.targetVoice3Speed, set.targetVoice3Style),
-  ].filter((t) => t !== null);
+  const voices = voicesOf(set);
+  const source = resolve(voices.source);
+  const targets = voices.targets.map(resolve).filter((t) => t !== null);
 
   const steps: Step[] = [];
   const unique = new Map<string, Clip>();

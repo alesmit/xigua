@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { generateCodeVerifier, generateState } from "arctic";
+import { cookieOptions } from "@/lib/auth/cookies";
 import { google } from "@/lib/auth/google";
 import { readLastAccount } from "@/lib/auth/last-account";
 
@@ -19,13 +20,7 @@ export async function GET(request: Request) {
   else url.searchParams.set("prompt", "select_account");
 
   const jar = await cookies();
-  const options = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    maxAge: 60 * 10,
-  };
+  const options = cookieOptions(60 * 10);
   jar.set("google_oauth_state", state, options);
   jar.set("google_code_verifier", codeVerifier, options);
 

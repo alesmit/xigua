@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cookieOptions } from "./cookies";
 
 // Remembers who last signed in on this browser so the sign-in page can offer
 // "Continue as <name>". It is only a hint for the page and for Google: it
@@ -10,13 +11,7 @@ const MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 export type LastAccount = { email: string; name: string | null };
 
 export async function rememberLastAccount(account: LastAccount) {
-  (await cookies()).set(COOKIE, JSON.stringify(account), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
-  });
+  (await cookies()).set(COOKIE, JSON.stringify(account), cookieOptions(MAX_AGE_SECONDS));
 }
 
 export async function readLastAccount(): Promise<LastAccount | null> {

@@ -5,7 +5,8 @@ import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { buildPlan, planFor } from "./audio/plan";
 import { audioState, type AudioState } from "./audio/status";
 import { listSentences, type SentenceRow } from "./sentences";
-import type { EditorData, VoiceChoice } from "./set-editor";
+import type { EditorData } from "./set-editor";
+import { voicesOf } from "./set-voices";
 
 // All set queries go through here and are always scoped to the owner.
 
@@ -68,23 +69,15 @@ export const ownedSet = (user: User, uuid: string) =>
 export async function getEditorData(set: SentenceSet, rows?: SentenceRow[]): Promise<EditorData> {
   rows ??= await listSentences(set.id);
 
-  const voice = (actor: string, speed: string | null, style: string | null): VoiceChoice => ({
-    actor,
-    speed: Number(speed ?? 1),
-    style,
-  });
-  const targetVoices = [voice(set.targetVoice1Actor, set.targetVoice1Speed, set.targetVoice1Style)];
-  if (set.targetVoice2Actor) targetVoices.push(voice(set.targetVoice2Actor, set.targetVoice2Speed, set.targetVoice2Style));
-  if (set.targetVoice3Actor) targetVoices.push(voice(set.targetVoice3Actor, set.targetVoice3Speed, set.targetVoice3Style));
-
+  const voices = voicesOf(set);
   return {
     title: set.title,
     description: set.description,
     settings: {
       msPauseShort: set.msPauseShort,
       msPauseLong: set.msPauseLong,
-      sourceVoice: voice(set.sourceVoiceActor, set.sourceVoiceSpeed, set.sourceVoiceStyle),
-      targetVoices,
+      sourceVoice: voices.source,
+      targetVoices: voices.targets,
     },
     sentences: rows,
   };

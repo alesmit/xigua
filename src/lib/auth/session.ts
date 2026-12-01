@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cookieOptions } from "./cookies";
 import { SignJWT, jwtVerify } from "jose";
 
 // The session is a signed (not encrypted) JWT in an httpOnly cookie.
@@ -15,13 +16,7 @@ export async function createSession(userUuid: string) {
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE_SECONDS}s`)
     .sign(secret());
-  (await cookies()).set(COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
-  });
+  (await cookies()).set(COOKIE, token, cookieOptions(MAX_AGE_SECONDS));
 }
 
 export async function readSessionUserUuid(): Promise<string | null> {

@@ -9,7 +9,7 @@ import { db } from "@/db";
 import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { toPinyin } from "@/lib/pinyin";
-import { AI_SENTENCES, LIMITS, type EditorData, type VoiceChoice } from "@/lib/set-editor";
+import { AI_SENTENCES, LIMITS, type EditorData } from "@/lib/set-editor";
 import { startGeneration, syncAudio } from "@/lib/audio/generate";
 import { planFor } from "@/lib/audio/plan";
 import { audioState, type AudioState } from "@/lib/audio/status";
@@ -17,6 +17,7 @@ import { setAudioPath } from "@/lib/audio/storage";
 import { listSentences } from "@/lib/sentences";
 import { aiContextSchema, firstIssue, setInputSchema, translateInputSchema } from "@/lib/set-input";
 import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
+import { voiceColumns } from "@/lib/set-voices";
 
 export type SaveSetResult = { error: string } | { data: EditorData; audio: AudioState };
 export type CreateSetResult = { error: string } | { uuid: string };
@@ -27,9 +28,6 @@ function readInput(input: unknown) {
   const parsed = setInputSchema.safeParse(input);
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const { title, description, settings, sentences: rows } = parsed.data;
-  const { targetVoices } = settings;
-
-  const speed = (v?: VoiceChoice) => (v ? v.speed.toFixed(2) : null);
   return {
     rows,
     columns: {
@@ -37,18 +35,7 @@ function readInput(input: unknown) {
       description,
       msPauseShort: settings.msPauseShort,
       msPauseLong: settings.msPauseLong,
-      sourceVoiceActor: settings.sourceVoice.actor,
-      sourceVoiceSpeed: speed(settings.sourceVoice)!,
-      sourceVoiceStyle: settings.sourceVoice.style,
-      targetVoice1Actor: targetVoices[0].actor,
-      targetVoice1Speed: speed(targetVoices[0])!,
-      targetVoice1Style: targetVoices[0].style,
-      targetVoice2Actor: targetVoices[1]?.actor ?? null,
-      targetVoice2Speed: speed(targetVoices[1]),
-      targetVoice2Style: targetVoices[1]?.style ?? null,
-      targetVoice3Actor: targetVoices[2]?.actor ?? null,
-      targetVoice3Speed: speed(targetVoices[2]),
-      targetVoice3Style: targetVoices[2]?.style ?? null,
+      ...voiceColumns(settings.sourceVoice, settings.targetVoices),
     },
   };
 }
