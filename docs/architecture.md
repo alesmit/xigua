@@ -132,7 +132,7 @@ docker-compose.yml   local Postgres only
 - The translate button calls the `translateSentence` server action, which
   calls **Azure Translator** (free tier F0, global endpoint) from English to
   `zh-Hans`. One sentence per call, capped at 500 characters, signed-in
-  users only.
+  users only. The call is given 15 seconds, then reported as failed.
 - The Azure resource is a Global one, so `AZURE_TRANSLATOR_REGION` is
   `global` and no region header is sent; a regional resource would need its
   region there.
@@ -249,6 +249,8 @@ docker-compose.yml   local Postgres only
   engine must return that exact format so clips can be joined.
 - `src/lib/speech/azure.ts` is the first engine: one REST call per clip,
   SSML with `prosody rate` for speed and `mstts:express-as` for style.
+  A call that has not finished after 30 seconds is abandoned and fails the
+  job with a message, so a request that never answers cannot hold a job.
 - **The free tier is believed to allow only about 20 requests a minute**
   (unconfirmed; a burst of 12 succeeded). `azure.ts`
   spaces calls to 18 a minute and retries on HTTP 429. So the first

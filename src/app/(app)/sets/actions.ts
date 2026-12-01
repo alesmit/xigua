@@ -204,6 +204,8 @@ export async function translateSentence(text: string): Promise<TranslateResult> 
           "Content-Type": "application/json",
         },
         body: JSON.stringify([{ Text: input }]),
+        // The button shows a spinner until this answers; do not let it spin for ever.
+        signal: AbortSignal.timeout(15_000),
       },
     );
     if (!response.ok) {
