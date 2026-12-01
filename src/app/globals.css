@@ -36,7 +36,8 @@
 }
 
 /* Small movements: the mascot (src/components/mascot.tsx), rows arriving,
-   the logo's wiggle. Always used behind `motion-safe:`. */
+   the logo's wiggle. Always used behind `motion-safe:`, except
+   timeline-fill, which shows progress rather than decoration. */
 @theme {
   --animate-bob: bob 3.2s ease-in-out infinite;
   --animate-breathe: breathe 3.6s ease-in-out infinite;
@@ -46,6 +47,9 @@
   --animate-rise: rise 0.4s ease-out both;
   --animate-pop: pop 0.4s ease-out both;
   --animate-wiggle: wiggle 0.6s ease-in-out;
+  /* The line of a pause filling while "Play one sentence" waits through it;
+     the element sets the duration to the pause's length. */
+  --animate-timeline-fill: timeline-fill 1s linear forwards;
 
   @keyframes bob {
     50% { transform: translateY(-4px); }
@@ -72,6 +76,10 @@
   @keyframes pop {
     0% { transform: scale(0.6); opacity: 0; }
     60% { transform: scale(1.15); opacity: 1; }
+  }
+  @keyframes timeline-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
   @keyframes wiggle {
     25% { transform: rotate(-14deg); }

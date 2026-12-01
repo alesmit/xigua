@@ -72,8 +72,6 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
 
   return (
     <div className="flex flex-col gap-4">
-      <style>{`@keyframes timeline-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }`}</style>
-
       <div className="-mx-1 flex items-stretch overflow-x-auto px-1 py-2">
         {segments.map((segment, i) => {
           const outline = sameSegment(segment, current) ? "outline-2 outline-offset-2 outline-primary-ink" : "outline-0";
@@ -93,8 +91,8 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
                 <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-neutral-300 dark:bg-neutral-700">
                   {sentence.active === i && (
                     <span
-                      className="absolute inset-0 origin-left bg-primary-ink"
-                      style={{ animation: `timeline-fill ${ms}ms linear forwards` }}
+                      className="absolute inset-0 origin-left animate-timeline-fill bg-primary-ink"
+                      style={{ animationDuration: `${ms}ms` }}
                     />
                   )}
                 </span>
