@@ -102,6 +102,12 @@ docker-compose.yml   local Postgres only
   transaction and returns the uuid; the editor then replaces the address
   with `/sets/[uuid]`.
 - Reordering uses `@dnd-kit` (core + sortable); it only reorders local state.
+- Typing must stay cheap in a set of 500 sentences. `SentenceRow` is
+  wrapped in `memo` and gets stable callbacks (`updateRow`, `deleteRow`)
+  and a list of keys that keeps its identity until rows are added, removed
+  or moved, so a keystroke re-renders one row. The unsaved-changes and
+  audio comparisons walk the lists and stop at the first difference; do
+  not go back to serialising the whole set on every render.
 - Pinyin is shown live in the browser and stored on save, both through
   `src/lib/pinyin.ts`, so the two always agree.
 - **Unsaved-changes guard:** `src/components/unsaved-changes.tsx`. The shell
@@ -294,8 +300,8 @@ Code is in `src/lib/audio/`.
   because the MP3 is still to be written when the last clip is made. Clips
   already cached count as done, so a regeneration can start well above 0.
   It also compares the settings and complete sentences on screen with the
-  last save (`audioKey` in `set-editor.tsx`) to know whether a save would
-  change the audio; while it would, the audio control hides Download.
+  last save (`audioPending` in `set-editor.tsx`) to know whether a save
+  would change the audio; while it would, the audio control hides Download.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
   as an attachment named after the set. It answers 404 unless the set is
   `ready` and its fingerprint matches the current plan.

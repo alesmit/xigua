@@ -4,7 +4,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createSet, describeSet, saveSet, suggestSentences, translateSentence } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { toPinyin } from "@/lib/pinyin";
@@ -34,7 +34,7 @@ type Row = { key: string; uuid: string | null; source: string; target: string };
 const toRows = (data: EditorData): Row[] =>
   data.sentences.map((s) => ({ key: s.uuid ?? crypto.randomUUID(), ...s }));
 
-// What would be sent to the server; also used to detect unsaved changes.
+// What is sent to the server on Save.
 const snapshot = (title: string, description: string, settings: SetSettings, rows: Row[]): EditorData => ({
   title,
   description,
@@ -42,11 +42,20 @@ const snapshot = (title: string, description: string, settings: SetSettings, row
   sentences: rows.map(({ uuid, source, target }) => ({ uuid, source, target })),
 });
 
-// The part of the set the audio is made from: the settings and, in order,
-// the sentences that have both texts. Title and description are not in it.
-const spoken = (data: EditorData) =>
-  data.sentences.map((s) => [s.source.trim(), s.target.trim()]).filter(([source, target]) => source && target);
-const audioKey = (data: EditorData) => JSON.stringify([data.settings, spoken(data)]);
+// The comparisons below run on every keystroke, so they walk the lists and
+// stop at the first difference instead of serialising the whole set.
+const sameSettings = (a: SetSettings, b: SetSettings) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const sameSentences = (rows: Row[], saved: EditorData["sentences"]) =>
+  rows.length === saved.length &&
+  rows.every((row, i) => row.uuid === saved[i].uuid && row.source === saved[i].source && row.target === saved[i].target);
+
+// The sentences the audio is made from, in order: the ones that have both
+// texts. With the settings they decide the audio; title and description
+// do not.
+const spoken = (list: { source: string; target: string }[]) =>
+  list.map((s) => [s.source.trim(), s.target.trim()]).filter(([source, target]) => source && target);
+const samePairs = (a: string[][], b: string[][]) =>
+  a.length === b.length && a.every((pair, i) => pair[0] === b[i][0] && pair[1] === b[i][1]);
 
 type Props = { uuid: string | null; initial: EditorData; initialAudio: AudioState };
 
@@ -60,7 +69,8 @@ export function SetEditor(props: Props) {
 
 function Editor({ uuid, initial, initialAudio }: Props) {
   const [audio, setAudio] = useState(initialAudio);
-  const [saved, setSaved] = useState(() => JSON.stringify(initial));
+  // The set as last saved, to tell what has changed since.
+  const [saved, setSaved] = useState(initial);
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
   const [settings, setSettings] = useState(initial.settings);
@@ -105,21 +115,23 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       }
     });
 
-  const current = snapshot(title, description, settings, rows);
-  const dirty = JSON.stringify(current) !== saved;
+  const dirty =
+    title !== saved.title ||
+    description !== saved.description ||
+    !sameSettings(settings, saved.settings) ||
+    !sameSentences(rows, saved.sentences);
   useUnsavedChanges(dirty);
 
   // Audio is made from the saved set on every save. Compare what it was
   // made from with the page as it is now, to know whether a save would
   // change it.
-  const savedAudio = useMemo(() => {
-    const data = JSON.parse(saved) as EditorData;
-    return { key: audioKey(data), empty: spoken(data).length === 0 };
-  }, [saved]);
-  const audioPending = audioKey(current) !== savedAudio.key;
+  const spokenNow = useMemo(() => spoken(rows), [rows]);
+  const spokenSaved = useMemo(() => spoken(saved.sentences), [saved]);
+  const audioPending = !sameSettings(settings, saved.settings) || !samePairs(spokenNow, spokenSaved);
 
   const save = () =>
     startSaving(async () => {
+      const current = snapshot(title, description, settings, rows);
       if (!uuid) {
         const created = await createSet(current);
         if ("error" in created) {
@@ -127,7 +139,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           return;
         }
         // Nothing is unsaved any more, so leaving is not guarded.
-        setSaved(JSON.stringify(current));
+        setSaved(current);
         setMessage(null);
         router.replace(`/sets/${created.uuid}`);
         return;
@@ -139,7 +151,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       }
       const { data } = result;
       setAudio(result.audio);
-      setSaved(JSON.stringify(data));
+      setSaved(data);
       setTitle(data.title);
       setDescription(data.description);
       setSettings(data.settings);
@@ -147,8 +159,13 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       setMessage({ kind: "ok", text: "Saved." });
     });
 
-  const updateRow = (key: string, patch: Partial<Row>) =>
-    setRows((list) => list.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+  // Stable, so typing in one row does not re-render the others (SentenceRow
+  // is memoised).
+  const updateRow = useCallback(
+    (key: string, patch: Partial<Row>) => setRows((list) => list.map((row) => (row.key === key ? { ...row, ...patch } : row))),
+    [],
+  );
+  const deleteRow = useCallback((key: string) => setRows((list) => list.filter((row) => row.key !== key)), []);
 
   const addRow = () =>
     setRows((list) => [...list, { key: crypto.randomUUID(), uuid: null, source: "", target: "" }]);
@@ -185,6 +202,11 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       {suggesting ? "Writing sentences…" : `Add ${AI_SENTENCES} sentences with AI`}
     </>
   );
+
+  // The same array until a row is added, removed or moved: a new one makes
+  // the sortable list re-render every row.
+  const keyList = rows.map((row) => row.key).join(",");
+  const rowKeys = useMemo(() => (keyList ? keyList.split(",") : []), [keyList]);
 
   const dndId = useId();
   const sensors = useSensors(
@@ -275,7 +297,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           </EmptyState>
         )}
         <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={rows.map((r) => r.key)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={rowKeys} strategy={verticalListSortingStrategy}>
             <ul className="flex flex-col gap-4">
               {rows.map((row) => (
                 <SentenceRow
@@ -283,8 +305,8 @@ function Editor({ uuid, initial, initialAudio }: Props) {
                   row={row}
                   sourceVoice={settings.sourceVoice}
                   targetVoice={settings.targetVoices[0]}
-                  onChange={(patch) => updateRow(row.key, patch)}
-                  onDelete={() => setRows((list) => list.filter((r) => r.key !== row.key))}
+                  onChange={updateRow}
+                  onDelete={deleteRow}
                 />
               ))}
             </ul>
@@ -320,8 +342,8 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             audio={audio}
             onChange={setAudio}
             pending={audioPending}
-            speakable={spoken(current).length > 0}
-            empty={savedAudio.empty}
+            speakable={spokenNow.length > 0}
+            empty={spokenSaved.length === 0}
           />
           <div className="ml-auto flex items-center gap-4">
             {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
@@ -337,7 +359,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   );
 }
 
-function SentenceRow({
+const SentenceRow = memo(function SentenceRow({
   row,
   sourceVoice,
   targetVoice,
@@ -349,8 +371,8 @@ function SentenceRow({
   // Chinese voice, as currently chosen in the audio settings.
   sourceVoice: VoiceChoice;
   targetVoice: VoiceChoice;
-  onChange: (patch: Partial<Row>) => void;
-  onDelete: () => void;
+  onChange: (key: string, patch: Partial<Row>) => void;
+  onDelete: (key: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: row.key,
@@ -366,7 +388,7 @@ function SentenceRow({
         setError(result.error);
       } else {
         setError(null);
-        onChange({ target: result.text });
+        onChange(row.key, { target: result.text });
       }
     });
 
@@ -431,7 +453,7 @@ function SentenceRow({
               value={row.source}
               maxLength={LIMITS.sentenceLength}
               onKeyDown={noNewlines}
-              onChange={(e) => onChange({ source: e.target.value })}
+              onChange={(e) => onChange(row.key, { source: e.target.value })}
               className={`${field} min-w-0 flex-1`}
             />
             {translateButton("inline-flex sm:hidden")}
@@ -456,7 +478,7 @@ function SentenceRow({
                 value={row.target}
                 maxLength={LIMITS.sentenceLength}
                 onKeyDown={noNewlines}
-                onChange={(e) => onChange({ target: e.target.value })}
+                onChange={(e) => onChange(row.key, { target: e.target.value })}
                 style={{ fontFamily: HANZI }}
                 className={`${field} block w-full text-lg caret-white placeholder:text-white/50`}
               />
@@ -467,7 +489,7 @@ function SentenceRow({
 
         <button
           type="button"
-          onClick={onDelete}
+          onClick={() => onDelete(row.key)}
           aria-label="Delete sentence"
           data-tooltip="Delete sentence"
           className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500"
@@ -480,4 +502,4 @@ function SentenceRow({
       {error && <p className="mt-1 text-sm text-red-600 sm:pl-8">{error}</p>}
     </li>
   );
-}
+});
