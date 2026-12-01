@@ -16,7 +16,7 @@ import { audioState, type AudioState } from "@/lib/audio/status";
 import { setAudioPath } from "@/lib/audio/storage";
 import { listSentences } from "@/lib/sentences";
 import { aiContextSchema, firstIssue, setInputSchema, translateInputSchema } from "@/lib/set-input";
-import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
+import { getAudioState, getEditorData, getSet } from "@/lib/sets";
 import { voiceColumns } from "@/lib/set-voices";
 
 export type SaveSetResult = { error: string } | { data: EditorData; audio: AudioState };
@@ -371,7 +371,8 @@ export async function deleteSet(uuid: string) {
   const user = await requireUser();
   const set = await getSet(user, uuid);
   if (set) {
-    await db.delete(sets).where(ownedSet(user, set.uuid));
+    // getSet has already checked that the set is this user's.
+    await db.delete(sets).where(eq(sets.id, set.id));
     await rm(setAudioPath(set.uuid), { force: true }).catch(() => {});
   }
   revalidatePath("/");

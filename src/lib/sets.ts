@@ -61,9 +61,6 @@ export async function getSet(user: User, uuid: string): Promise<SentenceSet | nu
   return set ?? null;
 }
 
-export const ownedSet = (user: User, uuid: string) =>
-  and(eq(sets.userId, user.id), eq(sets.uuid, UUID_RE.test(uuid) ? uuid : "00000000-0000-0000-0000-000000000000"));
-
 // Everything the set editor needs, in the shape it edits. `rows` are the
 // set's sentences in order, for a caller that has loaded them already.
 export async function getEditorData(set: SentenceSet, rows?: SentenceRow[]): Promise<EditorData> {
