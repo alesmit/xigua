@@ -325,7 +325,8 @@ Code is in `src/lib/audio/`.
   again on return.
 - The sets list shows each set's audio state too: `listSetPreviews` builds
   every set's plan from the sentences it already loaded (`planFor` in
-  `plan.ts`, no extra query per set). Each row's download button
+  `plan.ts`, no extra query per set), and only for sets that are `ready`,
+  the only ones compared with their plan. Each row's download button
   (`src/components/set-audio-button.tsx`) polls with the same hook while
   its set is generating.
 - Progress is shown as a percentage, `audioPercent()` in `status.ts`:

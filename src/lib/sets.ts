@@ -36,8 +36,10 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
     .from(sentences)
     .where(inArray(sentences.setId, all.map((set) => set.id)))
     .orderBy(asc(sentences.position));
+  // Grouped once, not searched again for every set.
+  const rowsBySet = Map.groupBy(rows, (row) => row.setId);
   return all.map((set) => {
-    const own = rows.filter((row) => row.setId === set.id);
+    const own = rowsBySet.get(set.id) ?? [];
     const first = own.find((row) => row.target.trim());
     return {
       uuid: set.uuid,
@@ -46,7 +48,8 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
       sentenceCount: own.length,
       firstTarget: first?.target ?? "",
       firstTarget2: first?.target2 ?? "",
-      audio: audioState(set, planFor(set, own).fingerprint),
+      // Only a `ready` set is compared with its plan, so only those are hashed.
+      audio: audioState(set, set.audioStatus === "ready" ? planFor(set, own).fingerprint : null),
     };
   });
 }
