@@ -210,6 +210,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           <input
             aria-label="Title"
             placeholder="Untitled set"
+            autoFocus={!uuid}
             value={title}
             maxLength={LIMITS.titleLength}
             onChange={(e) => setTitle(e.target.value)}

@@ -62,7 +62,9 @@ button. On narrow screens the bar wraps onto two lines.
 Top section:
 - Title: the page heading is itself the title field. It looks like plain
   heading text; hovering shows a thin border, and clicking it lets the user
-  type. Enter leaves the field. There is no separate title box.
+  type. Enter leaves the field. There is no separate title box. On
+  `/sets/new` the title field has the cursor as soon as the page opens; on
+  an existing set nothing is focused.
 - Description: directly under the title, in grey text, with the same
   plain-text look and hover border and no label. Empty, it reads "Add a
   description…". It grows with the text; there is no resize handle.
