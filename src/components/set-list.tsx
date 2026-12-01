@@ -21,7 +21,7 @@ function WritingSquare({ character }: { character: string }) {
     >
       <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-primary-ink/25" />
       <span className="absolute inset-y-0 left-1/2 border-l border-dashed border-primary-ink/25" />
-      <span className="relative">{character}</span>
+      <span className="relative transition-transform duration-200 motion-safe:group-hover:scale-115 motion-safe:group-hover:-rotate-6">{character}</span>
     </span>
   );
 }
@@ -34,8 +34,12 @@ function WritingSquare({ character }: { character: string }) {
 export function SetList({ sets }: { sets: SetPreview[] }) {
   return (
     <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
-      {sets.map((set) => (
-        <li key={set.uuid} className="flex items-center gap-2">
+      {sets.map((set, i) => (
+        <li
+          key={set.uuid}
+          className="flex items-center gap-2 motion-safe:animate-rise"
+          style={{ animationDelay: `${Math.min(i, 12) * 45}ms` }}
+        >
           <Link
             href={`/sets/${set.uuid}`}
             className="group flex min-w-0 flex-1 items-center gap-4 rounded-lg py-4 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary-ink"

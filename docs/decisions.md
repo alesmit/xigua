@@ -407,3 +407,15 @@ own, to reduce the height. The agent's calls: "mobile" is below Tailwind's
 at the right end of the English block; the bin stays in a narrow column to
 the right of both blocks; blocks are 56px tall at least instead of 72px
 and 6px apart; reordering is simply not available on phones.
+
+**A mascot and small animations** (owner, 2026-12-01). The owner asked to
+make the app nicer with "cute illustrations and some animated stuff" and
+told the agent to dive in and wait for reactions, so everything here is the
+agent's call and open to change: one character, the logo's watermelon slice
+with a face and headphones (the product is about listening), drawn as
+inline SVG and moved with CSS, no illustration files or animation library;
+it appears only in the quiet spots (waving on the sign-in card, where it
+replaces the small logo, and dozing in the empty states), not on the
+working screens; those get only light motion (list rows rising in, writing
+square character tilting on hover, logo wiggle, "Saved." pop, buttons
+shrinking when pressed); nothing moves under reduced motion.

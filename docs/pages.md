@@ -5,8 +5,8 @@ record every change here.
 
 | Path | What it shows |
 |---|---|
-| `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button (Google shows its account chooser). When someone signed in on this browser before, the button reads "Continue as <name>" with the email under it and goes straight in with that account, and a "Sign in with another account" link under it opens Google's account chooser. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
-| `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
+| `/sign-in` | Centred card: the mascot waving (see "Mascot and motion"), the product name, tagline, "Continue with Google" button (Google shows its account chooser). When someone signed in on this browser before, the button reads "Continue as <name>" with the email under it and goes straight in with that account, and a "Sign in with another account" link under it opens Google's account chooser. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
+| `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, the dozing mascot, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
 | `/sets/new` | The set editor (see below) with nothing in it: empty title and description, default audio settings, no sentences. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control is empty until a sentence has both texts, then reads "Save to generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |
 
@@ -207,7 +207,7 @@ themes, defined once as `--primary` in `src/app/globals.css`. It is used for pri
 buttons, the focus border of fields, the "Saved." message and the hover of
 set titles. The logo is a slice of red watermelon with a green rind
 (`src/components/logo.tsx`); it sits next to the product name in the header
-and on the sign-in card, and is the favicon (`src/app/icon.svg`).
+and is the favicon (`src/app/icon.svg`).
 
 Where the green is text or a thin line (the "Saved." message, title hover,
 focus borders, writing squares) it uses `--primary-ink`: the same green in
@@ -216,6 +216,27 @@ the light theme, a lighter `#5db487` in the dark one so it stays readable.
 The light theme's page background is a soft off-white and the dark theme's a
 soft charcoal with a hint of green (`--background`), not pure white or black.
 Hover tints are translucent black or white so they show on them.
+
+## Mascot and motion
+
+The mascot (`src/components/mascot.tsx`) is the logo's watermelon slice with
+a face, pink cheeks, headphones and little arms and legs. It has two moods:
+- **hello**, on the sign-in card above the product name: it bobs, blinks and
+  waves one arm while music notes drift up beside its headphones;
+- **sleepy**, at the top of every empty state (no sets, no sentences): eyes
+  closed, breathing slowly, with z's rising.
+
+Small movements elsewhere:
+- the rows of the sets list rise into place one after the other when the
+  list appears, and the character in a row's writing square grows and tilts
+  a little while the row is hovered;
+- the header logo wiggles when "西瓜 Xigua" is hovered;
+- the sign-in card rises into place;
+- "Saved." pops in;
+- buttons shrink slightly while pressed.
+
+All of it is CSS (keyframes in `src/app/globals.css`), with no animation
+library, and none of it moves when the device asks for reduced motion.
 
 ## Deleting a set
 

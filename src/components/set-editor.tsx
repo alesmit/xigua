@@ -325,7 +325,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           />
           <div className="ml-auto flex items-center gap-4">
             {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
-            {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink">{message.text}</p>}
+            {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink motion-safe:animate-pop">{message.text}</p>}
             {message?.kind === "error" && <p className="text-sm text-red-600">{message.text}</p>}
             <button type="button" className={button.primary} disabled={saving || !dirty} onClick={save}>
               {saving ? "Saving…" : "Save"}

@@ -40,8 +40,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <UnsavedChangesProvider>
       <header className="border-b border-neutral-200 dark:border-neutral-800">
         <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between px-4">
-          <GuardedLink href="/" className="flex items-center gap-2 text-lg font-semibold">
-            <Logo className="size-6" />
+          <GuardedLink href="/" className="group flex items-center gap-2 text-lg font-semibold">
+            <Logo className="size-6 motion-safe:group-hover:animate-wiggle" />
             西瓜 Xigua
           </GuardedLink>
           <Suspense>

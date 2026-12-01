@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { readLastAccount } from "@/lib/auth/last-account";
-import { Logo } from "@/components/logo";
+import { Mascot } from "@/components/mascot";
 
 const ERRORS: Record<string, string> = {
   not_allowed: "This Google account is not allowed to use Xigua.",
@@ -10,7 +10,7 @@ const ERRORS: Record<string, string> = {
 };
 
 const BUTTON =
-  "w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover";
+  "w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover transition-transform motion-safe:active:scale-95";
 
 // Plain links on purpose: the target is a route handler that redirects to Google.
 function GoogleButton() {
@@ -58,12 +58,10 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/sign-in">["
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <div className="flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl border border-neutral-200 p-8 text-center shadow-sm dark:border-neutral-800">
+      <div className="motion-safe:animate-rise flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl border border-neutral-200 p-8 text-center shadow-sm dark:border-neutral-800">
         <div>
-          <h1 className="flex items-center justify-center gap-2.5 text-3xl font-semibold">
-            <Logo className="size-9" />
-            西瓜 Xigua
-          </h1>
+          <Mascot mood="hello" className="mx-auto mb-4 h-32" />
+          <h1 className="text-3xl font-semibold">西瓜 Xigua</h1>
           <p className="mt-2 text-neutral-500">Learn Chinese by listening.</p>
         </div>
         <Suspense fallback={<GoogleButton />}>
