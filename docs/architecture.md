@@ -169,6 +169,13 @@ docker-compose.yml   local Postgres only
   to `GET /api/auth/callback/google`, which verifies the state, exchanges
   the code, requires a verified email on the allowlist, upserts the `users`
   row by `google_sub`, sets the session cookie and redirects to `/`.
+- Last account: the callback also stores the email and name in an httpOnly
+  cookie named `last_account` that lasts a year (`src/lib/auth/last-account.ts`).
+  Sign-out keeps it. It grants nothing: `/sign-in` reads it to show
+  "Continue as <name>", and `GET /api/auth/google` passes the email to
+  Google as `login_hint` so Google skips its account chooser. With
+  `?choose=1`, or without the cookie, the handler sends
+  `prompt=select_account` instead, so Google always shows the chooser.
 - Session: an HS256 JWT signed with `AUTH_SECRET`, holding only the user's
   `uuid`, in an httpOnly cookie named `session` that lasts 30 days. Stateless:
   there is no sessions table.

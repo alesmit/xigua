@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { readLastAccount } from "@/lib/auth/last-account";
 import { Logo } from "@/components/logo";
 
 const ERRORS: Record<string, string> = {
@@ -8,12 +9,50 @@ const ERRORS: Record<string, string> = {
   failed: "Sign-in did not complete. Please try again.",
 };
 
-// Sends already signed-in users home and shows any sign-in error.
-async function Status({ searchParams }: { searchParams: PageProps<"/sign-in">["searchParams"] }) {
+const BUTTON =
+  "w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover";
+
+// Plain links on purpose: the target is a route handler that redirects to Google.
+function GoogleButton() {
+  return (
+    <a href="/api/auth/google" className={BUTTON}>
+      Continue with Google
+    </a>
+  );
+}
+
+// Sends already signed-in users home, offers the account that signed in here
+// last (if any) and shows any sign-in error.
+async function Actions({ searchParams }: { searchParams: PageProps<"/sign-in">["searchParams"] }) {
   if (await getCurrentUser()) redirect("/");
+  const lastAccount = await readLastAccount();
   const { error } = await searchParams;
   const message = typeof error === "string" ? ERRORS[error] : undefined;
-  return message ? <p className="text-sm text-red-600">{message}</p> : null;
+  return (
+    <>
+      {lastAccount ? (
+        <div className="flex w-full flex-col items-center gap-3">
+          <a href="/api/auth/google" className={BUTTON}>
+            Continue as {lastAccount.name ?? lastAccount.email}
+            {lastAccount.name && (
+              <span className="block truncate text-sm font-normal opacity-80">
+                {lastAccount.email}
+              </span>
+            )}
+          </a>
+          <a
+            href="/api/auth/google?choose=1"
+            className="text-sm text-neutral-500 underline-offset-4 hover:underline"
+          >
+            Sign in with another account
+          </a>
+        </div>
+      ) : (
+        <GoogleButton />
+      )}
+      {message && <p className="text-sm text-red-600">{message}</p>}
+    </>
+  );
 }
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
@@ -27,15 +66,8 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
           </h1>
           <p className="mt-2 text-neutral-500">Learn Chinese by listening.</p>
         </div>
-        {/* A plain link on purpose: this is a route handler that redirects to Google. */}
-        <a
-          href="/api/auth/google"
-          className="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover"
-        >
-          Continue with Google
-        </a>
-        <Suspense>
-          <Status searchParams={searchParams} />
+        <Suspense fallback={<GoogleButton />}>
+          <Actions searchParams={searchParams} />
         </Suspense>
       </div>
     </main>

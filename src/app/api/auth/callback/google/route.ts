@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { isAllowedEmail } from "@/lib/auth/allowlist";
 import { google } from "@/lib/auth/google";
+import { rememberLastAccount } from "@/lib/auth/last-account";
 import { createSession } from "@/lib/auth/session";
 
 type GoogleClaims = {
@@ -60,5 +61,6 @@ export async function GET(request: Request) {
     .returning({ uuid: users.uuid });
 
   await createSession(user.uuid);
+  await rememberLastAccount({ email: profile.email, name: profile.name });
   return to("/");
 }

@@ -5,7 +5,7 @@ record every change here.
 
 | Path | What it shows |
 |---|---|
-| `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
+| `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button (Google shows its account chooser). When someone signed in on this browser before, the button reads "Continue as <name>" with the email under it and goes straight in with that account, and a "Sign in with another account" link under it opens Google's account chooser. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
 | `/sets/new` | The set editor (see below) with nothing in it: empty title and description, default audio settings, no sentences. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control shows a disabled "Generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |

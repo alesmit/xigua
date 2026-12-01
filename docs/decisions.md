@@ -344,3 +344,14 @@ make closing it feel like saving.
 
 **No "Sentences" heading above the sentence list** (owner, 2026-12-01). The
 owner found it redundant: the rows are plainly sentences.
+
+**The sign-in page offers the last account or another one** (owner,
+2026-12-01). After signing out, "Continue with Google" went straight back
+in with the same Google account, with no way to pick another. The owner
+asked for "Continue as <name>" plus "Sign in with another account", as
+other sites show. The agent's calls: the app remembers the last email and
+name in its own year-long cookie that survives sign-out, instead of
+loading Google's own personalised button, which needs Google's script and
+a second sign-in flow; the name and email therefore stay visible on the
+sign-in page of that browser after sign-out; a first sign-in on a browser
+always shows Google's account chooser.
