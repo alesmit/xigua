@@ -1,4 +1,6 @@
-import { index, integer, numeric, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, index, integer, numeric, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { AUDIO_STATUSES } from "../lib/audio/status";
 import { DEFAULT_SOURCE_VOICE, DEFAULT_TARGET_VOICE, PAUSE_MS } from "../lib/voices";
 
 // See docs/data-model.md for the meaning of each table and column.
@@ -51,8 +53,9 @@ export const sets = pgTable(
     targetVoice3Actor: text("target_voice_3_actor"),
     targetVoice3Speed: speed("target_voice_3_speed"),
     targetVoice3Style: text("target_voice_3_style"),
-    // Generated audio file (src/lib/audio). Status: none | generating | ready | failed.
-    audioStatus: text("audio_status").notNull().default("none"),
+    // Generated audio file (src/lib/audio). One of AUDIO_STATUSES; the check
+    // constraint below makes the database refuse anything else.
+    audioStatus: text("audio_status", { enum: AUDIO_STATUSES }).notNull().default("none"),
     // Hash of the inputs the current file was built from; see src/lib/audio/plan.ts.
     audioFingerprint: text("audio_fingerprint"),
     audioProgressDone: integer("audio_progress_done").notNull().default(0),
@@ -63,7 +66,10 @@ export const sets = pgTable(
     audioError: text("audio_error"),
     ...audit,
   },
-  (t) => [index("sets_user_id_idx").on(t.userId)],
+  (t) => [
+    index("sets_user_id_idx").on(t.userId),
+    check("sets_audio_status_check", sql`${t.audioStatus} in (${sql.raw(AUDIO_STATUSES.map((status) => `'${status}'`).join(", "))})`),
+  ],
 );
 
 export type SentenceSet = typeof sets.$inferSelect;

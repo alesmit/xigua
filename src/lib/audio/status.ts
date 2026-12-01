@@ -2,8 +2,13 @@ import type { SentenceSet } from "@/db/schema";
 
 // Safe to import from client code (types only at runtime on the client).
 
+// Every value `sets.audio_status` may hold; the column's type and its check
+// constraint are built from this list (src/db/schema.ts).
+export const AUDIO_STATUSES = ["none", "generating", "ready", "failed"] as const;
+export type AudioStatus = (typeof AUDIO_STATUSES)[number];
+
 export type AudioState = {
-  status: "none" | "generating" | "ready" | "failed";
+  status: AudioStatus;
   // True when a file exists but the saved set no longer matches it.
   stale: boolean;
   done: number;

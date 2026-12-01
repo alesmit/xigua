@@ -65,7 +65,7 @@ that are new or whose text or position changed, so `updated_at` and
 
 | Column | Notes |
 |---|---|
-| `audio_status` | `none`, `generating`, `ready` or `failed` |
+| `audio_status` | `none`, `generating`, `ready` or `failed`: the list is `AUDIO_STATUSES` in `src/lib/audio/status.ts`, which types the column and builds its check constraint (`sets_audio_status_check`). Adding a status means a migration |
 | `audio_fingerprint` | hash of the plan the current file was built from; compared with the current plan to detect "changed since generated"; null when there is no file |
 | `audio_progress_done`, `audio_progress_total` | clips available / clips needed, shown while generating |
 | `audio_progress_at` | last progress time; older than 3 minutes while `generating` means the job died |
