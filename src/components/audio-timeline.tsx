@@ -129,6 +129,8 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
           );
         })}
         <span
+          // A label is only announced on an element with a role.
+          role="img"
           className="flex h-20 shrink-0 items-center pl-1 text-lg text-neutral-400"
           data-tooltip="Then the next sentence"
           aria-label="Then the next sentence"
