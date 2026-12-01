@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { generateAudio, getAudio } from "@/app/(app)/sets/actions";
+import { useState, useTransition } from "react";
+import { generateAudio } from "@/app/(app)/sets/actions";
 import { audioPercent, type AudioState } from "@/lib/audio/status";
 import { button } from "./ui";
+import { useAudioPolling } from "./use-audio-polling";
 
 // Shows where the set's audio stands. Saving generates it, so there is no
 // Generate button; the first line that applies wins:
@@ -33,23 +34,7 @@ export function AudioControl({ uuid, audio, onChange, pending, speakable, empty 
   const [starting, startTransition] = useTransition();
   const generating = audio.status === "generating";
 
-  // While generating, ask the server for progress: at once, because a page
-  // reopened from the browser's memory may say "generating" about audio that
-  // has finished since, then every two seconds.
-  useEffect(() => {
-    if (!generating || !uuid) return;
-    let stopped = false;
-    const poll = async () => {
-      const result = await getAudio(uuid);
-      if (!stopped && "audio" in result) onChange(result.audio);
-    };
-    void poll();
-    const timer = setInterval(poll, 2000);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-  }, [generating, uuid, onChange]);
+  useAudioPolling(uuid, generating, onChange);
 
   const generate = () =>
     startTransition(async () => {

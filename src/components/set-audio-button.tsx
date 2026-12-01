@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getAudio } from "@/app/(app)/sets/actions";
+import { useState } from "react";
 import { audioPercent, type AudioState } from "@/lib/audio/status";
+import { useAudioPolling } from "./use-audio-polling";
 
 const iconClass =
   "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 dark:text-neutral-400";
@@ -59,20 +59,7 @@ export function SetAudioButton({ uuid, title, initial }: { uuid: string; title: 
   }
   const generating = audio.status === "generating";
 
-  useEffect(() => {
-    if (!generating) return;
-    let stopped = false;
-    const poll = async () => {
-      const result = await getAudio(uuid);
-      if (!stopped && "audio" in result) setAudio(result.audio);
-    };
-    void poll();
-    const timer = setInterval(poll, 2000);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-  }, [generating, uuid]);
+  useAudioPolling(uuid, generating, setAudio);
 
   if (audio.status === "ready" && !audio.stale) {
     return (

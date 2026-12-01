@@ -23,7 +23,9 @@ export const audioPercent = (audio: AudioState) =>
 // (for example the server restarted mid-generation).
 const STALLED_AFTER_MS = 3 * 60 * 1000;
 
-export function audioState(set: SentenceSet, currentFingerprint: string): AudioState {
+// `currentFingerprint` is the fingerprint of the set as saved now; it is only
+// looked at for a `ready` set, so it may be null for any other.
+export function audioState(set: SentenceSet, currentFingerprint: string | null): AudioState {
   const base = { done: set.audioProgressDone, total: set.audioProgressTotal, error: null, stale: false };
 
   if (set.audioStatus === "generating") {

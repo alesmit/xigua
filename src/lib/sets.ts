@@ -93,7 +93,8 @@ export async function getEditorData(set: SentenceSet): Promise<EditorData> {
 }
 
 // Where the set's audio file stands, compared with what is saved right now.
+// Only a `ready` set needs the comparison, so only then is the plan built.
 export async function getAudioState(set: SentenceSet): Promise<AudioState> {
-  const { fingerprint } = await buildPlan(set);
+  const fingerprint = set.audioStatus === "ready" ? (await buildPlan(set)).fingerprint : null;
   return audioState(set, fingerprint);
 }

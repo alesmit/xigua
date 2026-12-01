@@ -365,7 +365,7 @@ export type AudioResult = { error: string } | { audio: AudioState };
 
 // Generates the set's audio again from its saved content (the editor's
 // Retry link; normally saving does this) and returns at once; the editor
-// then polls getAudio() until it is ready.
+// then polls the audio status route until it is ready.
 export async function generateAudio(uuid: string): Promise<AudioResult> {
   const user = await requireUser();
   const set = await getSet(user, uuid);
@@ -377,19 +377,15 @@ export async function generateAudio(uuid: string): Promise<AudioResult> {
   return { audio: await getAudioState((await getSet(user, uuid))!) };
 }
 
-export async function getAudio(uuid: string): Promise<AudioResult> {
+// The pages the browser keeps (this set's and the sets list) were rendered
+// while the audio was generating. The poller calls this once when it sees
+// the job is over, to refresh them, or coming back would show "Generating"
+// again until the first poll.
+export async function audioFinished(uuid: string) {
   const user = await requireUser();
-  const set = await getSet(user, uuid);
-  if (!set) return { error: "This set no longer exists." };
-  const audio = await getAudioState(set);
-  // The pages the browser keeps (this set's and the sets list) were rendered
-  // while the audio was generating. Once it is over, refresh them, or coming
-  // back would show "Generating" again until the first poll.
-  if (audio.status !== "generating") {
-    revalidatePath(`/sets/${uuid}`);
-    revalidatePath("/");
-  }
-  return { audio };
+  if (!(await getSet(user, uuid))) return;
+  revalidatePath(`/sets/${uuid}`);
+  revalidatePath("/");
 }
 
 export async function deleteSet(uuid: string) {

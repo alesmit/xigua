@@ -49,7 +49,7 @@ src/lib/voices.ts   voice catalog and the limits for speed and pauses
 src/lib/set-editor.ts  types shared by the set page and the editor
 src/lib/speech/     speech provider interface and the Azure engine
 src/lib/audio/      plan, clip cache, generation job, status, storage paths
-src/app/api/sets/[uuid]/audio/  audio download route handler
+src/app/api/sets/[uuid]/audio/  audio download route handler; status/ is the progress route
 src/app/api/voices/preview/  voice sample route handler
 src/lib/pinyin.ts   pinyin generation (pinyin-pro), used on client and server
 src/app/api/auth/   Google sign-in start and callback route handlers
@@ -75,7 +75,7 @@ docker-compose.yml   local Postgres only
   generated `PageProps<"/route">` types. If typecheck or build complains
   about `.next/dev/types`, delete that folder (stale dev-server output).
 - There is no REST or GraphQL API. The only route handlers are the two
-  sign-in needs, the audio download and the voice preview.
+  sign-in needs, the audio download, the audio status and the voice preview.
 
 ## Set editor
 
@@ -259,16 +259,22 @@ Code is in `src/lib/audio/`.
   `stale` when the set is `ready` but its current fingerprint differs from
   the stored one. A `generating` set with no progress for 3 minutes is
   reported as failed (the job died, e.g. on a redeploy).
-- The editor polls the `getAudio` action while generating: once at once,
-  then every 2 seconds. When `getAudio` finds the job over it also
-  revalidates the set's page and the sets list, because the copies the
-  browser keeps were rendered with "generating" and would show it again on
-  return.
+- **Progress polling** (`src/components/use-audio-polling.ts`): while a
+  set is generating, the editor asks `GET /api/sets/[uuid]/audio/status`
+  for its state as JSON: once at once, then two seconds after each answer.
+  It is a route handler because Next sends one client's server actions one
+  at a time, so polls made through an action queued behind saves and AI
+  requests. The handler does not build the plan while the set is
+  generating (the fingerprint only matters for a `ready` set). When the
+  poller sees the job is over it calls the `audioFinished` action once,
+  which revalidates the set's page and the sets list, because the copies
+  the browser keeps were rendered with "generating" and would show it
+  again on return.
 - The sets list shows each set's audio state too: `listSetPreviews` builds
   every set's plan from the sentences it already loaded (`planFor` in
   `plan.ts`, no extra query per set). Each row's download button
-  (`src/components/set-audio-button.tsx`) polls `getAudio` the same way
-  while its set is generating.
+  (`src/components/set-audio-button.tsx`) polls with the same hook while
+  its set is generating.
 - Progress is shown as a percentage, `audioPercent()` in `status.ts`:
   clips available out of clips needed, rounded down and capped at 99
   because the MP3 is still to be written when the last clip is made. Clips
