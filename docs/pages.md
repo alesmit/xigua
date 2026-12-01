@@ -52,8 +52,10 @@ Top section:
   what the set is about, a grey note under the field says the AI does not
   have enough context and the description is left alone. Errors (not set
   up, credit run out) show there in red.
-- **Audio settings**, shown as a timeline under the description: one
-  sentence drawn the way it will be heard. From left to right: the English
+- **Audio settings**, a collapsible section under the description: closed
+  when the page opens, with only its heading and a chevron to its right showing;
+  clicking the heading opens or closes it, and its state is not
+  remembered. Inside is a timeline: one sentence drawn the way it will be heard. From left to right: the English
   voice (outlined block), short pause, each Chinese voice (green blocks,
   short pause between them), long pause, then a loop mark for "next
   sentence". Pauses are gaps as wide as they are long, labelled in seconds.

@@ -12,7 +12,7 @@ import { AI_SENTENCES, LIMITS, type EditorData, type SetSettings, type VoiceChoi
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
-import { PlusIcon, SparklesIcon } from "./icons";
+import { ChevronIcon, PlusIcon, SparklesIcon } from "./icons";
 import { button } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { SpeakButton } from "./voice-preview";
@@ -240,10 +240,15 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         )}
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Audio settings</h2>
-        <AudioTimeline settings={settings} onChange={setSettings} />
-      </section>
+      <details className="group">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md [&::-webkit-details-marker]:hidden">
+          <h2 className="text-lg font-semibold">Audio settings</h2>
+          <ChevronIcon className="size-4 text-neutral-400 transition-transform group-open:rotate-90" />
+        </summary>
+        <div className="mt-3">
+          <AudioTimeline settings={settings} onChange={setSettings} />
+        </div>
+      </details>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Sentences</h2>

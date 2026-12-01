@@ -328,3 +328,16 @@ and the Chinese in one request instead of calling Azure Translator five
 times; the sentences are appended as unsaved rows; the button also sits in
 the empty state of the sentence list; it is disabled when fewer than five
 sentences fit; sentences whose English is already in the set are dropped.
+
+**The audio settings section is collapsible, closed at first** (owner,
+2026-12-01). The owner asked for the section to be collapsible. The agent's
+calls: it starts closed on every page load, so the sentences sit right
+under the description, and the open state is not remembered; it is a
+native `<details>` element, so the timeline keeps its selection while
+closed; the chevron sits to the right of the heading so the heading stays
+aligned with the rest of the page (the owner disliked the shift with the
+chevron on the left). The owner also considered moving the settings to a
+separate section or a modal and kept them in the editor on the agent's
+advice: they are saved by the page's Save, the sentence play buttons use
+the voices chosen there, and collapsed they take one line; a modal would
+make closing it feel like saving.
