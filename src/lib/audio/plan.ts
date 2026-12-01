@@ -1,8 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { asc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { sentences, type SentenceSet } from "@/db/schema";
+import type { SentenceSet } from "@/db/schema";
+import { listSentences } from "@/lib/sentences";
 import { findVoice, type CatalogVoice } from "@/lib/voices";
 
 // The plan is the ordered list of what the audio file contains, derived
@@ -23,16 +22,11 @@ export const makeClip = (text: string, c: { voice: CatalogVoice; speed: number; 
 });
 
 export async function buildPlan(set: SentenceSet): Promise<Plan> {
-  const rows = await db
-    .select({ source: sentences.source, target: sentences.target })
-    .from(sentences)
-    .where(eq(sentences.setId, set.id))
-    .orderBy(asc(sentences.position));
-  return planFor(set, rows);
+  return planFor(set, await listSentences(set.id));
 }
 
-// The plan for sentences already loaded, in order (the sets list has them
-// for every set at once).
+// The plan for sentences already loaded, in order (a save and the sets list
+// have them already).
 export function planFor(set: SentenceSet, rows: { source: string; target: string }[]): Plan {
 
   const choice = (actor: string | null, speed: string | null, style: string | null) => {

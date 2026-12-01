@@ -4,15 +4,17 @@ import { rm } from "node:fs/promises";
 import Anthropic from "@anthropic-ai/sdk";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, notInArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { sentences, sets, type User } from "@/db/schema";
+import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { toPinyin } from "@/lib/pinyin";
 import { AI_SENTENCES, LIMITS, type EditorData, type VoiceChoice } from "@/lib/set-editor";
 import { startGeneration, syncAudio } from "@/lib/audio/generate";
-import type { AudioState } from "@/lib/audio/status";
+import { planFor } from "@/lib/audio/plan";
+import { audioState, type AudioState } from "@/lib/audio/status";
 import { setAudioPath } from "@/lib/audio/storage";
+import { listSentences } from "@/lib/sentences";
 import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
 import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, type VoiceLanguage } from "@/lib/voices";
 
@@ -91,10 +93,15 @@ function readInput(input: EditorData) {
 
 // The audio follows the saved set: every save brings it up to date in the
 // background. A problem starting that must not undo a save that succeeded.
-async function refreshAudio(user: User, uuid: string) {
-  const set = await getSet(user, uuid);
-  if (!set) return;
-  await syncAudio(set).catch((error) => console.error("Could not start audio generation for set", uuid, error));
+// Returns what the editor shows after the save. The sentences are loaded
+// once and serve the plan and the editor alike.
+async function afterSave(user: User, set: SentenceSet) {
+  const rows = await listSentences(set.id);
+  const plan = planFor(set, rows);
+  await syncAudio(set, plan).catch((error) => console.error("Could not start audio generation for set", set.uuid, error));
+  // syncAudio has just written the set's audio columns.
+  const saved = (await getSet(user, set.uuid)) ?? set;
+  return { data: await getEditorData(saved, rows), audio: audioState(saved, plan.fingerprint) };
 }
 
 const sentenceValues = (row: { source: string; target: string }, position: number) => ({
@@ -112,32 +119,35 @@ export async function createSet(input: EditorData): Promise<CreateSetResult> {
   if (parsed.error !== undefined) return { error: parsed.error };
   const { columns, rows } = parsed;
 
-  const uuid = await db.transaction(async (tx) => {
-    const [created] = await tx
+  const created = await db.transaction(async (tx) => {
+    const [set] = await tx
       .insert(sets)
       .values({ ...columns, userId: user.id, createdBy: user.id, updatedBy: user.id })
-      .returning({ id: sets.id, uuid: sets.uuid });
+      .returning();
     if (rows.length) {
       await tx.insert(sentences).values(
         rows.map((row, position) => ({
           ...sentenceValues(row, position),
-          setId: created.id,
+          setId: set.id,
           createdBy: user.id,
           updatedBy: user.id,
         })),
       );
     }
-    return created.uuid;
+    return set;
   });
 
-  await refreshAudio(user, uuid);
+  await afterSave(user, created);
   revalidatePath("/");
-  return { uuid };
+  return { uuid: created.uuid };
 }
+
+const excluded = (column: { name: string }) => sql.raw(`excluded."${column.name}"`);
 
 // Saves the whole set page at once: title, description, settings and the
 // full ordered list of sentences. Sentences missing from the list are
-// deleted; rows with no text at all are dropped.
+// deleted; rows with no text at all are dropped. Only sentences that are
+// new, or whose text or position changed, are written, all in one statement.
 export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetResult> {
   const user = await requireUser();
   const set = await getSet(user, uuid);
@@ -148,43 +158,62 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
   const { columns, rows } = parsed;
   const now = new Date();
 
-  await db.transaction(async (tx) => {
-    await tx
+  const updated = await db.transaction(async (tx) => {
+    const [updatedSet] = await tx
       .update(sets)
       .set({ ...columns, updatedAt: now, updatedBy: user.id })
-      .where(eq(sets.id, set.id));
+      .where(eq(sets.id, set.id))
+      .returning();
 
     const existing = await tx
-      .select({ id: sentences.id, uuid: sentences.uuid })
+      .select({ id: sentences.id, uuid: sentences.uuid, position: sentences.position, source: sentences.source, target: sentences.target })
       .from(sentences)
       .where(eq(sentences.setId, set.id));
-    const idByUuid = new Map(existing.map((s) => [s.uuid, s.id]));
-    const keptIds = rows.map((r) => (r.uuid ? idByUuid.get(r.uuid) : undefined)).filter((id) => id !== undefined);
+    const byUuid = new Map(existing.map((s) => [s.uuid, s]));
 
-    await tx
-      .delete(sentences)
-      .where(
-        keptIds.length
-          ? and(eq(sentences.setId, set.id), notInArray(sentences.id, keptIds))
-          : eq(sentences.setId, set.id),
-      );
-
+    // A row is an existing sentence only if its uuid is one of this set's
+    // and no earlier row claimed it; anything else is a new sentence.
+    const kept = new Set<number>();
+    const writes: (typeof sentences.$inferInsert)[] = [];
     for (const [position, row] of rows.entries()) {
-      const values = sentenceValues(row, position);
-      const id = row.uuid ? idByUuid.get(row.uuid) : undefined;
-      if (id !== undefined) {
-        await tx.update(sentences).set({ ...values, updatedAt: now, updatedBy: user.id }).where(eq(sentences.id, id));
-      } else {
-        await tx.insert(sentences).values({ ...values, setId: set.id, createdBy: user.id, updatedBy: user.id });
+      const values = { ...sentenceValues(row, position), setId: set.id, updatedAt: now, updatedBy: user.id };
+      const before = row.uuid ? byUuid.get(row.uuid) : undefined;
+      if (!before || kept.has(before.id)) {
+        writes.push({ ...values, createdBy: user.id });
+        continue;
+      }
+      kept.add(before.id);
+      if (before.position !== position || before.source !== row.source || before.target !== row.target) {
+        writes.push({ ...values, uuid: before.uuid });
       }
     }
+
+    const removed = existing.filter((s) => !kept.has(s.id)).map((s) => s.id);
+    if (removed.length) await tx.delete(sentences).where(inArray(sentences.id, removed));
+
+    if (writes.length) {
+      await tx
+        .insert(sentences)
+        .values(writes)
+        .onConflictDoUpdate({
+          target: sentences.uuid,
+          set: {
+            position: excluded(sentences.position),
+            source: excluded(sentences.source),
+            target: excluded(sentences.target),
+            target2: excluded(sentences.target2),
+            updatedAt: excluded(sentences.updatedAt),
+            updatedBy: excluded(sentences.updatedBy),
+          },
+        });
+    }
+    return updatedSet;
   });
 
-  await refreshAudio(user, uuid);
+  const result = await afterSave(user, updated);
   revalidatePath("/");
   revalidatePath(`/sets/${uuid}`);
-  const saved = (await getSet(user, uuid))!;
-  return { data: await getEditorData(saved), audio: await getAudioState(saved) };
+  return result;
 }
 
 export type TranslateResult = { error: string } | { text: string };

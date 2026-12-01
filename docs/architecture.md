@@ -45,6 +45,7 @@ src/app/(app)/      signed-in pages; layout.tsx is the shell (header), page.tsx 
 src/app/(app)/sets/ new-set and set pages, and actions.ts (server actions)
 src/components/     shared client components; ui.ts holds shared Tailwind class strings
 src/lib/sets.ts     set queries, always scoped to the owner
+src/lib/sentences.ts  the one query for a set's sentences in order
 src/lib/voices.ts   voice catalog and the limits for speed and pauses
 src/lib/set-editor.ts  types shared by the set page and the editor
 src/lib/speech/     speech provider interface and the Azure engine
@@ -85,9 +86,15 @@ docker-compose.yml   local Postgres only
   changes.
 - Save calls the `saveSet` server action with the whole set. The action
   validates everything, then in one transaction updates the set, deletes
-  sentences missing from the list, updates the rest and inserts new ones
-  with their position and pinyin. It returns the fresh data, which becomes
-  the new snapshot.
+  sentences missing from the list and writes, in one statement (an insert
+  that updates on a `uuid` conflict), the sentences that are new or whose
+  text or position changed. Unchanged sentences are not touched, so their
+  `updated_at` is when they last really changed. It returns the fresh
+  data, which becomes the new snapshot.
+- After the transaction both `saveSet` and `createSet` call `afterSave`,
+  which loads the sentences once (`listSentences` in
+  `src/lib/sentences.ts`) and uses them for the audio plan and for the
+  editor data it returns.
 - `/sets/new` renders the same editor with `uuid={null}` and
   `newSetData()` (`src/lib/set-editor.ts`: empty texts, default audio
   settings). Its Save calls `createSet`, which validates like `saveSet`

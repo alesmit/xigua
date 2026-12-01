@@ -47,12 +47,14 @@ child table.
 ## `sentences`
 
 Index on (`set_id`, `position`). Written only by the `createSet` and `saveSet` actions, which
-write the set's whole list in one transaction.
+write the set's whole list in one transaction. A save writes only the rows
+that are new or whose text or position changed, so `updated_at` and
+`updated_by` say when and by whom a sentence last really changed.
 
 | Column | Notes |
 |---|---|
 | `set_id` | references `sets.id`, cascade |
-| `position` | integer; order within the set, 0-based, rewritten on every save |
+| `position` | integer; order within the set, 0-based |
 | `source` | English text |
 | `target` | Chinese text (Simplified) |
 | `target2` | pinyin with tone marks, generated from `target` on save (`src/lib/pinyin.ts`); never typed by the user |

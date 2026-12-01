@@ -106,13 +106,11 @@ async function writeMp3(plan: Plan, file: string, live: () => boolean) {
 
 const speechReady = () => !!process.env.AZURE_SPEECH_KEY && !!process.env.AZURE_SPEECH_REGION;
 
-// Called after every save: brings the set's audio in line with what was
-// just saved. Nothing to speak removes the audio; an unchanged plan (only
+// Called after every save, with the plan of what was just saved: brings the
+// set's audio in line with it. Nothing to speak removes the audio; an unchanged plan (only
 // the title or description changed, say) keeps the file; anything else
 // starts a new job, which replaces one still running for an older save.
-export async function syncAudio(set: SentenceSet) {
-  const plan = await buildPlan(set);
-
+export async function syncAudio(set: SentenceSet, plan: Plan) {
   if (plan.clips.length === 0) {
     currentJob.delete(set.id);
     await rm(setAudioPath(set.uuid), { force: true }).catch(() => {});
