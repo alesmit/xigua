@@ -232,20 +232,40 @@ Code is in `src/lib/audio/`.
   cached as `<STORAGE_DIR>/clips/<hash>.pcm`, shared across sets and users,
   with a row in `audio_clips` for bookkeeping. The file is the source of
   truth: if it is missing the clip is synthesized again.
-- **Generating** (`generate.ts`): the `generateAudio` server action marks
-  the set `generating` and starts a background job in the app process, then
-  returns. The job synthesizes only the missing clips, updating progress on
+- **Generating** (`generate.ts`): `createSet` and `saveSet` call
+  `syncAudio` after storing the set. With nothing to speak it deletes the
+  MP3 and sets `none`; if the set is `ready` with the same fingerprint
+  (only the title or description changed) it does nothing; otherwise it
+  marks the set `generating` and starts a background job in the app
+  process, without waiting for it. The `generateAudio` server action (the
+  editor's Retry/Regenerate/Generate link) starts the same job from the
+  saved set. The job synthesizes only the missing clips, updating progress on
   the set row, then encodes clips and silences into
   `<STORAGE_DIR>/sets/<set uuid>.mp3` (48 kbps mono, pure-JS encoder
   `@breezystack/lamejs`, no ffmpeg) and marks the set `ready` with the
   plan's fingerprint. On error it marks the set `failed` with a message.
+  A missing speech key also gives `failed` ("Speech is not set up yet.").
+- **One job per set**: `currentJob` in `generate.ts` maps a set id to the
+  job that owns its audio. Starting a job replaces the entry; the replaced
+  job notices between clips, between encoding steps and before renaming
+  its (uniquely named) temporary MP3, and stops without writing the file
+  or the set's status. So a save made while audio is generating restarts
+  it from the new save. The map is in memory, which the single instance
+  allows; a restart loses the job and the stall rule below reports it.
 - **Status** (`status.ts`): `none`, `generating`, `ready`, `failed`, plus
   `stale` when the set is `ready` but its current fingerprint differs from
   the stored one. A `generating` set with no progress for 3 minutes is
   reported as failed (the job died, e.g. on a redeploy).
-- The editor polls the `getAudio` action every 2 seconds while generating.
+- The editor polls the `getAudio` action while generating: once at once,
+  then every 2 seconds. When `getAudio` finds the job over it also
+  revalidates the set's page, because the copy the browser keeps was
+  rendered with "generating" and would show it again on return.
+  It also compares the settings and complete sentences on screen with the
+  last save (`audioKey` in `set-editor.tsx`) to know whether a save would
+  change the audio; while it would, the audio control hides Download.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
-  as an attachment named after the set.
+  as an attachment named after the set. It answers 404 unless the set is
+  `ready` and its fingerprint matches the current plan.
 - **Voice preview**: `GET /api/voices/preview?actor=&speed=&style=&text=`,
   any signed-in user, returns a WAV of `text` (at most
   `LIMITS.sentenceLength` characters) or, without it, of the sample sentence

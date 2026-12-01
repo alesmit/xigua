@@ -63,7 +63,7 @@ write the set's whole list in one transaction.
 | Column | Notes |
 |---|---|
 | `audio_status` | `none`, `generating`, `ready` or `failed` |
-| `audio_fingerprint` | hash of the plan the current file was built from; compared with the current plan to detect "changed since generated" |
+| `audio_fingerprint` | hash of the plan the current file was built from; compared with the current plan to detect "changed since generated"; null when there is no file |
 | `audio_progress_done`, `audio_progress_total` | clips available / clips needed, shown while generating |
 | `audio_progress_at` | last progress time; older than 3 minutes while `generating` means the job died |
 | `audio_generated_at` | when the current file was finished |

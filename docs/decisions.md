@@ -355,3 +355,24 @@ loading Google's own personalised button, which needs Google's script and
 a second sign-in flow; the name and email therefore stay visible on the
 sign-in page of that browser after sign-out; a first sign-in on a browser
 always shows Google's account chooser.
+
+**Audio is generated on save; no Generate button** (owner, 2026-12-01).
+This reverses "Cached clips plus an explicit Generate button", which
+rejected regenerating on every save as wasteful. The owner found the two
+steps misleading: after an edit the old file could still be downloaded.
+Now every save (and creating a set) generates the audio in the background,
+"Download audio" shows only when the file matches the page, and unsaved
+edits that change the audio show "Save to regenerate audio". The
+clip cache keeps the cost small: only changed readings are synthesized;
+what is spent is quota on sentences saved and then edited again before
+being heard. Rejected: generating on download (click, then wait minutes on
+the page) and keeping Generate while hiding an out-of-date Download (still
+two steps). The agent's calls: a save while audio is generating replaces
+the running job, which settles the "two jobs for one set" case left open
+on 2026-11-30; title and description edits neither hide Download nor
+regenerate; a save leaving no complete sentence deletes the file; the
+download address refuses an out-of-date file; a failure shows a "Retry"
+link, and sets saved before this change show "Audio is out of date.
+Regenerate" or "No audio yet. Generate" instead of being regenerated in
+bulk; "Save to generate audio" is the wording when there is no audio yet;
+no database change, the current job per set is kept in memory.

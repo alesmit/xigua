@@ -5,39 +5,50 @@ import { generateAudio, getAudio } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
 import { button } from "./ui";
 
-// One control that changes with the audio's state:
-//   nothing yet / failed -> "Generate audio"
-//   generating           -> disabled progress button with a tooltip
-//   ready                -> "Download audio", plus a warning ending in a
-//                           "Click to regenerate" link if the set changed since
-// Generation always uses the saved set, so it is disabled while there are
-// unsaved edits, and while the saved set has no complete sentence.
+// Shows where the set's audio stands. Saving generates it, so there is no
+// Generate button; the first line that applies wins:
+//   unsaved edits that change the audio -> "Save to regenerate audio"
+//   generating                          -> progress with a tooltip
+//   ready and matching the saved set    -> "Download audio"
+//   failed, out of date or missing      -> a note and a link to generate again
+// Download is offered only for a file that matches what is on the page.
 
 type Props = {
-  // null on the new-set page: there is nothing saved to generate from yet.
+  // null on the new-set page: nothing is saved yet.
   uuid: string | null;
   audio: AudioState;
   onChange: (audio: AudioState) => void;
-  unsaved: boolean;
-  // The saved set has no sentence with both texts, so there is nothing to generate.
+  // There are unsaved edits that would change the audio.
+  pending: boolean;
+  // The page as it is now has a sentence with both texts.
+  speakable: boolean;
+  // The saved set has no sentence with both texts, so it has no audio.
   empty: boolean;
 };
 
-export function AudioControl({ uuid, audio, onChange, unsaved, empty }: Props) {
-  // An error belongs to the audio state it happened in: saving or generating
-  // gives a new state, and the old error goes away with it.
+export function AudioControl({ uuid, audio, onChange, pending, speakable, empty }: Props) {
+  // An error from the link belongs to the audio state it happened in: saving
+  // or generating gives a new state, and the old error goes away with it.
   const [error, setError] = useState<{ audio: AudioState; text: string } | null>(null);
   const [starting, startTransition] = useTransition();
   const generating = audio.status === "generating";
 
-  // While generating, ask the server for progress every two seconds.
+  // While generating, ask the server for progress: at once, because a page
+  // reopened from the browser's memory may say "generating" about audio that
+  // has finished since, then every two seconds.
   useEffect(() => {
     if (!generating || !uuid) return;
-    const timer = setInterval(async () => {
+    let stopped = false;
+    const poll = async () => {
       const result = await getAudio(uuid);
-      if ("audio" in result) onChange(result.audio);
-    }, 2000);
-    return () => clearInterval(timer);
+      if (!stopped && "audio" in result) onChange(result.audio);
+    };
+    void poll();
+    const timer = setInterval(poll, 2000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
   }, [generating, uuid, onChange]);
 
   const generate = () =>
@@ -52,12 +63,14 @@ export function AudioControl({ uuid, audio, onChange, unsaved, empty }: Props) {
       }
     });
 
-  const blocked = unsaved
-    ? "Save your changes first"
-    : empty
-      ? "Add a sentence with both English and Chinese first"
-      : undefined;
-  const message = (error?.audio === audio ? error.text : null) ?? (audio.status === "failed" ? audio.error : null);
+  if (pending) {
+    if (!speakable) return null;
+    return (
+      <p className="text-sm text-neutral-500">
+        {uuid && audio.status !== "none" ? "Save to regenerate audio" : "Save to generate audio"}
+      </p>
+    );
+  }
 
   if (generating || starting) {
     return (
@@ -75,40 +88,26 @@ export function AudioControl({ uuid, audio, onChange, unsaved, empty }: Props) {
     );
   }
 
-  if (audio.status === "ready") {
+  if (audio.status === "ready" && !audio.stale) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <a href={`/api/sets/${uuid}/audio`} download className={button.primary}>
-          Download audio
-        </a>
-        {audio.stale && (
-          <p className="flex items-center gap-1.5 text-sm text-amber-600">
-            <span data-tooltip="The set has changed since this audio was generated.">
-              <span aria-hidden>⚠</span> Out of date.
-            </span>
-            <button
-              type="button"
-              className="hover:underline disabled:opacity-50 disabled:hover:no-underline"
-              disabled={!!blocked}
-              data-tooltip={blocked}
-              aria-description={blocked}
-              onClick={generate}
-            >
-              Click to regenerate
-            </button>
-          </p>
-        )}
-        {message && <p className="text-sm text-red-600">{message}</p>}
-      </div>
+      <a href={`/api/sets/${uuid}/audio`} download className={button.primary}>
+        Download audio
+      </a>
     );
   }
 
+  if (!uuid || empty) return null;
+
+  // Failed, made before the last change to the set, or never made.
+  const failure = (error?.audio === audio ? error.text : null) ?? (audio.status === "failed" ? audio.error : null);
+  const note = failure ?? (audio.status === "ready" ? "Audio is out of date." : "No audio yet.");
+  const action = audio.status === "failed" ? "Retry" : audio.status === "ready" ? "Regenerate" : "Generate";
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <button type="button" className={button.primary} disabled={!!blocked} data-tooltip={blocked} aria-description={blocked} onClick={generate}>
-        Generate audio
+    <p className={`flex flex-wrap items-center gap-x-1.5 text-sm ${failure ? "text-red-600" : "text-neutral-500"}`}>
+      {note}
+      <button type="button" className="font-medium hover:underline" onClick={generate}>
+        {action}
       </button>
-      {message && <p className="text-sm text-red-600">{message}</p>}
-    </div>
+    </p>
   );
 }

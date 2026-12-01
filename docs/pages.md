@@ -7,7 +7,7 @@ record every change here.
 |---|---|
 | `/sign-in` | Centred card: logo and product name, tagline, "Continue with Google" button (Google shows its account chooser). When someone signed in on this browser before, the button reads "Continue as <name>" with the email under it and goes straight in with that account, and a "Sign in with another account" link under it opens Google's account chooser. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
-| `/sets/new` | The set editor (see below) with nothing in it: empty title and description, default audio settings, no sentences. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control shows a disabled "Generate audio". |
+| `/sets/new` | The set editor (see below) with nothing in it: empty title and description, default audio settings, no sentences. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control is empty until a sentence has both texts, then reads "Save to generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |
 
 ## Sets list (`/`)
@@ -73,22 +73,29 @@ Top section:
     in. It turns into "Stop" while playing. Only one thing plays at a time.
   - "Add Chinese voice" (up to three) adds a block and selects it.
   - On narrow screens the timeline scrolls sideways.
-- **Audio control**, in the bottom bar: one control that changes with the state:
-  - no audio yet, or last attempt failed: "Generate audio" (with the error
-    message if it failed);
+- **Audio control**, in the bottom bar. Saving the set generates its audio
+  in the background, so there is no Generate button. The control shows the
+  first of these that applies:
+  - there are unsaved edits that would change the audio (audio settings,
+    or the texts or order of sentences that have both English and
+    Chinese; not the title or description): grey text "Save to
+    regenerate audio", or "Save to generate audio" when the set has no
+    audio yet (always the case on `/sets/new`). Nothing is shown if the
+    page has no sentence with both texts;
   - generating: a disabled button with a spinner and "Generating audio
     12/40", and a tooltip explaining it is being generated;
-  - ready: "Download audio";
-  - ready but the saved set has changed since: "Download audio" still
-    works, plus a warning sign with "Out of date. Click to regenerate".
-    "Out of date." has the tooltip "The set has changed since this audio
-    was generated."; "Click to regenerate" is a link (underlined on
-    hover, like "All sets") that regenerates the audio.
-  Generating uses the saved set, so Generate/Regenerate are disabled while
-  there are unsaved edits (tooltip: "Save your changes first") and while
-  the saved set has no sentence with both texts (tooltip: "Add a sentence
-  with both English and Chinese first"). An error from a generate attempt
-  disappears on the next save or generation.
+  - the audio is ready and matches the saved set: "Download audio";
+  - the saved set has no sentence with both texts: nothing;
+  - generation failed or was interrupted: the error in red, then a "Retry"
+    link;
+  - the audio was made before the last change to the set (only sets saved
+    before audio was generated on save): "Audio is out of date." and a
+    "Regenerate" link;
+  - no audio was ever made (same kind of set): "No audio yet." and a
+    "Generate" link.
+  "Download audio" is therefore never offered for a file that differs from
+  what is on the page. The links are underlined on hover, like "All sets".
+  Saving again while audio is generating restarts it from the new save.
 
 Sentences, one per row, drawn like the audio timeline. The list has no
 heading of its own: it starts right under the audio settings. Left to right:
@@ -162,7 +169,7 @@ one sentence the way it will sound in the audio"); in a sentence row, the
 drag handle ("Drag to reorder"), the play buttons ("Listen to the English"
 / "Listen to the Chinese" / "Stop"), the translate button ("Translate
 English to Chinese") and the bin ("Delete sentence"); the audio control's
-three messages described above.
+"Generating audio" message.
 
 ## Brand
 

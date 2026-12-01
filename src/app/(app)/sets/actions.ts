@@ -6,11 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, notInArray } from "drizzle-orm";
 import { db } from "@/db";
-import { sentences, sets } from "@/db/schema";
+import { sentences, sets, type User } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { toPinyin } from "@/lib/pinyin";
 import { AI_SENTENCES, LIMITS, type EditorData, type VoiceChoice } from "@/lib/set-editor";
-import { startGeneration } from "@/lib/audio/generate";
+import { startGeneration, syncAudio } from "@/lib/audio/generate";
 import type { AudioState } from "@/lib/audio/status";
 import { setAudioPath } from "@/lib/audio/storage";
 import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
@@ -89,6 +89,14 @@ function readInput(input: EditorData) {
   };
 }
 
+// The audio follows the saved set: every save brings it up to date in the
+// background. A problem starting that must not undo a save that succeeded.
+async function refreshAudio(user: User, uuid: string) {
+  const set = await getSet(user, uuid);
+  if (!set) return;
+  await syncAudio(set).catch((error) => console.error("Could not start audio generation for set", uuid, error));
+}
+
 const sentenceValues = (row: { source: string; target: string }, position: number) => ({
   position,
   source: row.source,
@@ -122,6 +130,7 @@ export async function createSet(input: EditorData): Promise<CreateSetResult> {
     return created.uuid;
   });
 
+  await refreshAudio(user, uuid);
   revalidatePath("/");
   return { uuid };
 }
@@ -171,6 +180,7 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
     }
   });
 
+  await refreshAudio(user, uuid);
   revalidatePath("/");
   revalidatePath(`/sets/${uuid}`);
   const saved = (await getSet(user, uuid))!;
@@ -353,15 +363,13 @@ export async function suggestSentences(title: string, description: string, sente
 
 export type AudioResult = { error: string } | { audio: AudioState };
 
-// Starts generating the set's audio from its saved content and returns at
-// once; the editor then polls getAudio() until it is ready.
+// Generates the set's audio again from its saved content (the editor's
+// Retry link; normally saving does this) and returns at once; the editor
+// then polls getAudio() until it is ready.
 export async function generateAudio(uuid: string): Promise<AudioResult> {
   const user = await requireUser();
   const set = await getSet(user, uuid);
   if (!set) return { error: "This set no longer exists." };
-  if (!process.env.AZURE_SPEECH_KEY || !process.env.AZURE_SPEECH_REGION) {
-    return { error: "Speech is not set up yet." };
-  }
 
   const error = await startGeneration(set);
   if (error) return { error };
@@ -372,7 +380,12 @@ export async function getAudio(uuid: string): Promise<AudioResult> {
   const user = await requireUser();
   const set = await getSet(user, uuid);
   if (!set) return { error: "This set no longer exists." };
-  return { audio: await getAudioState(set) };
+  const audio = await getAudioState(set);
+  // The page the browser keeps for this set was rendered while the audio was
+  // generating. Once it is over, refresh that page, or coming back to the
+  // set would show "Generating" again until the first poll.
+  if (audio.status !== "generating") revalidatePath(`/sets/${uuid}`);
+  return { audio };
 }
 
 export async function deleteSet(uuid: string) {

@@ -42,6 +42,12 @@ const snapshot = (title: string, description: string, settings: SetSettings, row
   sentences: rows.map(({ uuid, source, target }) => ({ uuid, source, target })),
 });
 
+// The part of the set the audio is made from: the settings and, in order,
+// the sentences that have both texts. Title and description are not in it.
+const spoken = (data: EditorData) =>
+  data.sentences.map((s) => [s.source.trim(), s.target.trim()]).filter(([source, target]) => source && target);
+const audioKey = (data: EditorData) => JSON.stringify([data.settings, spoken(data)]);
+
 type Props = { uuid: string | null; initial: EditorData; initialAudio: AudioState };
 
 // Next keeps recently visited pages alive in the background, so discarded
@@ -103,11 +109,14 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const dirty = JSON.stringify(current) !== saved;
   useUnsavedChanges(dirty);
 
-  // Audio is made from the saved set, and needs a sentence with both texts.
-  const nothingToGenerate = useMemo(
-    () => !(JSON.parse(saved) as EditorData).sentences.some((s) => s.source.trim() && s.target.trim()),
-    [saved],
-  );
+  // Audio is made from the saved set on every save. Compare what it was
+  // made from with the page as it is now, to know whether a save would
+  // change it.
+  const savedAudio = useMemo(() => {
+    const data = JSON.parse(saved) as EditorData;
+    return { key: audioKey(data), empty: spoken(data).length === 0 };
+  }, [saved]);
+  const audioPending = audioKey(current) !== savedAudio.key;
 
   const save = () =>
     startSaving(async () => {
@@ -305,7 +314,14 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
       <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
         <div className="mx-auto flex min-h-16 w-full max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <AudioControl uuid={uuid} audio={audio} onChange={setAudio} unsaved={dirty} empty={nothingToGenerate} />
+          <AudioControl
+            uuid={uuid}
+            audio={audio}
+            onChange={setAudio}
+            pending={audioPending}
+            speakable={spoken(current).length > 0}
+            empty={savedAudio.empty}
+          />
           <div className="ml-auto flex items-center gap-4">
             {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
             {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink">{message.text}</p>}
