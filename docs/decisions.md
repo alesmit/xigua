@@ -419,3 +419,24 @@ replaces the small logo, and dozing in the empty states), not on the
 working screens; those get only light motion (list rows rising in, writing
 square character tilting on hover, logo wiggle, "Saved." pop, buttons
 shrinking when pressed); nothing moves under reduced motion.
+
+**Fixes from the second whole-repository review** (owner, 2026-12-01). A
+second code review found no major issues, four moderate ones and a list of
+minor ones. The owner had these fixed, one commit each: all four moderate
+issues, the security headers, validation of server action inputs with a
+library, a timeout on the calls to Azure, the duplicated functions and all
+the smells. The owner left alone: the correctness nits (the rate limiter
+existing twice, the wording of Azure's 400 error, the second fetch for a
+preview's error message, the `filename*` encoding), the repeated markup and
+strings repeated only two or three times, and the other hardening notes
+(`requireUser()` on `/sets/new`, revoking sessions, the Postgres port in
+`docker-compose.yml`, validating env variables). The agent's calls made
+while fixing are listed with each fix below.
+
+**Unused clips are pruned; the cache no longer only grows** (agent,
+2026-12-01, from the review above). Chosen over not caching previews of
+free text, which would have made a sentence heard in the editor cost a
+second Azure call when its set is generated. A clip file is deleted when no
+saved set's plan contains it and it is more than a day old; pruning runs
+after a generation job finishes, at most once an hour. `audio_clips` rows
+are kept as the record of characters synthesized.

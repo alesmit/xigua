@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { audioClips, sets, type SentenceSet } from "@/db/schema";
 import { PCM, SpeechError, synthesize } from "@/lib/speech/provider";
 import { buildPlan, type Clip, type Plan } from "./plan";
+import { pruneClips } from "./prune";
 import { clipPath, ensureStorage, setAudioPath } from "./storage";
 
 // Builds the audio file for one set. Runs in the background inside the app
@@ -185,6 +186,8 @@ async function run(set: SentenceSet, plan: Plan, missing: Clip[], live: () => bo
       .update(sets)
       .set({ audioStatus: "ready", audioFingerprint: plan.fingerprint, audioGeneratedAt: new Date(), audioError: null })
       .where(eq(sets.id, set.id));
+    // A finished job is a good moment to drop clips no set uses any more.
+    void pruneClips().catch((error) => console.error("Could not prune the clip cache", error));
   } catch (error) {
     // A superseded job leaves the set's status to the job that replaced it.
     if (!live()) return;

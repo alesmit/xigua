@@ -73,6 +73,8 @@ write the set's whole list in one transaction.
 
 Bookkeeping for the clip cache; the audio is the file
 `<STORAGE_DIR>/clips/<hash>.pcm`. Not tied to a user or set.
+A row outlives its file: pruning (`src/lib/audio/prune.ts`) deletes unused
+clip files but keeps the rows as a record of what was synthesized.
 
 | Column | Notes |
 |---|---|

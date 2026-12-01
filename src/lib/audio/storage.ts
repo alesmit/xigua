@@ -7,10 +7,11 @@ import path from "node:path";
 //   sets/<set uuid>.mp3  finished files
 const root = () => path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR ?? "./storage");
 
-export const clipPath = (hash: string) => path.join(root(), "clips", `${hash}.pcm`);
+export const clipsDir = () => path.join(root(), "clips");
+export const clipPath = (hash: string) => path.join(clipsDir(), `${hash}.pcm`);
 export const setAudioPath = (setUuid: string) => path.join(root(), "sets", `${setUuid}.mp3`);
 
 export async function ensureStorage() {
-  await mkdir(path.join(root(), "clips"), { recursive: true });
+  await mkdir(clipsDir(), { recursive: true });
   await mkdir(path.join(root(), "sets"), { recursive: true });
 }

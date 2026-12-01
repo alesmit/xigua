@@ -235,6 +235,13 @@ Code is in `src/lib/audio/`.
   cached as `<STORAGE_DIR>/clips/<hash>.pcm`, shared across sets and users,
   with a row in `audio_clips` for bookkeeping. The file is the source of
   truth: if it is missing the clip is synthesized again.
+- **Pruning the cache** (`prune.ts`): after a job finishes, and at most
+  once an hour, `pruneClips()` builds the plan of every saved set and
+  deletes the clip files that none of them uses and that are more than a
+  day old (previews of text that was never saved, old wordings of edited
+  sentences, leftover temporary files). The day's grace keeps a sentence
+  heard in the editor cached until its set is saved. The `audio_clips` rows
+  stay: they record what was synthesized, for quota tracking.
 - **Generating** (`generate.ts`): `createSet` and `saveSet` call
   `syncAudio` after storing the set. With nothing to speak it deletes the
   MP3 and sets `none`; if the set is `ready` with the same fingerprint
@@ -305,8 +312,8 @@ Code is in `src/lib/audio/`.
 - Changing only the pauses re-encodes but synthesizes nothing. Title and
   description do not affect the fingerprint.
 - Storage is a disk directory, so the app must run as a **single
-  instance**. Deleting a set deletes its MP3; cached clips are never
-  deleted.
+  instance**. Deleting a set deletes its MP3; its clips go at a later
+  pruning if no other set uses them.
 
 ## Environments
 
