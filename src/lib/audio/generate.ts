@@ -1,13 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
 import { readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { once } from "node:events";
-import { Mp3Encoder } from "@breezystack/lamejs";
+import path from "node:path";
+import { Worker } from "node:worker_threads";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { audioClips, sets, type SentenceSet } from "@/db/schema";
 import { PCM, SpeechError, synthesize } from "@/lib/speech/provider";
+import type { Mp3Job } from "./mp3-worker.mts";
 import { buildPlan, type Clip, type Plan } from "./plan";
 import { pruneClips } from "./prune";
 import { clipPath, ensureStorage, setAudioPath } from "./storage";
@@ -58,49 +58,52 @@ async function isCached(clip: Clip) {
   );
 }
 
+// Next does not bundle the worker; Node loads it from the source tree, which
+// is there in development and on Railway alike (the app starts from the
+// repository root).
+const MP3_WORKER = path.join(/* turbopackIgnore: true */ process.cwd(), "src/lib/audio/mp3-worker.mts");
+// How often a running encode checks that its job has not been superseded.
+const CANCEL_CHECK_MS = 500;
+
+// Encodes the plan into `file`, in a worker thread so the server stays
+// responsive however long the audio is.
 async function writeMp3(plan: Plan, file: string, live: () => boolean) {
-  const encoder = new Mp3Encoder(PCM.channels, PCM.sampleRate, MP3_KBPS);
   // Unique per job, so a superseded job cannot touch the new job's file.
   const tmp = `${file}.${randomUUID()}.tmp`;
-  const out = createWriteStream(tmp);
-  // Always listened to, so a disk error (a full volume, say) fails this job
-  // instead of crashing the server as an unhandled stream error.
-  let failure: Error | null = null;
-  out.on("error", (error) => {
-    failure = error;
-  });
-  const write = async (chunk: Uint8Array) => {
-    if (failure) throw failure;
-    if (chunk.length && !out.write(chunk)) await once(out, "drain");
-  };
-  const encode = async (samples: Int16Array) => {
-    // In slices, yielding in between, so the server stays responsive.
-    const slice = 1152 * 200;
-    for (let i = 0; i < samples.length; i += slice) {
-      await write(encoder.encodeBuffer(samples.subarray(i, i + slice)));
-      await new Promise((resolve) => setImmediate(resolve));
-    }
+  const job: Mp3Job = {
+    steps: plan.steps.map((step) => ("clip" in step ? { file: clipPath(step.clip.hash) } : step)),
+    out: tmp,
+    channels: PCM.channels,
+    sampleRate: PCM.sampleRate,
+    kbps: MP3_KBPS,
   };
 
+  const worker = new Worker(/* turbopackIgnore: true */ MP3_WORKER, { workerData: job });
+  let watch: ReturnType<typeof setInterval> | undefined;
   try {
-    for (const step of plan.steps) {
-      if (!live()) throw CANCELLED;
-      if ("clip" in step) {
-        const pcm = await readFile(clipPath(step.clip.hash));
-        await encode(new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 2)));
-      } else {
-        await encode(new Int16Array(Math.round((step.silenceMs / 1000) * PCM.sampleRate)));
-      }
-    }
-    await write(encoder.flush());
-    out.end();
-    await once(out, "finish");
+    await new Promise<void>((resolve, reject) => {
+      let done = false;
+      worker.once("message", () => {
+        done = true;
+        resolve();
+      });
+      // A failure inside the worker (a missing clip, a full disk) fails this job.
+      worker.once("error", reject);
+      worker.once("exit", () => {
+        if (!done) reject(new Error("The MP3 encoder stopped before finishing"));
+      });
+      watch = setInterval(() => {
+        if (!live()) reject(CANCELLED);
+      }, CANCEL_CHECK_MS);
+    });
     if (!live()) throw CANCELLED;
     await rename(tmp, file);
   } catch (error) {
-    out.destroy();
+    await worker.terminate();
     await rm(tmp, { force: true }).catch(() => {});
     throw error;
+  } finally {
+    clearInterval(watch);
   }
 }
 

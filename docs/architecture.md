@@ -299,12 +299,19 @@ Code is in `src/lib/audio/`.
   the set row, then encodes clips and silences into
   `<STORAGE_DIR>/sets/<set uuid>.mp3` (48 kbps mono, pure-JS encoder
   `@breezystack/lamejs`, no ffmpeg) and marks the set `ready` with the
-  plan's fingerprint. On error it marks the set `failed` with a message.
+  plan's fingerprint. The encoding runs in a **worker thread**
+  (`mp3-worker.mts`), so a long file does not hold up requests. Next does
+  not bundle that file: Node loads it from `src/lib/audio/` under the
+  directory the app was started in, so it may import only Node modules
+  and packages, not `@/` paths, and the source tree must be present where
+  the app runs (it is on Railway; a `standalone` build would need the
+  file copied). On error it marks the set `failed` with a message.
   A missing speech key also gives `failed` ("Speech is not set up yet.").
 - **One job per set**: `currentJob` in `generate.ts` maps a set id to the
   job that owns its audio. Starting a job replaces the entry; the replaced
-  job notices between clips, between encoding steps and before renaming
-  its (uniquely named) temporary MP3, and stops without writing the file
+  job notices between clips, within half a second while encoding (its
+  worker is stopped) and before renaming its (uniquely named) temporary
+  MP3, and stops without writing the file
   or the set's status. So a save made while audio is generating restarts
   it from the new save. The map is in memory, which the single instance
   allows; a restart loses the job and the stall rule below reports it.

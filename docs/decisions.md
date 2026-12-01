@@ -458,3 +458,13 @@ choice and gives typed output from one schema. The hand-written checks in
 gets an error message instead of a server error, and the description,
 which had no limit, is limited to 10,000 characters (far above any real
 description, and the field enforces it while typing).
+
+**The smells from the review, as fixed** (agent, 2026-12-01, from the
+review above; the owner asked for all of them). The agent's calls:
+`audio_status` stays a text column, now typed from one list and guarded by
+a check constraint, rather than becoming a Postgres enum, which is harder
+to change later; the MP3 is encoded in a worker thread loaded as a plain
+source file, not bundled by Next, because Next's documentation does not
+describe bundling Node worker threads; the sentence row moved to its own
+file and the two AI buttons share one hook; `ownedSet` is gone; the sets
+list hashes only `ready` sets.
