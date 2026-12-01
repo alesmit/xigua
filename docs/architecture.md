@@ -112,6 +112,11 @@ docker-compose.yml   local Postgres only
   transaction and returns the uuid; the editor then replaces the address
   with `/sets/[uuid]`.
 - Reordering uses `@dnd-kit` (core + sortable); it only reorders local state.
+- One row of the list is `SentenceRow` in
+  `src/components/sentence-row.tsx` (fields, play buttons, translate,
+  drag handle, bin). The two AI buttons share the `useAiAction` hook in
+  `set-editor.tsx`, which runs the action and keeps the note shown for an
+  error or "not enough context".
 - Typing must stay cheap in a set of 500 sentences. `SentenceRow` is
   wrapped in `memo` and gets stable callbacks (`updateRow`, `deleteRow`)
   and a list of keys that keeps its identity until rows are added, removed

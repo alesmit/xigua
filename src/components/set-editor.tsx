@@ -1,35 +1,28 @@
 "use client";
 
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useRouter } from "next/navigation";
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
-import { createSet, describeSet, saveSet, suggestSentences, translateSentence } from "@/app/(app)/sets/actions";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { createSet, describeSet, saveSet, suggestSentences } from "@/app/(app)/sets/actions";
 import type { AudioState } from "@/lib/audio/status";
-import { toPinyin } from "@/lib/pinyin";
-import { AI_SENTENCES, LIMITS, type EditorData, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
+import { AI_SENTENCES, LIMITS, type EditorData, type SetSettings } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
 import { ChevronIcon, PlusIcon, SparklesIcon } from "./icons";
+import { SentenceRow, type Row } from "./sentence-row";
 import { button } from "./ui";
 import { useUnsavedChanges } from "./unsaved-changes";
-import { SpeakButton } from "./voice-preview";
 
 // The whole set page: title, description, settings and sentences, saved
 // together with one Save button. Nothing is stored until Save is pressed.
 // The new-set page is the same editor with no uuid: its first Save creates
 // the set and moves to the set's own page.
 
-// The device's own modern Chinese typeface; nothing is downloaded.
-const HANZI = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif';
-
 // The dashed buttons under the sentence list.
 const addButton =
   "flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-neutral-500 hover:border-primary-ink hover:bg-primary-ink/5 hover:text-primary-ink disabled:opacity-50 disabled:hover:border-neutral-300 disabled:hover:bg-transparent disabled:hover:text-neutral-500 dark:border-neutral-700 dark:disabled:hover:border-neutral-700";
-
-type Row = { key: string; uuid: string | null; source: string; target: string };
 
 const toRows = (data: EditorData): Row[] =>
   data.sentences.map((s) => ({ key: s.uuid ?? crypto.randomUUID(), ...s }));
@@ -56,6 +49,42 @@ const spoken = (list: { source: string; target: string }[]) =>
   list.map((s) => [s.source.trim(), s.target.trim()]).filter(([source, target]) => source && target);
 const samePairs = (a: string[][], b: string[][]) =>
   a.length === b.length && a.every((pair, i) => pair[0] === b[i][0] && pair[1] === b[i][1]);
+
+type AiNoteText = { kind: "error" | "info"; text: string };
+
+// One AI button: runs `action` and keeps what there is to tell the user
+// about it. An error and "not enough context" (`unclearText`) become the
+// note shown under the field; a real answer goes to `onAnswer`.
+function useAiAction<Answer extends object>(
+  action: () => Promise<{ error: string } | { unclear: true } | Answer>,
+  unclearText: string,
+  onAnswer: (answer: Answer) => void,
+) {
+  const [running, start] = useTransition();
+  const [note, setNote] = useState<AiNoteText | null>(null);
+  const run = () =>
+    start(async () => {
+      const result = await action();
+      if ("error" in result && typeof result.error === "string") {
+        setNote({ kind: "error", text: result.error });
+      } else if ("unclear" in result) {
+        setNote({ kind: "info", text: unclearText });
+      } else {
+        setNote(null);
+        onAnswer(result as Answer);
+      }
+    });
+  return { running, note, run };
+}
+
+function AiNote({ note }: { note: AiNoteText | null }) {
+  if (!note) return null;
+  return (
+    <p role="status" className={`text-sm ${note.kind === "error" ? "text-red-600" : "text-neutral-500"}`}>
+      {note.text}
+    </p>
+  );
+}
 
 type Props = { uuid: string | null; initial: EditorData; initialAudio: AudioState };
 
@@ -97,23 +126,11 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
   // "Fill with AI" writes a description from the title and sentences on
   // screen. It only changes the field; Save still stores it.
-  const [describing, startDescribing] = useTransition();
-  const [describeNote, setDescribeNote] = useState<{ kind: "error" | "info"; text: string } | null>(null);
-  const describe = () =>
-    startDescribing(async () => {
-      const result = await describeSet(title, rows.map(({ source, target }) => ({ source, target })));
-      if ("error" in result) {
-        setDescribeNote({ kind: "error", text: result.error });
-      } else if ("unclear" in result) {
-        setDescribeNote({
-          kind: "info",
-          text: "AI does not have enough context to write a description. Give the set a clearer title or add some sentences.",
-        });
-      } else {
-        setDescribeNote(null);
-        setDescription(result.text);
-      }
-    });
+  const describe = useAiAction(
+    () => describeSet(title, rows.map(({ source, target }) => ({ source, target }))),
+    "AI does not have enough context to write a description. Give the set a clearer title or add some sentences.",
+    (answer) => setDescription(answer.text),
+  );
 
   const dirty =
     title !== saved.title ||
@@ -173,33 +190,22 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   // "Add sentences with AI" writes a few more sentences, in both languages,
   // from the title, description and sentences on screen. They are appended
   // as unsaved rows like hand-written ones.
-  const [suggesting, startSuggesting] = useTransition();
-  const [suggestNote, setSuggestNote] = useState<{ kind: "error" | "info"; text: string } | null>(null);
-  const suggest = () =>
-    startSuggesting(async () => {
-      const result = await suggestSentences(title, description, rows.map(({ source, target }) => ({ source, target })));
-      if ("error" in result) {
-        setSuggestNote({ kind: "error", text: result.error });
-      } else if ("unclear" in result) {
-        setSuggestNote({
-          kind: "info",
-          text: "AI does not have enough context to write sentences. Give the set a clearer title or description, or add some sentences.",
-        });
-      } else {
-        setSuggestNote(null);
-        setRows((list) =>
-          [...list, ...result.sentences.map((s) => ({ key: crypto.randomUUID(), uuid: null, ...s }))].slice(0, LIMITS.sentences),
-        );
-      }
-    });
+  const suggest = useAiAction(
+    () => suggestSentences(title, description, rows.map(({ source, target }) => ({ source, target }))),
+    "AI does not have enough context to write sentences. Give the set a clearer title or description, or add some sentences.",
+    (answer) =>
+      setRows((list) =>
+        [...list, ...answer.sentences.map((s) => ({ key: crypto.randomUUID(), uuid: null, ...s }))].slice(0, LIMITS.sentences),
+      ),
+  );
   const suggestLabel = (
     <>
-      {suggesting ? (
+      {suggest.running ? (
         <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
       ) : (
         <SparklesIcon />
       )}
-      {suggesting ? "Writing sentences…" : `Add ${AI_SENTENCES} sentences with AI`}
+      {suggest.running ? "Writing sentences…" : `Add ${AI_SENTENCES} sentences with AI`}
     </>
   );
 
@@ -253,24 +259,20 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           />
           <button
             type="button"
-            onClick={describe}
-            disabled={describing}
+            onClick={describe.run}
+            disabled={describe.running}
             data-tooltip="Fill with AI"
             aria-label="Fill description with AI"
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400"
           >
-            {describing ? (
+            {describe.running ? (
               <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
             ) : (
               <SparklesIcon className="size-4.5" />
             )}
           </button>
         </div>
-        {describeNote && (
-          <p role="status" className={`text-sm ${describeNote.kind === "error" ? "text-red-600" : "text-neutral-500"}`}>
-            {describeNote.text}
-          </p>
-        )}
+        <AiNote note={describe.note} />
       </section>
 
       <details className="group">
@@ -291,7 +293,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
                 <PlusIcon />
                 Add the first sentence
               </button>
-              <button type="button" className={`${button.secondary} gap-1.5`} disabled={suggesting} onClick={suggest}>
+              <button type="button" className={`${button.secondary} gap-1.5`} disabled={suggest.running} onClick={suggest.run}>
                 {suggestLabel}
               </button>
             </div>
@@ -322,18 +324,14 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             <button
               type="button"
               className={addButton}
-              disabled={suggesting || rows.length + AI_SENTENCES > LIMITS.sentences}
-              onClick={suggest}
+              disabled={suggest.running || rows.length + AI_SENTENCES > LIMITS.sentences}
+              onClick={suggest.run}
             >
               {suggestLabel}
             </button>
           </div>
         )}
-        {suggestNote && (
-          <p role="status" className={`text-sm ${suggestNote.kind === "error" ? "text-red-600" : "text-neutral-500"}`}>
-            {suggestNote.text}
-          </p>
-        )}
+        <AiNote note={suggest.note} />
       </section>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
@@ -359,148 +357,3 @@ function Editor({ uuid, initial, initialAudio }: Props) {
     </div>
   );
 }
-
-const SentenceRow = memo(function SentenceRow({
-  row,
-  sourceVoice,
-  targetVoice,
-  onChange,
-  onDelete,
-}: {
-  row: Row;
-  // The voices the play buttons speak with: the English voice and the first
-  // Chinese voice, as currently chosen in the audio settings.
-  sourceVoice: VoiceChoice;
-  targetVoice: VoiceChoice;
-  onChange: (key: string, patch: Partial<Row>) => void;
-  onDelete: (key: string) => void;
-}) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
-    id: row.key,
-  });
-  const [translating, startTranslating] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const pinyin = useMemo(() => toPinyin(row.target), [row.target]);
-
-  const translate = () =>
-    startTranslating(async () => {
-      const result = await translateSentence(row.source);
-      if ("error" in result) {
-        setError(result.error);
-      } else {
-        setError(null);
-        onChange(row.key, { target: result.text });
-      }
-    });
-
-  // The blocks draw the shape, so the fields inside have no box of their own.
-  const field = "field-sizing-content resize-none overflow-hidden bg-transparent outline-none";
-  const block =
-    "flex min-h-14 min-w-0 flex-1 basis-0 items-center gap-2.5 rounded-2xl px-3 py-2 focus-within:outline-2 sm:min-h-18 focus-within:outline-offset-2 focus-within:outline-primary-ink";
-  const noNewlines = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") e.preventDefault();
-  };
-
-  // Between the two blocks on wide screens; at the end of the English block
-  // on narrow ones, where the blocks stack and a row of its own costs height.
-  const translateButton = (visibility: string) => (
-    <button
-      type="button"
-      onClick={translate}
-      disabled={translating || !row.source.trim()}
-      data-tooltip="Translate English to Chinese"
-      aria-label="Translate English to Chinese"
-      className={`${visibility} size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400`}
-    >
-      {translating ? (
-        <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
-      ) : (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4.5" aria-hidden>
-          <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
-        </svg>
-      )}
-    </button>
-  );
-
-  // Drawn like the audio timeline: an outlined English block, then a green
-  // Chinese block, in the order they are heard.
-  return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={isDragging ? "relative z-10 opacity-80" : ""}
-    >
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          aria-label="Drag to reorder" data-tooltip="Drag to reorder"
-          className="shrink-0 cursor-grab touch-none max-sm:hidden rounded p-1 text-neutral-400 hover:text-foreground active:cursor-grabbing"
-        >
-          <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden>
-            {[3, 9, 15].flatMap((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" />))}
-          </svg>
-        </button>
-
-        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-1.5 sm:flex-row sm:gap-2">
-          <div className={`${block} border border-primary-ink/50`}>
-            <SpeakButton text={row.source} voice={sourceVoice} label="English" onError={setError} />
-            <textarea
-              rows={1}
-              aria-label="English"
-              placeholder="English"
-              value={row.source}
-              maxLength={LIMITS.sentenceLength}
-              onKeyDown={noNewlines}
-              onChange={(e) => onChange(row.key, { source: e.target.value })}
-              className={`${field} min-w-0 flex-1`}
-            />
-            {translateButton("inline-flex sm:hidden")}
-          </div>
-
-          {translateButton("hidden self-center sm:inline-flex")}
-
-          <div className={`${block} bg-primary text-primary-foreground`}>
-            <SpeakButton
-              text={row.target}
-              voice={targetVoice}
-              label="Chinese"
-              onError={setError}
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 disabled:opacity-40 disabled:hover:bg-white/20"
-            />
-            <div className="min-w-0 flex-1">
-              <textarea
-                rows={1}
-                lang="zh-Hans"
-                aria-label="Chinese"
-                placeholder="中文"
-                value={row.target}
-                maxLength={LIMITS.sentenceLength}
-                onKeyDown={noNewlines}
-                onChange={(e) => onChange(row.key, { target: e.target.value })}
-                style={{ fontFamily: HANZI }}
-                className={`${field} block w-full text-lg caret-white placeholder:text-white/50`}
-              />
-              {pinyin && <p className="text-xs text-white/75">{pinyin}</p>}
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onDelete(row.key)}
-          aria-label="Delete sentence"
-          data-tooltip="Delete sentence"
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
-            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />
-          </svg>
-        </button>
-      </div>
-      {error && <p className="mt-1 text-sm text-red-600 sm:pl-8">{error}</p>}
-    </li>
-  );
-});
