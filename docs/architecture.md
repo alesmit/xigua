@@ -48,6 +48,7 @@ src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/sentences.ts  the one query for a set's sentences in order
 src/lib/voices.ts   voice catalog and the limits for speed and pauses
 src/lib/set-editor.ts  types shared by the set page and the editor
+src/lib/set-input.ts   zod schemas for everything the browser sends
 src/lib/speech/     speech provider interface and the Azure engine
 src/lib/audio/      plan, clip cache, generation job, status, storage paths
 src/app/api/sets/[uuid]/audio/  audio download route handler; status/ is the progress route
@@ -67,6 +68,14 @@ docker-compose.yml   local Postgres only
   (for example `src/lib/sets.ts`), which always filter by the signed-in user.
 - Changes go through Server Actions (`actions.ts` next to the pages). Every
   action starts with `requireUser()` and scopes its query to that user.
+- **Input validation:** what the browser sends is parsed with **zod**
+  schemas in `src/lib/set-input.ts` before it is used: `setInputSchema`
+  (Save), `voiceChoiceSchema` (also the voice preview route),
+  `translateInputSchema` and `aiContextSchema` (the AI buttons, which cut
+  long texts instead of refusing them). Each rule carries the message the
+  user sees; `firstIssue()` picks the one to return. A new action or route
+  that takes input gets a schema there. The limits themselves are `LIMITS`
+  in `src/lib/set-editor.ts` and the ranges in `src/lib/voices.ts`.
 - Next keeps up to three recently visited pages mounted in the background
   (React Activity), so client state such as form messages and typed input
   survives navigating away and back. Forms must reset themselves when

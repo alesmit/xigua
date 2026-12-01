@@ -247,6 +247,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             placeholder="Add a description…"
             rows={1}
             value={description}
+            maxLength={LIMITS.descriptionLength}
             onChange={(e) => setDescription(e.target.value)}
             className="-ml-2 block min-w-0 flex-1 resize-none overflow-hidden rounded-lg border border-transparent bg-transparent px-2 py-1 text-neutral-600 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:text-neutral-400 dark:placeholder:text-neutral-600 dark:hover:border-neutral-700"
           />

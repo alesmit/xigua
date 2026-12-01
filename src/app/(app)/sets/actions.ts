@@ -15,59 +15,21 @@ import { planFor } from "@/lib/audio/plan";
 import { audioState, type AudioState } from "@/lib/audio/status";
 import { setAudioPath } from "@/lib/audio/storage";
 import { listSentences } from "@/lib/sentences";
+import { aiContextSchema, firstIssue, setInputSchema, translateInputSchema } from "@/lib/set-input";
 import { getAudioState, getEditorData, getSet, ownedSet } from "@/lib/sets";
-import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, type VoiceLanguage } from "@/lib/voices";
 
 export type SaveSetResult = { error: string } | { data: EditorData; audio: AudioState };
 export type CreateSetResult = { error: string } | { uuid: string };
 
-function checkVoice(choice: VoiceChoice, language: VoiceLanguage): string | null {
-  const voice = findVoice(choice?.actor);
-  if (!voice || voice.language !== language) return "Unknown voice.";
-  if (!(choice.speed >= SPEED.min && choice.speed <= SPEED.max)) {
-    return `Speed must be between ${SPEED.min} and ${SPEED.max}.`;
-  }
-  if (choice.style && !voice.styles.includes(choice.style)) return "Unknown voice style.";
-  return null;
-}
-
-const validPause = (ms: number) => Number.isInteger(ms) && ms >= PAUSE_MS.min && ms <= PAUSE_MS.max;
-
 // Validates what the editor sends and turns it into the set's columns and
 // its sentence rows; rows with no text at all are dropped.
-function readInput(input: EditorData) {
-  const title = String(input.title ?? "").trim();
-  const description = String(input.description ?? "").trim();
-  if (!title) return { error: "Title is required." };
-  if (title.length > LIMITS.titleLength) return { error: "Title is too long." };
-
-  const { settings } = input;
-  if (!validPause(settings?.msPauseShort) || !validPause(settings?.msPauseLong)) {
-    return { error: `Pauses must be whole numbers between ${PAUSE_MS.min} and ${PAUSE_MS.max} ms.` };
-  }
-  const targetVoices = settings.targetVoices ?? [];
-  if (targetVoices.length < 1 || targetVoices.length > MAX_TARGET_VOICES) {
-    return { error: `Choose between 1 and ${MAX_TARGET_VOICES} Chinese voices.` };
-  }
-  const voiceError =
-    checkVoice(settings.sourceVoice, "source") ??
-    targetVoices.map((v) => checkVoice(v, "target")).find(Boolean);
-  if (voiceError) return { error: voiceError };
-
-  const rows = (input.sentences ?? [])
-    .map((s) => ({
-      uuid: s.uuid,
-      source: String(s.source ?? "").trim(),
-      target: String(s.target ?? "").trim(),
-    }))
-    .filter((s) => s.source || s.target);
-  if (rows.length > LIMITS.sentences) return { error: `A set can hold up to ${LIMITS.sentences} sentences.` };
-  if (rows.some((s) => s.source.length > LIMITS.sentenceLength || s.target.length > LIMITS.sentenceLength)) {
-    return { error: `Sentences can be up to ${LIMITS.sentenceLength} characters.` };
-  }
+function readInput(input: unknown) {
+  const parsed = setInputSchema.safeParse(input);
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { title, description, settings, sentences: rows } = parsed.data;
+  const { targetVoices } = settings;
 
   const speed = (v?: VoiceChoice) => (v ? v.speed.toFixed(2) : null);
-  const style = (v?: VoiceChoice) => (v?.style ? v.style : null);
   return {
     rows,
     columns: {
@@ -77,16 +39,16 @@ function readInput(input: EditorData) {
       msPauseLong: settings.msPauseLong,
       sourceVoiceActor: settings.sourceVoice.actor,
       sourceVoiceSpeed: speed(settings.sourceVoice)!,
-      sourceVoiceStyle: style(settings.sourceVoice),
+      sourceVoiceStyle: settings.sourceVoice.style,
       targetVoice1Actor: targetVoices[0].actor,
       targetVoice1Speed: speed(targetVoices[0])!,
-      targetVoice1Style: style(targetVoices[0]),
+      targetVoice1Style: targetVoices[0].style,
       targetVoice2Actor: targetVoices[1]?.actor ?? null,
       targetVoice2Speed: speed(targetVoices[1]),
-      targetVoice2Style: style(targetVoices[1]),
+      targetVoice2Style: targetVoices[1]?.style ?? null,
       targetVoice3Actor: targetVoices[2]?.actor ?? null,
       targetVoice3Speed: speed(targetVoices[2]),
-      targetVoice3Style: style(targetVoices[2]),
+      targetVoice3Style: targetVoices[2]?.style ?? null,
     },
   };
 }
@@ -222,9 +184,9 @@ export type TranslateResult = { error: string } | { text: string };
 // Translator (free tier). Called by the button between the two fields.
 export async function translateSentence(text: string): Promise<TranslateResult> {
   await requireUser();
-  const input = String(text ?? "").trim();
-  if (!input) return { error: "Nothing to translate." };
-  if (input.length > LIMITS.sentenceLength) return { error: "Sentence is too long to translate." };
+  const parsed = translateInputSchema.safeParse(text);
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const input = parsed.data;
 
   const key = process.env.AZURE_TRANSLATOR_KEY;
   const region = process.env.AZURE_TRANSLATOR_REGION;
@@ -302,11 +264,7 @@ type SentenceTexts = { source: string; target: string };
 
 // What the AI is told about the editor's sentences: one side of each
 // (English, or Chinese when the English is empty).
-const sentenceLines = (list: SentenceTexts[]) =>
-  (Array.isArray(list) ? list : [])
-    .slice(0, LIMITS.sentences)
-    .map((s) => (String(s?.source ?? "").trim() || String(s?.target ?? "").trim()).slice(0, LIMITS.sentenceLength))
-    .filter(Boolean);
+const sentenceLines = (list: SentenceTexts[]) => list.map((s) => s.source || s.target).filter(Boolean);
 
 const bulletList = (lines: string[]) => (lines.length ? lines.map((l) => `- ${l}`).join("\n") : "(none yet)");
 
@@ -324,8 +282,10 @@ Set "enough_context" to false and leave "description" empty when you cannot tell
 // not): the title plus one side of each sentence.
 export async function describeSet(title: string, sentenceList: SentenceTexts[]): Promise<DescribeResult> {
   await requireUser();
-  const name = String(title ?? "").trim().slice(0, LIMITS.titleLength);
-  const lines = sentenceLines(sentenceList);
+  const parsed = aiContextSchema.safeParse({ title, sentences: sentenceList });
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const name = parsed.data.title;
+  const lines = sentenceLines(parsed.data.sentences);
   if (!name && lines.length === 0) return { unclear: true };
 
   const result = await askClaude<{ enough_context: boolean; description: string }>(
@@ -355,9 +315,10 @@ Set "enough_context" to false and leave "sentences" empty when you cannot tell w
 // screen in the editor (saved or not). The editor appends them as unsaved rows.
 export async function suggestSentences(title: string, description: string, sentenceList: SentenceTexts[]): Promise<SuggestResult> {
   await requireUser();
-  const name = String(title ?? "").trim().slice(0, LIMITS.titleLength);
-  const about = String(description ?? "").trim().slice(0, LIMITS.aiDescriptionLength);
-  const lines = sentenceLines(sentenceList);
+  const parsed = aiContextSchema.safeParse({ title, description, sentences: sentenceList });
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { title: name, description: about } = parsed.data;
+  const lines = sentenceLines(parsed.data.sentences);
   if (!name && !about && lines.length === 0) return { unclear: true };
 
   const text = { type: "string" };

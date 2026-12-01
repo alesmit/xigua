@@ -31,7 +31,7 @@ deleted. Column defaults come from `src/lib/voices.ts`.
 |---|---|
 | `user_id` | references `users.id`, cascade |
 | `title` | varchar |
-| `description` | text |
+| `description` | text; at most 10,000 characters (checked in the save action) |
 | `ms_pause_long`, `ms_pause_short` | integers, milliseconds; defaults 1500 and 300; allowed 100 to 5000 (checked in the save action) |
 | `source_voice_actor` | voice catalog ID from `src/lib/voices.ts`, e.g. `azure:en-US-JennyNeural` |
 | `source_voice_speed` | numeric(3,2) multiplier, 1.00 = normal; allowed 0.50 to 2.00 |

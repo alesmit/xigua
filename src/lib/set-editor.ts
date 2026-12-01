@@ -25,8 +25,14 @@ export type EditorData = {
 };
 
 // aiDescriptionLength is only how much of the description the AI is sent;
-// the description itself has no limit.
-export const LIMITS = { titleLength: 200, sentenceLength: 500, sentences: 500, aiDescriptionLength: 2000 };
+// the description itself may be as long as descriptionLength.
+export const LIMITS = {
+  titleLength: 200,
+  descriptionLength: 10000,
+  sentenceLength: 500,
+  sentences: 500,
+  aiDescriptionLength: 2000,
+};
 
 // How many sentences "Add sentences with AI" writes at a time.
 export const AI_SENTENCES = 5;

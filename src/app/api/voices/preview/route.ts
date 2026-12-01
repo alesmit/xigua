@@ -3,7 +3,8 @@ import { getClip } from "@/lib/audio/generate";
 import { makeClip } from "@/lib/audio/plan";
 import { LIMITS } from "@/lib/set-editor";
 import { PCM, SpeechError } from "@/lib/speech/provider";
-import { PREVIEW_TEXT, SPEED, findVoice } from "@/lib/voices";
+import { firstIssue, voiceChoiceSchema } from "@/lib/set-input";
+import { PREVIEW_TEXT, findVoice } from "@/lib/voices";
 
 // Wraps raw PCM in a WAV header so a browser can play it as is.
 function toWav(pcm: Buffer): Uint8Array<ArrayBuffer> {
@@ -36,16 +37,16 @@ export async function GET(request: Request) {
   if (!user) return new Response("Not signed in", { status: 401 });
 
   const params = new URL(request.url).searchParams;
-  const voice = findVoice(params.get("actor") ?? "");
-  const speed = Number(params.get("speed"));
-  const style = params.get("style") || null;
-  const text = params.get("text")?.trim() || null;
-  if (!voice) return new Response("Unknown voice.", { status: 400 });
-  if (!(speed >= SPEED.min && speed <= SPEED.max)) {
-    return new Response(`Speed must be between ${SPEED.min} and ${SPEED.max}.`, { status: 400 });
-  }
-  if (style && !voice.styles.includes(style)) return new Response("Unknown voice style.", { status: 400 });
+  const choice = voiceChoiceSchema().safeParse({
+    actor: params.get("actor") ?? "",
+    speed: Number(params.get("speed")),
+    style: params.get("style"),
+  });
+  if (!choice.success) return new Response(firstIssue(choice.error), { status: 400 });
+  const { speed, style } = choice.data;
+  const voice = findVoice(choice.data.actor)!;
 
+  const text = params.get("text")?.trim() || null;
   if (text && text.length > LIMITS.sentenceLength) return new Response("Sentence is too long.", { status: 400 });
 
   try {

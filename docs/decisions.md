@@ -448,3 +448,13 @@ stricter but Next's documentation says it needs every page rendered per
 request, which is incompatible with the partial prerendering this app uses.
 The fixed policy still stops scripts, frames and form posts from or to
 other sites.
+
+**Server action inputs validated with zod; descriptions capped at 10,000
+characters** (owner asked for a validation library, 2026-12-01, from the
+review above; the rest is the agent's call). zod because it is the common
+choice and gives typed output from one schema. The hand-written checks in
+`actions.ts` and the copy in the voice preview route became schemas in
+`src/lib/set-input.ts`, with the same messages. New: a malformed request
+gets an error message instead of a server error, and the description,
+which had no limit, is limited to 10,000 characters (far above any real
+description, and the field enforces it while typing).
