@@ -207,6 +207,22 @@ docker-compose.yml   local Postgres only
 - The Google redirect address is built from `APP_URL`, not from the request,
   because behind Railway's proxy the request URL is internal.
 
+## Security headers
+
+- `next.config.ts` adds the same headers to every response: a
+  `Content-Security-Policy`, `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and, in
+  production only, `Strict-Transport-Security`. `X-Powered-By` is off.
+- The policy allows only this site, plus `https://*.googleusercontent.com`
+  for images (the avatar). **A new outside origin a page loads from
+  (image, font, script, API called from the browser) must be added to the
+  policy**, or the browser blocks it. Calls made by the server (Azure,
+  Anthropic, Google's token exchange) are not affected.
+- Scripts and styles allow inline code: the theme script and Next's own
+  bootstrap scripts are inline. A per-request nonce is not possible with
+  `cacheComponents`, because the prerendered shell is built without a
+  request.
+
 ## Voices and speech
 
 - Provider: **Azure Speech, free tier (F0)**. It stops at its monthly

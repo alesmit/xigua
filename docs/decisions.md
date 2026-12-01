@@ -440,3 +440,11 @@ second Azure call when its set is generated. A clip file is deleted when no
 saved set's plan contains it and it is more than a day old; pruning runs
 after a generation job finishes, at most once an hour. `audio_clips` rows
 are kept as the record of characters synthesized.
+
+**Security headers without a nonce** (agent, 2026-12-01, from the review
+above). The Content-Security-Policy is a fixed one set in `next.config.ts`
+that allows inline scripts and styles. A nonce-based policy would be
+stricter but Next's documentation says it needs every page rendered per
+request, which is incompatible with the partial prerendering this app uses.
+The fixed policy still stops scripts, frames and form posts from or to
+other sites.
