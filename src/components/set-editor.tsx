@@ -373,10 +373,31 @@ function SentenceRow({
   // The blocks draw the shape, so the fields inside have no box of their own.
   const field = "field-sizing-content resize-none overflow-hidden bg-transparent outline-none";
   const block =
-    "flex min-h-18 min-w-0 flex-1 basis-0 items-center gap-2.5 rounded-2xl px-3 py-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-ink";
+    "flex min-h-14 min-w-0 flex-1 basis-0 items-center gap-2.5 rounded-2xl px-3 py-2 focus-within:outline-2 sm:min-h-18 focus-within:outline-offset-2 focus-within:outline-primary-ink";
   const noNewlines = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") e.preventDefault();
   };
+
+  // Between the two blocks on wide screens; at the end of the English block
+  // on narrow ones, where the blocks stack and a row of its own costs height.
+  const translateButton = (visibility: string) => (
+    <button
+      type="button"
+      onClick={translate}
+      disabled={translating || !row.source.trim()}
+      data-tooltip="Translate English to Chinese"
+      aria-label="Translate English to Chinese"
+      className={`${visibility} size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400`}
+    >
+      {translating ? (
+        <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4.5" aria-hidden>
+          <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
+        </svg>
+      )}
+    </button>
+  );
 
   // Drawn like the audio timeline: an outlined English block, then a green
   // Chinese block, in the order they are heard.
@@ -393,14 +414,14 @@ function SentenceRow({
           {...attributes}
           {...listeners}
           aria-label="Drag to reorder" data-tooltip="Drag to reorder"
-          className="shrink-0 cursor-grab touch-none rounded p-1 text-neutral-400 hover:text-foreground active:cursor-grabbing"
+          className="shrink-0 cursor-grab touch-none max-sm:hidden rounded p-1 text-neutral-400 hover:text-foreground active:cursor-grabbing"
         >
           <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden>
             {[3, 9, 15].flatMap((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" />))}
           </svg>
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2 sm:flex-row">
+        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-1.5 sm:flex-row sm:gap-2">
           <div className={`${block} border border-primary-ink/50`}>
             <SpeakButton text={row.source} voice={sourceVoice} label="English" onError={setError} />
             <textarea
@@ -413,24 +434,10 @@ function SentenceRow({
               onChange={(e) => onChange({ source: e.target.value })}
               className={`${field} min-w-0 flex-1`}
             />
+            {translateButton("inline-flex sm:hidden")}
           </div>
 
-          <button
-            type="button"
-            onClick={translate}
-            disabled={translating || !row.source.trim()}
-            data-tooltip="Translate English to Chinese"
-            aria-label="Translate English to Chinese"
-            className="inline-flex size-8 shrink-0 items-center justify-center self-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400"
-          >
-            {translating ? (
-              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
-            ) : (
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4.5" aria-hidden>
-                <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
-              </svg>
-            )}
-          </button>
+          {translateButton("hidden self-center sm:inline-flex")}
 
           <div className={`${block} bg-primary text-primary-foreground`}>
             <SpeakButton
@@ -470,7 +477,7 @@ function SentenceRow({
           </svg>
         </button>
       </div>
-      {error && <p className="mt-1 pl-8 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-600 sm:pl-8">{error}</p>}
     </li>
   );
 }

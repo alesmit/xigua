@@ -398,3 +398,12 @@ reduced motion; the list placeholder leaves the two icon columns empty and
 does not show the "New set" button, since the page may turn out to have no
 sets; the set page placeholder covers only the title and description, not
 the audio settings or sentences.
+
+**Compact sentence rows on phones** (owner, 2026-12-01). The owner found
+the sentence rows unhandy on mobile and asked to hide the drag handle, move
+the translate button inside the field and keep the bin off a row of its
+own, to reduce the height. The agent's calls: "mobile" is below Tailwind's
+`sm` (640px), where the blocks already stacked; the translate button goes
+at the right end of the English block; the bin stays in a narrow column to
+the right of both blocks; blocks are 56px tall at least instead of 72px
+and 6px apart; reordering is simply not available on phones.

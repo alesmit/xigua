@@ -135,8 +135,13 @@ heading of its own: it starts right under the audio settings. Left to right:
 - delete button, a bin icon (no confirmation; nothing is lost until Save)
 
 The text fields have no box of their own; the block is outlined while one
-is being typed in. On narrow screens the two blocks stack, with the
-translate button between them.
+is being typed in.
+
+On narrow screens (phones) the row is more compact: the two blocks stack
+with a small gap and are shorter, the translate button sits inside the
+English block, at its right end, the bin stays to the right of the two
+blocks, and there is no drag handle, so sentences cannot be reordered
+there.
 
 The play buttons use the text and the voice (actor, speed, style) as they
 are in the editor, saved or not; they are disabled while their field is
