@@ -1,6 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import type { SentenceSet } from "@/db/schema";
+import { inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { audioClips, type SentenceSet } from "@/db/schema";
 import { listSentences } from "@/lib/sentences";
 import type { VoiceChoice } from "@/lib/set-editor";
 import { voicesOf } from "@/lib/set-voices";
@@ -63,4 +65,22 @@ export function planFor(set: SentenceSet, rows: { source: string; target: string
     JSON.stringify(steps.map((step) => ("clip" in step ? step.clip.hash : step.silenceMs))),
   );
   return { steps, clips: [...unique.values()], fingerprint };
+}
+
+// How long the file made from this plan is: its pauses plus the recorded
+// length of each clip. Null if a clip has not been synthesized yet.
+export async function planDurationMs(plan: Plan): Promise<number | null> {
+  if (plan.clips.length === 0) return null;
+  const rows = await db
+    .select({ hash: audioClips.hash, durationMs: audioClips.durationMs })
+    .from(audioClips)
+    .where(inArray(audioClips.hash, plan.clips.map((clip) => clip.hash)));
+  const lengths = new Map(rows.map((row) => [row.hash, row.durationMs]));
+  let total = 0;
+  for (const step of plan.steps) {
+    const ms = "clip" in step ? lengths.get(step.clip.hash) : step.silenceMs;
+    if (ms === undefined) return null;
+    total += ms;
+  }
+  return total;
 }

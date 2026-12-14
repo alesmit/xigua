@@ -55,7 +55,8 @@ nothing to load and shows no placeholder.
 Save creates the set.
 
 A bar fixed to the bottom of the window holds the page's actions: the audio
-control on the left (see below) and, on the right, "Unsaved changes",
+control on the left (see below), the length of the audio next to it (see
+below) and, on the right, "Unsaved changes",
 "Saved." (for three seconds after a save) or an error followed by the Save
 button. On narrow screens the bar wraps onto two lines.
 
@@ -119,6 +120,15 @@ Top section:
   "Download audio" is therefore never offered for a file that differs from
   what is on the page. The links are underlined on hover, like "All sets".
   Saving again while audio is generating restarts it from the new save.
+- **Audio length**, grey text right of the audio control, shown whenever
+  the page has a sentence with both texts (so on `/sets/new` too):
+  - the audio is ready and matches what is on the page: its exact length,
+    "12 min 34 s" (hours as "1 h 2 min 3 s");
+  - anything else (unsaved edits that change the audio, generating,
+    failed, out of date, no audio): an estimate for the page as it is now,
+    marked "≈" and rounded to 10 seconds, or to the minute from 10 minutes
+    up: "≈ 2 min 30 s", "≈ 12 min". It follows typing and the audio
+    settings at once.
 
 Sentences, one per row, drawn like the audio timeline. The list has no
 heading of its own: it starts right under the audio settings. Left to right:
@@ -198,7 +208,9 @@ one sentence the way it will sound in the audio"); in a sentence row, the
 drag handle ("Drag to reorder"), the play buttons ("Listen to the English"
 / "Listen to the Chinese" / "Stop"), the translate button ("Translate
 English to Chinese") and the bin ("Delete sentence"); the audio control's
-"Generating audio" message.
+"Generating audio" message; the audio length ("Length of the audio", or
+"Estimated length of the audio. The exact length shows once the audio is
+ready.").
 
 ## Brand
 

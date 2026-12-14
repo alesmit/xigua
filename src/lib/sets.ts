@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
-import { buildPlan, planFor } from "./audio/plan";
+import { buildPlan, planDurationMs, planFor, type Plan } from "./audio/plan";
 import { audioState, type AudioState } from "./audio/status";
 import { listSentences, type SentenceRow } from "./sentences";
 import type { EditorData } from "./set-editor";
@@ -86,6 +86,12 @@ export async function getEditorData(set: SentenceSet, rows?: SentenceRow[]): Pro
 // Where the set's audio file stands, compared with what is saved right now.
 // Only a `ready` set needs the comparison, so only then is the plan built.
 export async function getAudioState(set: SentenceSet): Promise<AudioState> {
-  const fingerprint = set.audioStatus === "ready" ? (await buildPlan(set)).fingerprint : null;
-  return audioState(set, fingerprint);
+  return set.audioStatus === "ready" ? audioStateFor(set, await buildPlan(set)) : audioState(set, null);
+}
+
+// The same for a caller that has the saved set's plan already. A file that
+// matches the plan also gets its length.
+export async function audioStateFor(set: SentenceSet, plan: Plan): Promise<AudioState> {
+  const current = set.audioStatus === "ready" && set.audioFingerprint === plan.fingerprint;
+  return audioState(set, plan.fingerprint, current ? await planDurationMs(plan) : null);
 }

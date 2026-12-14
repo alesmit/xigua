@@ -468,3 +468,13 @@ source file, not bundled by Next, because Next's documentation does not
 describe bundling Node worker threads; the sentence row moved to its own
 file and the two AI buttons share one hook; `ownedSet` is gone; the sets
 list hashes only `ready` sets.
+
+**The set page shows how long the audio is** (owner, 2026-12-14). Exact
+once the audio is ready and matches the page, an estimate marked "≈"
+otherwise, as grey text next to the audio control in the bottom bar. The
+agent's calls: the exact length is summed from the clip lengths already in
+`audio_clips` rather than stored in a new column on `sets`, so it needs no
+migration and works for audio made before this; the estimate is a
+straight-line fit of clip length to character count per language, computed
+in the browser, rather than synthesizing clips to measure them, which would
+spend Azure quota on every edit; the wording and rounding of the text.

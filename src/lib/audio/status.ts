@@ -14,10 +14,13 @@ export type AudioState = {
   done: number;
   total: number;
   error: string | null;
+  // Length of the file, when it is ready and matches the saved set and
+  // the caller asked for it (the set page does, the sets list does not).
+  durationMs: number | null;
 };
 
 // A set that has not been created yet has no audio.
-export const NO_AUDIO: AudioState = { status: "none", stale: false, done: 0, total: 0, error: null };
+export const NO_AUDIO: AudioState = { status: "none", stale: false, done: 0, total: 0, error: null, durationMs: null };
 
 // Progress of a generating set as a whole percentage. It stops at 99: with
 // every clip made the file still has to be written.
@@ -29,9 +32,14 @@ export const audioPercent = (audio: AudioState) =>
 const STALLED_AFTER_MS = 3 * 60 * 1000;
 
 // `currentFingerprint` is the fingerprint of the set as saved now; it is only
-// looked at for a `ready` set, so it may be null for any other.
-export function audioState(set: SentenceSet, currentFingerprint: string | null): AudioState {
-  const base = { done: set.audioProgressDone, total: set.audioProgressTotal, error: null, stale: false };
+// looked at for a `ready` set, so it may be null for any other. `durationMs`
+// is passed on as it is.
+export function audioState(
+  set: SentenceSet,
+  currentFingerprint: string | null,
+  durationMs: number | null = null,
+): AudioState {
+  const base = { done: set.audioProgressDone, total: set.audioProgressTotal, error: null, stale: false, durationMs };
 
   if (set.audioStatus === "generating") {
     const lastProgress = set.audioProgressAt?.getTime() ?? 0;

@@ -12,11 +12,11 @@ import { toPinyin } from "@/lib/pinyin";
 import { AI_SENTENCES, LIMITS, type EditorData } from "@/lib/set-editor";
 import { startGeneration, syncAudio } from "@/lib/audio/generate";
 import { planFor } from "@/lib/audio/plan";
-import { audioState, type AudioState } from "@/lib/audio/status";
+import type { AudioState } from "@/lib/audio/status";
 import { setAudioPath } from "@/lib/audio/storage";
 import { listSentences } from "@/lib/sentences";
 import { aiContextSchema, firstIssue, setInputSchema, translateInputSchema } from "@/lib/set-input";
-import { getAudioState, getEditorData, getSet } from "@/lib/sets";
+import { audioStateFor, getAudioState, getEditorData, getSet } from "@/lib/sets";
 import { voiceColumns } from "@/lib/set-voices";
 
 export type SaveSetResult = { error: string } | { data: EditorData; audio: AudioState };
@@ -50,7 +50,7 @@ async function afterSave(user: User, set: SentenceSet) {
   await syncAudio(set, plan).catch((error) => console.error("Could not start audio generation for set", set.uuid, error));
   // syncAudio has just written the set's audio columns.
   const saved = (await getSet(user, set.uuid)) ?? set;
-  return { data: await getEditorData(saved, rows), audio: audioState(saved, plan.fingerprint) };
+  return { data: await getEditorData(saved, rows), audio: await audioStateFor(saved, plan) };
 }
 
 const sentenceValues = (row: { source: string; target: string }, position: number) => ({

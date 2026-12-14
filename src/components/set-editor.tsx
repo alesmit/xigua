@@ -5,6 +5,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSo
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createSet, describeSet, saveSet, suggestSentences } from "@/app/(app)/sets/actions";
+import { estimateDurationMs, formatDuration } from "@/lib/audio/duration";
 import type { AudioState } from "@/lib/audio/status";
 import { AI_SENTENCES, LIMITS, type EditorData, type SetSettings } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
@@ -145,6 +146,11 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const spokenNow = useMemo(() => spoken(rows), [rows]);
   const spokenSaved = useMemo(() => spoken(saved.sentences), [saved]);
   const audioPending = !sameSettings(settings, saved.settings) || !samePairs(spokenNow, spokenSaved);
+
+  // How long the audio is: the real length of a file that matches the page,
+  // an estimate from the texts and settings on the page otherwise.
+  const estimatedMs = useMemo(() => estimateDurationMs(spokenNow, settings), [spokenNow, settings]);
+  const exactMs = !audioPending && audio.status === "ready" && !audio.stale ? audio.durationMs : null;
 
   const save = () =>
     startSaving(async () => {
@@ -344,6 +350,18 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             speakable={spokenNow.length > 0}
             empty={spokenSaved.length === 0}
           />
+          {spokenNow.length > 0 && (
+            <p
+              className="text-sm text-neutral-500"
+              data-tooltip={
+                exactMs === null
+                  ? "Estimated length of the audio. The exact length shows once the audio is ready."
+                  : "Length of the audio"
+              }
+            >
+              {formatDuration(exactMs ?? estimatedMs, exactMs === null)}
+            </p>
+          )}
           <div className="ml-auto flex items-center gap-4">
             {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
             {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink motion-safe:animate-pop">{message.text}</p>}

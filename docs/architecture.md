@@ -343,6 +343,16 @@ Code is in `src/lib/audio/`.
   It also compares the settings and complete sentences on screen with the
   last save (`audioPending` in `set-editor.tsx`) to know whether a save
   would change the audio; while it would, the audio control hides Download.
+- **Length** (`duration.ts`, `planDurationMs` in `plan.ts`): the exact
+  length of a file is the plan's pauses plus each clip's
+  `audio_clips.duration_ms`; nothing is stored on the set. `getAudioState`
+  and the save action put it in `AudioState.durationMs` for a `ready` set
+  that matches its plan (the sets list leaves it null). Otherwise the
+  editor shows `estimateDurationMs()`: the same sequence with each clip
+  guessed from its text length and voice speed, using per-language
+  constants fitted to the local `audio_clips` rows on 2026-12-14 (about
+  7 to 9% average error per clip). It runs in the browser, so estimating
+  costs no speech quota.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
   as an attachment named after the set. It answers 404 unless the set is
   `ready` and its fingerprint matches the current plan.
