@@ -5,20 +5,23 @@ record every change here.
 
 | Path | What it shows |
 |---|---|
-| `/sign-in` | Centred card: the mascot waving (see "Mascot and motion"), the product name, tagline, "Continue with Google" button (Google shows its account chooser). When someone signed in on this browser before, the button reads "Continue as <name>" with the email under it and goes straight in with that account, and a "Sign in with another account" link under it opens Google's account chooser. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
+| `/sign-in` | Centred card: the mascot waving (see "Mascot and motion"), the product name, tagline ("Learn languages by listening."), "Continue with Google" button (Google shows its account chooser). When someone signed in on this browser before, the button reads "Continue as <name>" with the email under it and goes straight in with that account, and a "Sign in with another account" link under it opens Google's account chooser. Shows a message when sign-in failed or the account is not on the allowlist. Signed-in users are sent to `/`. |
 | `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, the dozing mascot, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
-| `/sets/new` | The set editor (see below) with nothing in it: empty title and description, default audio settings, no sentences. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control is empty until a sentence has both texts, then reads "Save to generate audio". |
+| `/sets/new` | The set editor (see below) with nothing in it: empty title and description, English → Chinese, default audio settings, no sentences. The only page where the set's languages can be chosen. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control is empty until a sentence has both texts, then reads "Save to generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |
 
 ## Sets list (`/`)
 
 Rows sit directly on the page, separated by thin lines; no table, card or
 background. Each row, left to right:
-- the first Chinese character of the set in a writing square (田字格: thin
-  green outline with dashed centre lines), empty when the set has no Chinese
-  yet
-- the title and, under it, the set's first Chinese sentence with its pinyin
-  in grey beside it ("Nothing written yet" when there is none)
+- a writing square (田字格: thin green outline with dashed centre lines)
+  holding the first character of the set's Chinese side, source or target;
+  when neither side is Chinese, the first letter of its target side. Empty
+  when that side has no text yet
+- the title with the set's languages beside it in small grey capitals
+  ("EN → ZH", "ZH → IT") and, under it, the set's first target sentence,
+  with its pinyin in grey beside it when the target is Chinese ("Nothing
+  written yet" when there is none)
 - the number of sentences and the last-updated date (date only)
 - a download icon for the set's audio (see below)
 - a bin icon that opens the delete confirmation
@@ -69,16 +72,26 @@ Top section:
 - Description: directly under the title, in grey text, with the same
   plain-text look and hover border and no label. Empty, it reads "Add a
   description…". It grows with the text; there is no resize handle.
+  The description is always written in English, whatever the set's
+  languages.
   A sparkle icon to its right ("Fill with AI") writes a short description
   from the title and the sentences on screen, replacing what is there; it
   is an unsaved edit like any other. If the title and sentences do not say
   what the set is about, a grey note under the field says the AI does not
   have enough context and the description is left alone. Errors (not set
   up, credit run out) show there in red.
-- **Audio settings**, a collapsible section under the description: closed
+- **Languages**, a line under the description. On `/sets/new`: two small
+  pickers with an arrow between them, source then target, each listing
+  Italian, English, Spanish and Chinese; English → Chinese at first.
+  Picking the language the other side already has swaps the two. A side
+  whose language changes goes back to that language's default voice (and a
+  single voice, for the target); sentences already typed stay as they are.
+  On a saved set: plain grey text, "English → Chinese", not editable.
+- **Audio settings**, a collapsible section under the languages: closed
   when the page opens, with only its heading and a chevron to its right showing;
   clicking the heading opens or closes it, and its state is not
-  remembered. Inside is a timeline: one sentence drawn the way it will be heard. From left to right: the English
+  remembered. Labels in it name the set's languages ("Italian voice", "Add
+  Spanish voice"); the examples here are for English → Chinese. Inside is a timeline: one sentence drawn the way it will be heard. From left to right: the English
   voice (outlined block), short pause, each Chinese voice (green blocks,
   short pause between them), long pause, then a loop mark for "next
   sentence". Pauses are gaps as wide as they are long, labelled in seconds.
@@ -88,8 +101,9 @@ Top section:
     also "Remove this voice". A pause has a slider (0.1 to 5 s in 0.1 s
     steps). The English voice is selected at first.
   - Each voice block has a round play button that speaks a fixed sample
-    ("Hi, what's your name?" for the English voice, "你好，你叫什么名字？" for
-    Chinese voices) with the actor, speed and style as currently chosen,
+    ("Hi, what's your name?" for an English voice, "你好，你叫什么名字？" for
+    a Chinese one, "Ciao, come ti chiami?" Italian, "Hola, ¿cómo te
+    llamas?" Spanish) with the actor, speed and style as currently chosen,
     saved or not.
   - "Play one sentence" plays every voice's sample in order with the real
     pauses; the block being spoken lifts and the pause being waited fills
@@ -133,23 +147,27 @@ Top section:
 Sentences, one per row, drawn like the audio timeline. The list has no
 heading of its own: it starts right under the audio settings. Left to right:
 - drag handle (reorder by drag and drop, also works from the keyboard)
-- an outlined English block: a round play button that speaks what is
-  written with the set's English voice, then the English text
+- an outlined source block: a round play button that speaks what is
+  written with the set's source voice, then the source text
 - translate button, a borderless grey "文A" translate icon like the bin
-  (green on hover, a spinner while translating): fills the Chinese text
-  from the English one
-- a green Chinese block: a round play button that speaks what is written
-  with the set's first Chinese voice, then the Chinese text (editable, in
-  the device's Chinese typeface) with its pinyin under it, read-only,
-  updating live
+  (green on hover, a spinner while translating): fills the target text
+  from the source one
+- a green target block: a round play button that speaks what is written
+  with the set's first target voice, then the target text
 - delete button, a bin icon (no confirmation; nothing is lost until Save)
+
+An empty field shows its language's own name ("English", "中文",
+"Italiano", "Español"). A Chinese text, on either side, is larger, in the
+device's Chinese typeface, and has a second line under it with its pinyin,
+read-only and updating live (grey in the outlined block, pale in the green
+one). Other languages have one line.
 
 The text fields have no box of their own; the block is outlined while one
 is being typed in.
 
 On narrow screens (phones) the row is more compact: the two blocks stack
 with a small gap and are shorter, the translate button sits inside the
-English block, at its right end, the bin stays to the right of the two
+source block, at its right end, the bin stays to the right of the two
 blocks, and there is no drag handle, so sentences cannot be reordered
 there.
 
@@ -160,7 +178,7 @@ empty and turn into a stop button while playing.
 Under the list are two dashed buttons side by side (stacked on narrow
 screens). "Add sentence", with a plus icon, appends an empty row. "Add 5
 sentences with AI", with a sparkle icon, appends five new sentences with
-both English and Chinese filled in, written from the title, the description
+both sides filled in, in the set's languages, written from the title, the description
 and the sentences on screen; they are unsaved rows like any other, so they
 can be edited or deleted before Save. While it works the button reads
 "Writing sentences…". If the title, description and sentences do not say
@@ -206,8 +224,8 @@ sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),
 the loop mark ("Then the next sentence") and "Play one sentence" ("Hear
 one sentence the way it will sound in the audio"); in a sentence row, the
 drag handle ("Drag to reorder"), the play buttons ("Listen to the English"
-/ "Listen to the Chinese" / "Stop"), the translate button ("Translate
-English to Chinese") and the bin ("Delete sentence"); the audio control's
+/ "Listen to the Chinese" / "Stop", naming the set's languages), the
+translate button ("Translate English to Chinese", likewise) and the bin ("Delete sentence"); the audio control's
 "Generating audio" message; the audio length ("Length of the audio", or
 "Estimated length of the audio. The exact length shows once the audio is
 ready.").

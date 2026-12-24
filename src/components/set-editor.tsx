@@ -7,7 +7,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createSet, describeSet, saveSet, suggestSentences } from "@/app/(app)/sets/actions";
 import { estimateDurationMs, formatDuration } from "@/lib/audio/duration";
 import type { AudioState } from "@/lib/audio/status";
-import { AI_SENTENCES, LIMITS, type EditorData, type SetSettings } from "@/lib/set-editor";
+import { LANGUAGE, LANGUAGES, type Language, type LanguagePair } from "@/lib/languages";
+import { AI_SENTENCES, LIMITS, defaultVoiceChoice, type EditorData, type SetSettings } from "@/lib/set-editor";
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
@@ -29,9 +30,16 @@ const toRows = (data: EditorData): Row[] =>
   data.sentences.map((s) => ({ key: s.uuid ?? crypto.randomUUID(), ...s }));
 
 // What is sent to the server on Save.
-const snapshot = (title: string, description: string, settings: SetSettings, rows: Row[]): EditorData => ({
+const snapshot = (
+  title: string,
+  description: string,
+  languages: LanguagePair,
+  settings: SetSettings,
+  rows: Row[],
+): EditorData => ({
   title,
   description,
+  languages,
   settings,
   sentences: rows.map(({ uuid, source, target }) => ({ uuid, source, target })),
 });
@@ -87,6 +95,29 @@ function AiNote({ note }: { note: AiNoteText | null }) {
   );
 }
 
+// One of the two language pickers on the new-set page.
+function LanguageSelect(props: { label: string; value: Language; onChange: (language: Language) => void }) {
+  return (
+    // The browser's own arrow sits against the border, so the picker draws
+    // its own, with room around it.
+    <span className="relative inline-flex items-center">
+      <select
+        aria-label={props.label}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value as Language)}
+        className="appearance-none rounded-lg border border-neutral-300 bg-transparent py-1 pr-8 pl-3 outline-none hover:border-neutral-400 focus:border-primary-ink dark:border-neutral-700 dark:hover:border-neutral-600"
+      >
+        {LANGUAGES.map((language) => (
+          <option key={language} value={language}>
+            {LANGUAGE[language].name}
+          </option>
+        ))}
+      </select>
+      <ChevronIcon className="pointer-events-none absolute right-2.5 size-3.5 rotate-90 text-neutral-400" />
+    </span>
+  );
+}
+
 type Props = { uuid: string | null; initial: EditorData; initialAudio: AudioState };
 
 // Next keeps recently visited pages alive in the background, so discarded
@@ -103,6 +134,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   const [saved, setSaved] = useState(initial);
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
+  const [languages, setLanguages] = useState(initial.languages);
   const [settings, setSettings] = useState(initial.settings);
   const [rows, setRows] = useState(() => toRows(initial));
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
@@ -128,14 +160,30 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   // "Fill with AI" writes a description from the title and sentences on
   // screen. It only changes the field; Save still stores it.
   const describe = useAiAction(
-    () => describeSet(title, rows.map(({ source, target }) => ({ source, target }))),
+    () => describeSet(title, rows.map(({ source, target }) => ({ source, target })), languages),
     "AI does not have enough context to write a description. Give the set a clearer title or add some sentences.",
     (answer) => setDescription(answer.text),
   );
 
+  // The languages can be chosen until the set is saved for the first time.
+  // Picking the other side's language swaps the two. A side whose language
+  // changed goes back to that language's default voice.
+  const chooseLanguage = (side: "source" | "target", language: Language) => {
+    const other = side === "source" ? "target" : "source";
+    const next = { ...languages, [side]: language, ...(languages[other] === language ? { [other]: languages[side] } : {}) };
+    setLanguages(next);
+    setSettings((current) => ({
+      ...current,
+      sourceVoice: next.source === languages.source ? current.sourceVoice : defaultVoiceChoice(next.source),
+      targetVoices: next.target === languages.target ? current.targetVoices : [defaultVoiceChoice(next.target)],
+    }));
+  };
+
   const dirty =
     title !== saved.title ||
     description !== saved.description ||
+    languages.source !== saved.languages.source ||
+    languages.target !== saved.languages.target ||
     !sameSettings(settings, saved.settings) ||
     !sameSentences(rows, saved.sentences);
   useUnsavedChanges(dirty);
@@ -149,12 +197,12 @@ function Editor({ uuid, initial, initialAudio }: Props) {
 
   // How long the audio is: the real length of a file that matches the page,
   // an estimate from the texts and settings on the page otherwise.
-  const estimatedMs = useMemo(() => estimateDurationMs(spokenNow, settings), [spokenNow, settings]);
+  const estimatedMs = useMemo(() => estimateDurationMs(spokenNow, settings, languages), [spokenNow, settings, languages]);
   const exactMs = !audioPending && audio.status === "ready" && !audio.stale ? audio.durationMs : null;
 
   const save = () =>
     startSaving(async () => {
-      const current = snapshot(title, description, settings, rows);
+      const current = snapshot(title, description, languages, settings, rows);
       if (!uuid) {
         const created = await createSet(current);
         if ("error" in created) {
@@ -177,6 +225,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       setSaved(data);
       setTitle(data.title);
       setDescription(data.description);
+      setLanguages(data.languages);
       setSettings(data.settings);
       setRows(toRows(data));
       setMessage({ kind: "ok", text: "Saved." });
@@ -197,7 +246,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   // from the title, description and sentences on screen. They are appended
   // as unsaved rows like hand-written ones.
   const suggest = useAiAction(
-    () => suggestSentences(title, description, rows.map(({ source, target }) => ({ source, target }))),
+    () => suggestSentences(title, description, rows.map(({ source, target }) => ({ source, target })), languages),
     "AI does not have enough context to write sentences. Give the set a clearer title or description, or add some sentences.",
     (answer) =>
       setRows((list) =>
@@ -279,6 +328,17 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           </button>
         </div>
         <AiNote note={describe.note} />
+        {uuid ? (
+          <p className="px-0 py-1 text-sm text-neutral-500">
+            {LANGUAGE[languages.source].name} → {LANGUAGE[languages.target].name}
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2 py-1 text-sm text-neutral-600 dark:text-neutral-400">
+            <LanguageSelect label="Source language" value={languages.source} onChange={(l) => chooseLanguage("source", l)} />
+            <span aria-hidden>→</span>
+            <LanguageSelect label="Target language" value={languages.target} onChange={(l) => chooseLanguage("target", l)} />
+          </div>
+        )}
       </section>
 
       <details className="group">
@@ -287,7 +347,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           <ChevronIcon className="size-4 text-neutral-400 transition-transform group-open:rotate-90" />
         </summary>
         <div className="mt-3">
-          <AudioTimeline settings={settings} onChange={setSettings} />
+          <AudioTimeline settings={settings} languages={languages} onChange={setSettings} />
         </div>
       </details>
 
@@ -312,6 +372,8 @@ function Editor({ uuid, initial, initialAudio }: Props) {
                 <SentenceRow
                   key={row.key}
                   row={row}
+                  sourceLanguage={languages.source}
+                  targetLanguage={languages.target}
                   sourceVoice={settings.sourceVoice}
                   targetVoice={settings.targetVoices[0]}
                   onChange={updateRow}

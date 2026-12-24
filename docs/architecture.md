@@ -47,6 +47,7 @@ src/components/     shared client components; ui.ts holds shared Tailwind class 
 src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/sentences.ts  the one query for a set's sentences in order
 src/lib/set-voices.ts  the one mapping between a set's voice columns and voice choices
+src/lib/languages.ts  the languages a set can use and what each needs (names, codes, whether it has pinyin)
 src/lib/voices.ts   voice catalog and the limits for speed and pauses
 src/lib/set-editor.ts  types shared by the set page and the editor
 src/lib/set-input.ts   zod schemas for everything the browser sends
@@ -124,7 +125,9 @@ docker-compose.yml   local Postgres only
   audio comparisons walk the lists and stop at the first difference; do
   not go back to serialising the whole set on every render.
 - Pinyin is shown live in the browser and stored on save, both through
-  `src/lib/pinyin.ts`, so the two always agree.
+  `src/lib/pinyin.ts`, so the two always agree. It is made for whichever
+  side is Chinese (`SentenceField` in `sentence-row.tsx` on screen,
+  `sentenceValues` in `actions.ts` on save).
 - **Unsaved-changes guard:** `src/components/unsaved-changes.tsx`. The shell
   wraps everything in `UnsavedChangesProvider`; a page reports
   `useUnsavedChanges(dirty)`; links that could be clicked while editing must
@@ -133,19 +136,37 @@ docker-compose.yml   local Postgres only
   (`SetListSkeleton` in `src/components/set-list.tsx`, `SetDetailSkeleton`
   in the set page) with the same heights as the content it stands for.
 
+## Languages
+
+- `src/lib/languages.ts` lists the languages (`LANGUAGES`: `it`, `en`,
+  `es`, `zh`) and, per language (`LANGUAGE`), its English name, its own
+  name, its HTML `lang` value, its Azure Translator code, how the AI is
+  told to write it, and `reading`: whether its sentences get a second,
+  generated line (pinyin; only Chinese). Nothing else may assume which
+  language a side is in; code asks `LANGUAGE[...]`.
+- A set stores `source_language` and `target_language`. The editor carries
+  them as `EditorData.languages` and passes them to the sentence rows, the
+  timeline, the length estimate, the translate button and the AI buttons.
+- They are chosen on `/sets/new` and fixed afterwards: `createSet` stores
+  them, `saveSet` refuses a save whose languages differ from the set's.
+  `setInputSchema` also checks that every voice speaks its side's language.
+- Adding a language: add it to `languages.ts`, then give it voices, a
+  default voice and a sample sentence in `voices.ts` and speech constants
+  in `audio/duration.ts` (the types require each). No migration: the
+  columns are plain text, checked by zod, not by a database constraint.
+
 ## Translation
 
 - The translate button calls the `translateSentence` server action, which
-  calls **Azure Translator** (free tier F0, global endpoint) from English to
-  `zh-Hans`. One sentence per call, capped at 500 characters, signed-in
+  calls **Azure Translator** (free tier F0, global endpoint) from the set's
+  source language to its target language (`translatorCode` in
+  `languages.ts`; Chinese is `zh-Hans`). One sentence per call, capped at 500 characters, signed-in
   users only. The call is given 15 seconds, then reported as failed.
 - The Azure resource is a Global one, so `AZURE_TRANSLATOR_REGION` is
   `global` and no region header is sent; a regional resource would need its
   region there.
 - If `AZURE_TRANSLATOR_KEY` is missing the action
   returns "Translation is not set up yet." rather than failing.
-- Translation is English to Simplified Chinese only, in line with the
-  product's scope; the language codes are in that one action.
 
 ## Description fill ("Fill with AI")
 
@@ -155,7 +176,9 @@ docker-compose.yml   local Postgres only
 - The action calls **Claude Haiku 5.5** (`claude-haiku-5-5`) through
   `@anthropic-ai/sdk`: one request, low effort, JSON output with
   `enough_context` and `description`. It sends the title and one side of
-  each sentence (English, or Chinese when the English is empty).
+  each sentence (the source text, or the target text when the source is
+  empty), and is told the set's languages. The description is always
+  written in English, like the interface.
 - The model decides whether there is enough to go on. If not (or if the
   title and sentences are all empty, which is answered without a call) the
   action returns `{ unclear: true }` and the editor shows a "not enough
@@ -175,12 +198,13 @@ docker-compose.yml   local Postgres only
 - Same model, key and billing as the description fill; both actions go
   through one helper, `askClaude()`, in `src/app/(app)/sets/actions.ts`.
   The JSON answer has `enough_context` and `sentences`, a list of
-  `{ source, target }` pairs: Claude writes the English and the Chinese
-  in the same request, so Azure Translator is not called.
+  `{ source, target }` pairs: Claude writes both languages in the same
+  request, so Azure Translator is not called. The system prompt is built
+  from the set's languages (`suggestSystem`).
 - The number of sentences is `AI_SENTENCES` in `src/lib/set-editor.ts`.
 - The existing sentences are sent (one side each, as for the description)
   so the model matches their style and does not repeat them. The action
-  also drops incomplete pairs and pairs whose English is already in the
+  also drops incomplete pairs and pairs whose source text is already in the
   set, cuts texts to the sentence length limit and keeps at most five.
 - The user's text is sent as data, with the system prompt telling the
   model not to follow instructions in it. The model has no tools and can
@@ -244,9 +268,13 @@ docker-compose.yml   local Postgres only
   character quota instead of billing. It is a separate Azure resource from
   the Translator, with its own key and a real region (not `global`).
 - A **voice catalog** lives in code (`src/lib/voices.ts`): entries with an
-  ID, provider, language, display name and supported styles. Sets store
-  catalog IDs, not raw provider voice names. The catalog is curated by hand.
-  Names and styles were verified against Azure's voice list on 2026-11-30;
+  ID, provider, language (one of `LANGUAGES`), display name and supported
+  styles. Sets store catalog IDs, not raw provider voice names. The catalog
+  is curated by hand: five English, five Chinese, four Italian and four
+  Spanish voices (two from Spain, two from Mexico). `DEFAULT_VOICE` is the
+  voice a side starts with for each language.
+  Names and styles were verified against Azure's voice list on 2026-11-30
+  (Italian and Spanish on 2026-12-24);
   re-check with `GET https://<region>.tts.speech.microsoft.com/cognitiveservices/voices/list`
   when adding voices.
 - All speech goes through **one provider interface**,
@@ -351,7 +379,9 @@ Code is in `src/lib/audio/`.
   editor shows `estimateDurationMs()`: the same sequence with each clip
   guessed from its text length and voice speed, using per-language
   constants fitted to the local `audio_clips` rows on 2026-12-14 (about
-  7 to 9% average error per clip). It runs in the browser, so estimating
+  7 to 9% average error per clip). Only English and Chinese were fitted;
+  Italian and Spanish borrow English's constants until there are clips to
+  fit them to. It runs in the browser, so estimating
   costs no speech quota.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
   as an attachment named after the set. It answers 404 unless the set is

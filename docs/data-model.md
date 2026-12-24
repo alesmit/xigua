@@ -11,7 +11,8 @@ Tables: `users`, `sets`, `sentences`, `audio_clips`. The definitions are in
   deletes its sentences.
 - Audit columns: `created_at`, `updated_at`, `created_by`, `updated_by`
   (the last two reference `users.id`).
-- Language-neutral names: `source` is English, `target` is Chinese.
+- Language-neutral names: `source` is the side heard first, `target` the
+  side being learned. Which languages they are is on the set.
 
 ## `users`
 
@@ -32,8 +33,9 @@ deleted. Column defaults come from `src/lib/voices.ts`.
 | `user_id` | references `users.id`, cascade |
 | `title` | varchar |
 | `description` | text; at most 10,000 characters (checked in the save action) |
+| `source_language`, `target_language` | text; one of `it`, `en`, `es`, `zh` (`LANGUAGES` in `src/lib/languages.ts`), never the same twice. Defaults `en` and `zh`, which is what every set made before 2026-12-24 has. Written when the set is created and never changed. Checked by zod in the actions; there is no check constraint, so adding a language needs no migration |
 | `ms_pause_long`, `ms_pause_short` | integers, milliseconds; defaults 1500 and 300; allowed 100 to 5000 (checked in the save action) |
-| `source_voice_actor` | voice catalog ID from `src/lib/voices.ts`, e.g. `azure:en-US-JennyNeural` |
+| `source_voice_actor` | voice catalog ID from `src/lib/voices.ts`, e.g. `azure:en-US-JennyNeural`; a voice of the set's source language (target voices: of its target language). The column defaults are the English and Chinese default voices |
 | `source_voice_speed` | numeric(3,2) multiplier, 1.00 = normal; allowed 0.50 to 2.00 |
 | `source_voice_style` | nullable; only for voices that support styles |
 | `target_voice_1_actor`, `_speed`, `_style` | required voice |
@@ -56,9 +58,10 @@ that are new or whose text or position changed, so `updated_at` and
 |---|---|
 | `set_id` | references `sets.id`, cascade |
 | `position` | integer; order within the set, 0-based |
-| `source` | English text |
-| `target` | Chinese text (Simplified) |
-| `target2` | pinyin with tone marks, generated from `target` on save (`src/lib/pinyin.ts`); never typed by the user |
+| `source` | text in the set's source language |
+| `source2` | pinyin with tone marks, generated from `source` on save (`src/lib/pinyin.ts`) when the source language is Chinese; empty otherwise. Never typed by the user |
+| `target` | text in the set's target language |
+| `target2` | the same for `target` |
 | audit columns | all four |
 
 ## Audio columns on `sets`

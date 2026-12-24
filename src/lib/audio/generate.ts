@@ -141,7 +141,7 @@ export async function syncAudio(set: SentenceSet, plan: Plan) {
 export async function startGeneration(set: SentenceSet): Promise<string | null> {
   if (!speechReady()) return "Speech is not set up yet.";
   const plan = await buildPlan(set);
-  if (plan.clips.length === 0) return "Add at least one sentence with both English and Chinese, and save.";
+  if (plan.clips.length === 0) return "Add at least one sentence with both texts, and save.";
   await start(set, plan);
   return null;
 }

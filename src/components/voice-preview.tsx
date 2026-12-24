@@ -136,7 +136,7 @@ export function PlayIcon({ state }: { state: "idle" | "loading" | "playing" }) {
 }
 
 // Round button that speaks `text` in `voice`; disabled while there is no
-// text. `label` names what is spoken ("English", "Chinese").
+// text. `label` names what is spoken, by its language ("English", "Chinese").
 export function SpeakButton(props: {
   text: string;
   voice: VoiceChoice;

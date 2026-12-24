@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import type { SetSettings, VoiceChoice } from "@/lib/set-editor";
-import { DEFAULT_TARGET_VOICE, MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, voicesFor } from "@/lib/voices";
+import { LANGUAGE, type LanguagePair } from "@/lib/languages";
+import { defaultVoiceChoice, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
+import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, voicesFor } from "@/lib/voices";
 import { input } from "./ui";
 import { PlayIcon, useSentencePreview, useVoicePreview, type SentenceStep } from "./voice-preview";
 
 // The audio settings of a set, drawn as one sentence the way it will be
-// heard: the English voice, a short pause, each Chinese voice (short pause
-// between them), then the long pause. Voices are blocks, pauses are gaps
+// heard: the source language's voice, a short pause, each target voice
+// (short pause between them), then the long pause. Voices are blocks, pauses are gaps
 // as wide as they are long. Selecting one opens its controls underneath.
 
-// `index` -1 is the source (English) voice, 0..2 the target (Chinese) voices.
+// `index` -1 is the source voice, 0..2 the target voices.
 type Segment = { kind: "voice"; index: number } | { kind: "pause"; which: "short" | "long" };
 
 const sameSegment = (a: Segment, b: Segment) =>
@@ -38,7 +39,17 @@ function SampleButton(props: { voice: VoiceChoice; title: string; filled: boolea
   );
 }
 
-export function AudioTimeline({ settings, onChange }: { settings: SetSettings; onChange: (settings: SetSettings) => void }) {
+export function AudioTimeline({
+  settings,
+  languages,
+  onChange,
+}: {
+  settings: SetSettings;
+  languages: LanguagePair;
+  onChange: (settings: SetSettings) => void;
+}) {
+  const sourceName = LANGUAGE[languages.source].name;
+  const targetName = LANGUAGE[languages.target].name;
   const [selected, setSelected] = useState<Segment>({ kind: "voice", index: -1 });
   const [error, setError] = useState<string | null>(null);
   const sentence = useSentencePreview(setError);
@@ -56,7 +67,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
         : { ...settings, targetVoices: targets.map((t, i) => (i === index ? voice : t)) },
     );
   const voiceTitle = (index: number) =>
-    index < 0 ? "English voice" : targets.length > 1 ? `Chinese voice ${index + 1}` : "Chinese voice";
+    index < 0 ? `${sourceName} voice` : targets.length > 1 ? `${targetName} voice ${index + 1}` : `${targetName} voice`;
   const pauseMs = (which: "short" | "long") => (which === "short" ? settings.msPauseShort : settings.msPauseLong);
 
   const playSentence = () =>
@@ -120,7 +131,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
               <span className="pointer-events-none min-w-0">
                 <span className="block truncate font-medium">{shortName(v.actor)}</span>
                 <span className={`block truncate text-xs ${isTarget ? "text-white/75" : "text-neutral-500"}`}>
-                  {isTarget ? "Chinese" : "English"}
+                  {isTarget ? targetName : sourceName}
                   , {v.speed}×
                   {v.style ? `, ${v.style}` : ""}
                 </span>
@@ -153,12 +164,12 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
           <button
             type="button"
             onClick={() => {
-              onChange({ ...settings, targetVoices: [...targets, { actor: DEFAULT_TARGET_VOICE, speed: SPEED.default, style: null }] });
+              onChange({ ...settings, targetVoices: [...targets, defaultVoiceChoice(languages.target)] });
               setSelected({ kind: "voice", index: targets.length });
             }}
             className="rounded-full border border-dashed border-neutral-400 px-4 py-2 text-sm hover:border-primary-ink hover:text-primary-ink"
           >
-            Add Chinese voice
+            Add {targetName} voice
           </button>
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -190,7 +201,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
                 onChange={(e) => setVoice(current.index, { ...voice, actor: e.target.value, style: null })}
                 className={`${input} min-w-0 flex-1`}
               >
-                {voicesFor(current.index < 0 ? "source" : "target").map((v) => (
+                {voicesFor(current.index < 0 ? languages.source : languages.target).map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.label}
                   </option>
@@ -245,7 +256,7 @@ export function AudioTimeline({ settings, onChange }: { settings: SetSettings; o
             />
             <span className="text-xs text-neutral-500">
               {current.which === "short"
-                ? "After the English sentence, and between Chinese voices."
+                ? `After the ${sourceName} sentence, and between ${targetName} voices.`
                 : "Before the next sentence starts."}
             </span>
           </label>

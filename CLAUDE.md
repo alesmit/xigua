@@ -1,8 +1,10 @@
 # Xigua
 
-A web app for learning Simplified Chinese from English by listening to
-sentence sets on repeat. Users manage sets of sentences and download one
-audio file per set (English, pause, Chinese readings, pause, next sentence).
+A web app for learning a language by listening to sentence sets on
+repeat. Each set has a source and a target language (Italian, English,
+Spanish or Simplified Chinese; English to Chinese by default). Users manage
+sets of sentences and download one audio file per set (source sentence,
+pause, target readings, pause, next sentence).
 
 This repository is edited only by agents. The files under `docs/` are the
 project's memory: read the relevant ones before changing anything.

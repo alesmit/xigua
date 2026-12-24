@@ -62,7 +62,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
         <div>
           <Mascot mood="hello" className="mx-auto mb-4 h-32" />
           <h1 className="text-3xl font-semibold">西瓜 Xigua</h1>
-          <p className="mt-2 text-neutral-500">Learn Chinese by listening.</p>
+          <p className="mt-2 text-neutral-500">Learn languages by listening.</p>
         </div>
         <Suspense fallback={<GoogleButton />}>
           <Actions searchParams={searchParams} />

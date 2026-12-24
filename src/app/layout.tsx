@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Xigua",
-  description: "Learn Chinese by listening to sentence sets",
+  description: "Learn languages by listening to sentence sets",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

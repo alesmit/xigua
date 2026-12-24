@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, numeric, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import { AUDIO_STATUSES } from "../lib/audio/status";
+import { DEFAULT_LANGUAGES, LANGUAGES } from "../lib/languages";
 import { DEFAULT_SOURCE_VOICE, DEFAULT_TARGET_VOICE, PAUSE_MS } from "../lib/voices";
 
 // See docs/data-model.md for the meaning of each table and column.
@@ -37,6 +38,10 @@ export const sets = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: varchar({ length: 200 }).notNull(),
     description: text().notNull().default(""),
+    // One of LANGUAGES (src/lib/languages.ts). Set when the set is created
+    // and never changed afterwards.
+    sourceLanguage: text("source_language", { enum: LANGUAGES }).notNull().default(DEFAULT_LANGUAGES.source),
+    targetLanguage: text("target_language", { enum: LANGUAGES }).notNull().default(DEFAULT_LANGUAGES.target),
     msPauseLong: integer("ms_pause_long").notNull().default(PAUSE_MS.defaultLong),
     msPauseShort: integer("ms_pause_short").notNull().default(PAUSE_MS.defaultShort),
     // *_actor holds a voice catalog id (src/lib/voices.ts). Speed is a
@@ -84,8 +89,10 @@ export const sentences = pgTable(
       .references(() => sets.id, { onDelete: "cascade" }),
     position: integer().notNull(),
     source: text().notNull().default(""),
+    // The reading (pinyin) of `source` / `target` when that side's language
+    // has one, generated on save (src/lib/pinyin.ts); empty otherwise.
+    source2: text().notNull().default(""),
     target: text().notNull().default(""),
-    // Pinyin of `target`, generated on save (src/lib/pinyin.ts).
     target2: text().notNull().default(""),
     ...audit,
   },

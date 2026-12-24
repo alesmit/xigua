@@ -1,3 +1,4 @@
+import type { Language, LanguagePair } from "@/lib/languages";
 import type { SetSettings, VoiceChoice } from "@/lib/set-editor";
 
 // How long the audio file is. Safe to import from client code.
@@ -11,23 +12,28 @@ import type { SetSettings, VoiceChoice } from "@/lib/set-editor";
 // around the speech) plus a part per character. Fitted on 2026-12-14 to the
 // 196 clips in `audio_clips` at the time; a single clip is off by 7 to 9%
 // on average, a whole set by less. Fit again if the voices change much.
-const SPEECH = {
-  source: { baseMs: 1340, msPerCharacter: 41 },
-  target: { baseMs: 1080, msPerCharacter: 132 },
+// Only English and Chinese were fitted: there were no Italian or Spanish
+// clips yet, so those borrow English's numbers until there are.
+const ENGLISH = { baseMs: 1340, msPerCharacter: 41 };
+const SPEECH: Record<Language, typeof ENGLISH> = {
+  it: ENGLISH,
+  en: ENGLISH,
+  es: ENGLISH,
+  zh: { baseMs: 1080, msPerCharacter: 132 },
 };
 
 // Only the speech is taken to scale with the voice's speed.
-const clipMs = (text: string, voice: VoiceChoice, fit: (typeof SPEECH)["source"]) =>
+const clipMs = (text: string, voice: VoiceChoice, fit: typeof ENGLISH) =>
   fit.baseMs + (text.length * fit.msPerCharacter) / voice.speed;
 
 // `pairs` are the sentences that will be spoken, as [source, target]. The
 // order of clips and pauses is the plan's (`planFor` in plan.ts).
-export function estimateDurationMs(pairs: string[][], settings: SetSettings) {
+export function estimateDurationMs(pairs: string[][], settings: SetSettings, languages: LanguagePair) {
   const targets = settings.targetVoices;
   let total = 0;
   for (const [source, target] of pairs) {
-    total += clipMs(source, settings.sourceVoice, SPEECH.source);
-    for (const voice of targets) total += settings.msPauseShort + clipMs(target, voice, SPEECH.target);
+    total += clipMs(source, settings.sourceVoice, SPEECH[languages.source]);
+    for (const voice of targets) total += settings.msPauseShort + clipMs(target, voice, SPEECH[languages.target]);
     total += settings.msPauseLong;
   }
   return total;

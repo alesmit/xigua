@@ -478,3 +478,31 @@ migration and works for audio made before this; the estimate is a
 straight-line fit of clip length to character count per language, computed
 in the browser, rather than synthesizing clips to measure them, which would
 spend Azure quota on every edit; the wording and rounding of the text.
+
+## 2026-12-24
+
+**A set has its own source and target language: Italian, English, Spanish
+or Chinese** (owner, 2026-12-24). This reverses "English to Simplified
+Chinese only" from 2026-11-24. The owner asked to choose both languages
+when creating a set, with these four for now, and for whichever side is
+Chinese to have the two-line look with pinyin that the target side already
+had. The rest are the agent's picks, which the owner accepted as proposed:
+- the languages are fixed once the set is saved, because changing them
+  later would leave the sentences in the old language and reset the voices;
+- two small pickers under the description on the new-set page, plain grey
+  text on a saved set; the two languages must differ, and picking the other
+  side's language swaps them;
+- changing a language resets that side to the language's default voice;
+- four voices each for Italian and Spanish (Spain and Mexico), checked
+  against Azure's list;
+- translate and "Add 5 sentences with AI" work in the set's pair; the
+  description stays in English like the interface;
+- the sets list shows the pair as "IT → ZH"; the writing square holds the
+  first character of the Chinese side, or the first letter of the target
+  when neither side is Chinese;
+- the length estimate uses English's constants for Italian and Spanish
+  until there are clips to fit;
+- the tagline became "Learn languages by listening.";
+- existing sets are English → Chinese through the column defaults, and the
+  language columns have no database check constraint so a fifth language
+  is not a migration.

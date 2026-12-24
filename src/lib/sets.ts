@@ -5,6 +5,7 @@ import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { buildPlan, planDurationMs, planFor, type Plan } from "./audio/plan";
 import { audioState, type AudioState } from "./audio/status";
 import { listSentences, type SentenceRow } from "./sentences";
+import { LANGUAGE, type Language, type LanguagePair } from "./languages";
 import type { EditorData } from "./set-editor";
 import { voicesOf } from "./set-voices";
 
@@ -16,15 +17,24 @@ function listSets(user: User): Promise<SentenceSet[]> {
   return db.select().from(sets).where(eq(sets.userId, user.id)).orderBy(desc(sets.updatedAt));
 }
 
-// A set as a list shows it: how many sentences it has, its first Chinese
-// one and where its audio stands, on top of the set's own fields.
+export const languagesOf = (set: SentenceSet): LanguagePair => ({ source: set.sourceLanguage, target: set.targetLanguage });
+
+// A set as a list shows it: its languages, how many sentences it has, its
+// first target sentence (with its reading, if the target language has one),
+// the character for its writing square and where its audio stands, on top
+// of the set's own fields.
 export type SetPreview = {
   uuid: string;
   title: string;
   updatedAt: Date;
+  languages: LanguagePair;
   sentenceCount: number;
   firstTarget: string;
   firstTarget2: string;
+  // The first character of the set's Chinese side, or of its target side
+  // when neither is Chinese; `squareLanguage` says which language it is in.
+  squareCharacter: string;
+  squareLanguage: Language;
   audio: AudioState;
 };
 
@@ -41,13 +51,19 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
   return all.map((set) => {
     const own = rowsBySet.get(set.id) ?? [];
     const first = own.find((row) => row.target.trim());
+    const languages = languagesOf(set);
+    const squareSide = !LANGUAGE[languages.target].reading && LANGUAGE[languages.source].reading ? "source" : "target";
+    const squareText = own.find((row) => row[squareSide].trim())?.[squareSide] ?? "";
     return {
       uuid: set.uuid,
       title: set.title,
       updatedAt: set.updatedAt,
+      languages,
       sentenceCount: own.length,
       firstTarget: first?.target ?? "",
       firstTarget2: first?.target2 ?? "",
+      squareCharacter: [...squareText.trim()][0] ?? "",
+      squareLanguage: languages[squareSide],
       // Only a `ready` set is compared with its plan, so only those are hashed.
       audio: audioState(set, set.audioStatus === "ready" ? planFor(set, own).fingerprint : null),
     };
@@ -73,6 +89,7 @@ export async function getEditorData(set: SentenceSet, rows?: SentenceRow[]): Pro
   return {
     title: set.title,
     description: set.description,
+    languages: languagesOf(set),
     settings: {
       msPauseShort: set.msPauseShort,
       msPauseLong: set.msPauseLong,

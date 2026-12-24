@@ -2,9 +2,13 @@
 
 ## What it is
 
-Xigua (西瓜, "watermelon") helps an English speaker learn Simplified Chinese
-by listening. The method: take a set of sentences and listen to them on
-repeat, each one first in English and then in Chinese. The owner tested this
+Xigua (西瓜, "watermelon") helps someone learn a language by listening. The
+method: take a set of sentences and listen to them on repeat, each one first
+in a language the learner knows (the set's **source** language) and then in
+the one being learned (its **target** language). It started as English to
+Simplified Chinese only, which is still the default pair; a set can now use
+any two of Italian, English, Spanish and Simplified Chinese. The examples
+in these docs mostly use English and Chinese. The owner tested this
 with a local script (github.com/alesmit/chinese-learning) and it worked for
 them; Xigua is that script as a web product.
 
@@ -18,32 +22,39 @@ data so that more people can be let in later.
 - Sign in with Google.
 - Create, edit and delete **sentence sets** ("Basic conversation", "Food",
   "Transport"...). A set does not have to be about one topic.
-- Inside a set, create, edit, delete and reorder **sentences**. Each has
-  English text and Chinese text; the pinyin is generated from the Chinese
-  and shown read-only. A button translates the English into Chinese.
+- Choose a set's source and target language when creating it (Italian,
+  English, Spanish or Chinese, two different ones). They cannot be changed
+  after the set is saved.
+- Inside a set, create, edit, delete and reorder **sentences**. Each has a
+  source text and a target text; where a side is Chinese, its pinyin is
+  generated and shown read-only under it. A button translates the source
+  text into the target language.
 - Have the set's description written by AI from its title and sentences.
-- Have AI add five sentences at a time, in English and Chinese, that fit
+- Have AI add five sentences at a time, in both languages, that fit
   the set's title, description and existing sentences.
 - Configure each set:
   - short pause and long pause (0.1 to 5 seconds)
-  - one English voice: actor, speed, and style where the voice supports it
-  - one to three Chinese voices, each with actor, speed and style
+  - one source-language voice: actor, speed, and style where the voice
+    supports it
+  - one to three target-language voices, each with actor, speed and style
 - Generate and download one **audio file** per set.
 
 ## What the audio file contains
 
 For each sentence, in order:
 
-1. the sentence in English
+1. the sentence in the source language
 2. the short pause
-3. the sentence in Chinese, once per configured Chinese voice (1 to 3)
+3. the sentence in the target language, once per configured target voice
+   (1 to 3)
 4. the long pause
 
 ## Non-goals (for now)
 
-- Any language pair other than English to Simplified Chinese. Field names
-  use `source` / `target` so that multi-language support is a later
-  migration, not a rename.
+- Languages other than Italian, English, Spanish and Simplified Chinese.
+  Adding one is a code change (`src/lib/languages.ts`, voices), not a
+  database change.
+- Changing a set's languages after it is saved.
 - Traditional Chinese.
 - Playing a whole set in the browser (only voice samples and single
   sentences can be heard there), spaced repetition, progress tracking,

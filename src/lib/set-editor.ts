@@ -1,4 +1,5 @@
-import { DEFAULT_SOURCE_VOICE, DEFAULT_TARGET_VOICE, PAUSE_MS, SPEED } from "./voices";
+import { DEFAULT_LANGUAGES, type Language, type LanguagePair } from "./languages";
+import { DEFAULT_VOICE, PAUSE_MS, SPEED } from "./voices";
 
 // Shapes passed between the set page (server) and the set editor (client).
 
@@ -20,6 +21,8 @@ type EditorSentence = {
 export type EditorData = {
   title: string;
   description: string;
+  // Chosen on the new-set page; fixed once the set is saved.
+  languages: LanguagePair;
   settings: SetSettings;
   sentences: EditorSentence[];
 };
@@ -37,16 +40,25 @@ export const LIMITS = {
 // How many sentences "Add sentences with AI" writes at a time.
 export const AI_SENTENCES = 5;
 
+// A language's default voice at normal speed: what a side of a set starts
+// with, and goes back to when its language is changed.
+export const defaultVoiceChoice = (language: Language): VoiceChoice => ({
+  actor: DEFAULT_VOICE[language],
+  speed: SPEED.default,
+  style: null,
+});
+
 // What the editor starts from on the new-set page: nothing written, and the
-// same audio settings a set gets by default in the database.
+// same languages and audio settings a set gets by default in the database.
 export const newSetData = (): EditorData => ({
   title: "",
   description: "",
+  languages: DEFAULT_LANGUAGES,
   settings: {
     msPauseShort: PAUSE_MS.defaultShort,
     msPauseLong: PAUSE_MS.defaultLong,
-    sourceVoice: { actor: DEFAULT_SOURCE_VOICE, speed: SPEED.default, style: null },
-    targetVoices: [{ actor: DEFAULT_TARGET_VOICE, speed: SPEED.default, style: null }],
+    sourceVoice: defaultVoiceChoice(DEFAULT_LANGUAGES.source),
+    targetVoices: [defaultVoiceChoice(DEFAULT_LANGUAGES.target)],
   },
   sentences: [],
 });
