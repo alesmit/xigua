@@ -506,3 +506,33 @@ had. The rest are the agent's picks, which the owner accepted as proposed:
 - existing sets are English → Chinese through the column defaults, and the
   language columns have no database check constraint so a fifth language
   is not a migration.
+
+## 2026-12-25
+
+**A player page with a transcript that follows the audio** (owner,
+2026-12-25). The owner asked for a page that plays a set's audio with
+pause, seek and speed, and a transcript synchronized with the sound "like
+Spotify's lyrics", where clicking a sentence jumps to it; reached from a
+Play button on the set page and from a button on each row of the sets
+list. The rest are the agent's picks, which the owner accepted as planned:
+- sentence times are computed from the plan and the clip lengths already in
+  `audio_clips`, not stored, so there is no migration and audio made
+  earlier works;
+- the existing audio address serves the player too and now answers `Range`
+  requests, instead of a second route;
+- the page is `/sets/[uuid]/play`; it plays only a file that matches the
+  saved set, like the download, and otherwise says there is no audio;
+- the audio starts when the page opens and pauses when the page is left;
+- the side being spoken is green within the highlighted sentence; the
+  transcript follows the sound and waits four seconds after a manual
+  scroll;
+- Space plays and pauses; speed is one of six steps and is not remembered;
+- not built: previous/next sentence buttons, looping a sentence,
+  lock-screen controls, a mini player that keeps playing across pages.
+Decided while building (agent, open to change): "Play" in the editor is an
+outlined button right of "Download audio", which stays the green one; on
+the sets list, while a set's audio is being generated only the download
+icon shows the progress ring and the play icon is just faded, since two
+rings side by side said the same thing twice; coming back to the player
+continues from where it was, at the speed chosen, rather than from the
+start.

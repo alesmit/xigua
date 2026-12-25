@@ -3,16 +3,19 @@
 import { useState, useTransition } from "react";
 import { generateAudio } from "@/app/(app)/sets/actions";
 import { audioPercent, type AudioState } from "@/lib/audio/status";
+import { PlayIcon } from "./icons";
 import { button } from "./ui";
+import { GuardedLink } from "./unsaved-changes";
 import { useAudioPolling } from "./use-audio-polling";
 
 // Shows where the set's audio stands. Saving generates it, so there is no
 // Generate button; the first line that applies wins:
 //   unsaved edits that change the audio -> "Save to regenerate audio"
 //   generating                          -> progress with a tooltip
-//   ready and matching the saved set    -> "Download audio"
+//   ready and matching the saved set    -> "Download audio" and "Play"
 //   failed, out of date or missing      -> a note and a link to generate again
-// Download is offered only for a file that matches what is on the page.
+// Download and Play are offered only for a file that matches what is on the
+// page.
 
 type Props = {
   // null on the new-set page: nothing is saved yet.
@@ -75,9 +78,16 @@ export function AudioControl({ uuid, audio, onChange, pending, speakable, empty 
 
   if (audio.status === "ready" && !audio.stale) {
     return (
-      <a href={`/api/sets/${uuid}/audio`} download className={button.primary}>
-        Download audio
-      </a>
+      <div className="flex items-center gap-2">
+        <a href={`/api/sets/${uuid}/audio`} download className={button.primary}>
+          Download audio
+        </a>
+        {/* Guarded: the title or description may have unsaved edits. */}
+        <GuardedLink href={`/sets/${uuid}/play`} className={`${button.secondary} gap-1.5`}>
+          <PlayIcon />
+          Play
+        </GuardedLink>
+      </div>
     );
   }
 

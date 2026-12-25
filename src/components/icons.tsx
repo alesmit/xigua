@@ -22,3 +22,20 @@ export function SparklesIcon({ className = "size-4" }: { className?: string }) {
     </svg>
   );
 }
+
+export function PlayIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M8 5.5v13a.5.5 0 0 0 .77.42l10-6.5a.5.5 0 0 0 0-.84l-10-6.5A.5.5 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
+
+export function PauseIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <rect x="6.5" y="5.5" width="4" height="13" rx="1" />
+      <rect x="13.5" y="5.5" width="4" height="13" rx="1" />
+    </svg>
+  );
+}

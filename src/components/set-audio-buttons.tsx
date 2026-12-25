@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { audioPercent, type AudioState } from "@/lib/audio/status";
+import { PlayIcon } from "./icons";
 import { useAudioPolling } from "./use-audio-polling";
 
 const iconClass =
@@ -44,11 +46,12 @@ function ProgressRing({ percent }: { percent: number }) {
   );
 }
 
-// The download button of a row in the sets list. It is a link only when the
-// set's audio is ready and matches the saved set; while the audio is being
-// generated it is disabled and shows the progress, which it asks the server
-// for every two seconds; otherwise it is disabled and its tooltip says why.
-export function SetAudioButton({ uuid, title, initial }: { uuid: string; title: string; initial: AudioState }) {
+// The play and download buttons of a row in the sets list. They are links
+// only when the set's audio is ready and matches the saved set; while the
+// audio is being generated they are disabled and the download one shows the
+// progress, which it asks the server for every two seconds; otherwise they
+// are disabled and their tooltip says why.
+export function SetAudioButtons({ uuid, title, initial }: { uuid: string; title: string; initial: AudioState }) {
   const [audio, setAudio] = useState(initial);
   // A fresh render of the list (after a save, say) knows better than what
   // was polled before it.
@@ -63,30 +66,43 @@ export function SetAudioButton({ uuid, title, initial }: { uuid: string; title: 
 
   if (audio.status === "ready" && !audio.stale) {
     return (
-      <a
-        href={`/api/sets/${uuid}/audio`}
-        download
-        aria-label={`Download the audio of “${title}”`}
-        data-tooltip="Download audio"
-        className={`${iconClass} hover:bg-black/5 hover:text-primary-ink dark:hover:bg-white/10`}
-      >
-        <DownloadIcon />
-      </a>
+      <>
+        <Link
+          href={`/sets/${uuid}/play`}
+          aria-label={`Play the audio of “${title}”`}
+          data-tooltip="Play audio"
+          className={`${iconClass} hover:bg-black/5 hover:text-primary-ink dark:hover:bg-white/10`}
+        >
+          <PlayIcon className="size-4.5" />
+        </Link>
+        <a
+          href={`/api/sets/${uuid}/audio`}
+          download
+          aria-label={`Download the audio of “${title}”`}
+          data-tooltip="Download audio"
+          className={`${iconClass} hover:bg-black/5 hover:text-primary-ink dark:hover:bg-white/10`}
+        >
+          <DownloadIcon />
+        </a>
+      </>
     );
   }
 
   if (generating) {
     const percent = audioPercent(audio);
     return (
-      <button
-        type="button"
-        disabled
-        aria-label={`The audio of “${title}” is being generated: ${percent}%`}
-        data-tooltip={`The audio is being generated (${percent}%)`}
-        className={iconClass}
-      >
-        <ProgressRing percent={percent} />
-      </button>
+      <>
+        <PlayDisabled title={title} why="The audio is being generated" />
+        <button
+          type="button"
+          disabled
+          aria-label={`The audio of “${title}” is being generated: ${percent}%`}
+          data-tooltip={`The audio is being generated (${percent}%)`}
+          className={iconClass}
+        >
+          <ProgressRing percent={percent} />
+        </button>
+      </>
     );
   }
 
@@ -97,14 +113,31 @@ export function SetAudioButton({ uuid, title, initial }: { uuid: string; title: 
         ? "The audio is out of date. Open the set to regenerate it"
         : "No audio yet";
   return (
+    <>
+      <PlayDisabled title={title} why={why} />
+      <button
+        type="button"
+        disabled
+        aria-label={`Download the audio of “${title}”`}
+        data-tooltip={why}
+        className={`${iconClass} opacity-40`}
+      >
+        <DownloadIcon />
+      </button>
+    </>
+  );
+}
+
+function PlayDisabled({ title, why }: { title: string; why: string }) {
+  return (
     <button
       type="button"
       disabled
-      aria-label={`Download the audio of “${title}”`}
+      aria-label={`Play the audio of “${title}”`}
       data-tooltip={why}
       className={`${iconClass} opacity-40`}
     >
-      <DownloadIcon />
+      <PlayIcon className="size-4.5" />
     </button>
   );
 }

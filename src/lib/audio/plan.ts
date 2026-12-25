@@ -13,7 +13,10 @@ import { findVoice, type CatalogVoice } from "@/lib/voices";
 // are built from it, so they can never disagree.
 
 export type Clip = { hash: string; text: string; voice: CatalogVoice; speed: number; style: string | null };
-type Step = { clip: Clip } | { silenceMs: number };
+// A clip step also says which sentence (its place in the set's list) and
+// which side it reads, for the player's transcript.
+type Side = "source" | "target";
+type Step = { clip: Clip; row: number; side: Side } | { silenceMs: number };
 export type Plan = { steps: Step[]; clips: Clip[]; fingerprint: string };
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -43,23 +46,23 @@ export function planFor(set: SentenceSet, rows: { source: string; target: string
 
   const steps: Step[] = [];
   const unique = new Map<string, Clip>();
-  const add = (c: Clip) => {
-    steps.push({ clip: c });
+  const add = (c: Clip, row: number, side: Side) => {
+    steps.push({ clip: c, row, side });
     unique.set(c.hash, c);
   };
 
   // Only sentences with both sides filled in are spoken.
-  for (const row of rows) {
-    if (!source || targets.length === 0 || !row.source.trim() || !row.target.trim()) continue;
-    add(makeClip(row.source.trim(), source));
+  rows.forEach((row, index) => {
+    if (!source || targets.length === 0 || !row.source.trim() || !row.target.trim()) return;
+    add(makeClip(row.source.trim(), source), index, "source");
     steps.push({ silenceMs: set.msPauseShort });
-    targets.forEach((target, index) => {
+    targets.forEach((target, voice) => {
       // Between repeated target readings, reuse the short pause.
-      if (index > 0) steps.push({ silenceMs: set.msPauseShort });
-      add(makeClip(row.target.trim(), target));
+      if (voice > 0) steps.push({ silenceMs: set.msPauseShort });
+      add(makeClip(row.target.trim(), target), index, "target");
     });
     steps.push({ silenceMs: set.msPauseLong });
-  }
+  });
 
   const fingerprint = sha256(
     JSON.stringify(steps.map((step) => ("clip" in step ? step.clip.hash : step.silenceMs))),
@@ -67,20 +70,50 @@ export function planFor(set: SentenceSet, rows: { source: string; target: string
   return { steps, clips: [...unique.values()], fingerprint };
 }
 
-// How long the file made from this plan is: its pauses plus the recorded
-// length of each clip. Null if a clip has not been synthesized yet.
-export async function planDurationMs(plan: Plan): Promise<number | null> {
-  if (plan.clips.length === 0) return null;
+// The recorded length of each of the plan's clips, by hash. A clip that has
+// not been synthesized yet is missing.
+async function clipLengths(plan: Plan): Promise<Map<string, number>> {
   const rows = await db
     .select({ hash: audioClips.hash, durationMs: audioClips.durationMs })
     .from(audioClips)
     .where(inArray(audioClips.hash, plan.clips.map((clip) => clip.hash)));
-  const lengths = new Map(rows.map((row) => [row.hash, row.durationMs]));
-  let total = 0;
+  return new Map(rows.map((row) => [row.hash, row.durationMs]));
+}
+
+// How long the file made from this plan is: its pauses plus the recorded
+// length of each clip. Null if a clip has not been synthesized yet.
+export async function planDurationMs(plan: Plan): Promise<number | null> {
+  return (await planTimeline(plan))?.durationMs ?? null;
+}
+
+// One spoken sentence in the file: when it starts, when its first target
+// reading starts, and what is said. It lasts until the next one starts.
+export type TimelineLine = { row: number; startMs: number; targetMs: number; source: string; target: string };
+export type Timeline = { lines: TimelineLine[]; durationMs: number };
+
+// Where each sentence is in the file made from this plan, by adding up the
+// same pauses and clip lengths the file was joined from. Null if there is
+// nothing to speak or a clip has not been synthesized yet.
+export async function planTimeline(plan: Plan): Promise<Timeline | null> {
+  if (plan.clips.length === 0) return null;
+  const lengths = await clipLengths(plan);
+  const lines: TimelineLine[] = [];
+  let at = 0;
   for (const step of plan.steps) {
-    const ms = "clip" in step ? lengths.get(step.clip.hash) : step.silenceMs;
+    if ("silenceMs" in step) {
+      at += step.silenceMs;
+      continue;
+    }
+    const ms = lengths.get(step.clip.hash);
     if (ms === undefined) return null;
-    total += ms;
+    const line = lines.at(-1);
+    if (step.side === "source") {
+      lines.push({ row: step.row, startMs: at, targetMs: at, source: step.clip.text, target: "" });
+    } else if (line && !line.target) {
+      line.targetMs = at;
+      line.target = step.clip.text;
+    }
+    at += ms;
   }
-  return total;
+  return { lines, durationMs: at };
 }

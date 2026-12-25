@@ -38,6 +38,8 @@ data so that more people can be let in later.
     supports it
   - one to three target-language voices, each with actor, speed and style
 - Generate and download one **audio file** per set.
+- Play that file in the app, with a transcript that follows the sound and
+  jumps to a sentence when it is clicked.
 
 ## What the audio file contains
 

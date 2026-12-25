@@ -180,6 +180,7 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
   const result = await afterSave(user, updated);
   revalidatePath("/");
   revalidatePath(`/sets/${uuid}`);
+  revalidatePath(`/sets/${uuid}/play`);
   return result;
 }
 
@@ -397,6 +398,7 @@ export async function audioFinished(uuid: string) {
   const user = await requireUser();
   if (!(await getSet(user, uuid))) return;
   revalidatePath(`/sets/${uuid}`);
+  revalidatePath(`/sets/${uuid}/play`);
   revalidatePath("/");
 }
 

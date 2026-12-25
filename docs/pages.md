@@ -9,6 +9,7 @@ record every change here.
 | `/` | The home page: list of the user's sets, newest update first; see "Sets list" below. "New set" button top right. With no sets, the button is hidden and an empty state (dashed box, the dozing mascot, centred text, "Create your first set" button to `/sets/new`) takes the list's place. |
 | `/sets/new` | The set editor (see below) with nothing in it: empty title and description, English → Chinese, default audio settings, no sentences. The only page where the set's languages can be chosen. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control is empty until a sentence has both texts, then reads "Save to generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |
+| `/sets/[uuid]/play` | The player: the set's audio with a transcript that follows it; see "Player" below. |
 
 ## Sets list (`/`)
 
@@ -23,21 +24,24 @@ background. Each row, left to right:
   with its pinyin in grey beside it when the target is Chinese ("Nothing
   written yet" when there is none)
 - the number of sentences and the last-updated date (date only)
+- a play icon that opens the set's player (see below)
 - a download icon for the set's audio (see below)
 - a bin icon that opens the delete confirmation
 
-The download icon shows on every row and has three looks:
-- the audio is ready and matches the saved set: a link that downloads the
-  file, tooltip "Download audio";
-- the audio is being generated: disabled, the icon replaced by a small ring
+The play and download icons show on every row and have three looks:
+- the audio is ready and matches the saved set: play is a link to
+  `/sets/[uuid]/play`, tooltip "Play audio"; download is a link that
+  downloads the file, tooltip "Download audio";
+- the audio is being generated: both disabled. Play is faded, tooltip "The
+  audio is being generated"; the download icon is replaced by a small ring
   that fills clockwise with the progress, tooltip "The audio is being
   generated (42%)". The row asks the server for progress every two seconds
-  and becomes a download link by itself when the file is ready;
-- anything else: disabled and faded, with a tooltip saying why ("No audio
-  yet", "Audio generation failed. Open the set to retry", "The audio is out
-  of date. Open the set to regenerate it").
+  and both become links by themselves when the file is ready;
+- anything else: both disabled and faded, with a tooltip saying why ("No
+  audio yet", "Audio generation failed. Open the set to retry", "The audio
+  is out of date. Open the set to regenerate it").
 
-The whole row except the two icons is one link to the set. Chinese text uses the
+The whole row except the three icons is one link to the set. Chinese text uses the
 device's own modern Chinese typeface (PingFang, YaHei...), not a downloaded
 font. On narrow screens the count and date move under the sentence.
 
@@ -122,7 +126,10 @@ Top section:
   - generating: a disabled button with a spinner and "Generating audio
     30%" (a whole number, at most 99%), and a tooltip explaining it is
     being generated;
-  - the audio is ready and matches the saved set: "Download audio";
+  - the audio is ready and matches the saved set: "Download audio" and,
+    right of it, an outlined "Play" button with a play icon that opens the
+    set's player (asking first if the title or description has unsaved
+    edits);
   - the saved set has no sentence with both texts: nothing;
   - generation failed or was interrupted: the error in red, then a "Retry"
     link;
@@ -131,8 +138,8 @@ Top section:
     "Regenerate" link;
   - no audio was ever made (same kind of set): "No audio yet." and a
     "Generate" link.
-  "Download audio" is therefore never offered for a file that differs from
-  what is on the page. The links are underlined on hover, like "All sets".
+  "Download audio" and "Play" are therefore never offered for a file that
+  differs from what is on the page. The links are underlined on hover, like "All sets".
   Saving again while audio is generating restarts it from the new save.
 - **Audio length**, grey text right of the audio control, shown whenever
   the page has a sentence with both texts (so on `/sets/new` too):
@@ -196,6 +203,45 @@ open a "Leave without saving?" dialog; reload, tab close and typing a new
 address get the browser's own prompt. The browser's Back button is **not**
 guarded.
 
+## Player (`/sets/[uuid]/play`)
+
+Reached from the play icon of a row in the sets list and from "Play" in the
+set editor's bottom bar. Top to bottom: a "← Back to the set" link, the
+set's title with its languages under it in grey ("English → Chinese"), the
+transcript, and a bar fixed to the bottom of the window.
+
+The audio starts by itself when the page opens (if the browser refuses, it
+waits for the play button). Leaving the page pauses it; coming back
+continues from where it was.
+
+The bar, left to right:
+- a round green play/pause button;
+- the time played, a seek slider, the length of the audio ("0:48 … 0:51");
+- a speed picker: 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2× (1× when the page
+  opens; the pitch does not change). Tooltip "Playback speed".
+
+The transcript lists the sentences that are in the audio (those with both
+texts), in order, straight on the page: the source text and under it the
+target text, larger and bold. A Chinese text, on either side, is in the
+device's Chinese typeface with its pinyin under it.
+- The sentence being spoken is in full colour and the others are dimmed.
+  Within it, the side being heard right now is green: the source from the
+  start of the sentence, the target from its first target reading to the
+  end of the sentence.
+- The page scrolls by itself to keep that sentence in the middle of the
+  window (without animation when the device asks for reduced motion). After
+  the user scrolls by hand it waits four seconds before following again.
+- Clicking a sentence jumps the audio to its start and plays. Hovering one
+  brightens it.
+- Space plays and pauses from anywhere on the page.
+
+If the set has no audio that matches its sentences (never made, failed, out
+of date, being generated), the page shows a grey sentence saying so in
+place of the transcript and the bar.
+
+While the set loads, two pulsing grey bars stand where the title and
+languages will be.
+
 ## Shell
 
 Every signed-in page (the `(app)` route group) shares one layout: a header
@@ -217,9 +263,9 @@ control is focused from the keyboard, and goes away on click, scroll,
 Escape or when the mouse leaves. Nothing shows on touch screens. The
 browser's own `title` tooltips are not used.
 
-Controls with a tooltip: theme toggle ("Switch theme"); download icon on a set row
-("Download audio", or why it is disabled) and the bin next to it
-("Delete set"); in the timeline, the play button of a voice block ("Play a
+Controls with a tooltip: theme toggle ("Switch theme"); play and download icons on a set row
+("Play audio" / "Download audio", or why they are disabled) and the bin next to them
+("Delete set"); the player's speed picker ("Playback speed"); in the timeline, the play button of a voice block ("Play a
 sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),
 the loop mark ("Then the next sentence") and "Play one sentence" ("Hear
 one sentence the way it will sound in the audio"); in a sentence row, the
@@ -276,6 +322,6 @@ and warns that its sentences are deleted too. After deleting, the user
 stays on `/`.
 
 Not pages: `GET /api/auth/google` and `GET /api/auth/callback/google` are
-the sign-in route handlers, `GET /api/sets/[uuid]/audio` downloads a set's
-audio and `GET /api/voices/preview` serves what the play buttons speak (see
+the sign-in route handlers, `GET /api/sets/[uuid]/audio` serves a set's
+audio (the download and what the player plays) and `GET /api/voices/preview` serves what the play buttons speak (see
 `architecture.md`).

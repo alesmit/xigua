@@ -3,7 +3,7 @@ import { HANZI_FONT, LANGUAGE, type Language } from "@/lib/languages";
 import type { SetPreview } from "@/lib/sets";
 import { DeleteSetButton } from "./delete-set-button";
 import { LocalDate } from "./local-date";
-import { SetAudioButton } from "./set-audio-button";
+import { SetAudioButtons } from "./set-audio-buttons";
 
 // Chinese text is drawn in the device's own Chinese typeface.
 const fontOf = (language: Language) => (language === "zh" ? { fontFamily: HANZI_FONT } : undefined);
@@ -27,8 +27,8 @@ function WritingSquare({ character, language }: { character: string; language: L
   );
 }
 
-// The list on the home page (/). Each row opens its set; the download button
-// and the bin at the end are outside the link, and the bin asks before
+// The list on the home page (/). Each row opens its set; the play and
+// download buttons and the bin at the end are outside the link, and the bin asks before
 // deleting. The first character of the set's Chinese side (of its target
 // side when neither is Chinese) sits in a writing square and its first
 // target sentence is the sample.
@@ -75,7 +75,7 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
               <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
             </span>
           </Link>
-          <SetAudioButton uuid={set.uuid} title={set.title} initial={set.audio} />
+          <SetAudioButtons uuid={set.uuid} title={set.title} initial={set.audio} />
           <DeleteSetButton uuid={set.uuid} title={set.title} />
         </li>
       ))}
@@ -125,6 +125,7 @@ export function SetListSkeleton() {
               <span className={`${bar} h-3 w-16`} />
             </span>
           </span>
+          <span className="size-9 shrink-0" />
           <span className="size-9 shrink-0" />
           <span className="size-9 shrink-0" />
         </li>

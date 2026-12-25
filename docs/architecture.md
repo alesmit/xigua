@@ -42,7 +42,7 @@ unfamiliar API.
 ```
 src/app/            root layout, sign-in page
 src/app/(app)/      signed-in pages; layout.tsx is the shell (header), page.tsx the sets list (home)
-src/app/(app)/sets/ new-set and set pages, and actions.ts (server actions)
+src/app/(app)/sets/ new-set, set and player ([uuid]/play) pages, and actions.ts (server actions)
 src/components/     shared client components; ui.ts holds shared Tailwind class strings
 src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/sentences.ts  the one query for a set's sentences in order
@@ -53,7 +53,7 @@ src/lib/set-editor.ts  types shared by the set page and the editor
 src/lib/set-input.ts   zod schemas for everything the browser sends
 src/lib/speech/     speech provider interface and the Azure engine
 src/lib/audio/      plan, clip cache, generation job, status, storage paths
-src/app/api/sets/[uuid]/audio/  audio download route handler; status/ is the progress route
+src/app/api/sets/[uuid]/audio/  audio file route handler (download and player); status/ is the progress route
 src/app/api/voices/preview/  voice sample route handler
 src/lib/pinyin.ts   pinyin generation (pinyin-pro), used on client and server
 src/app/api/auth/   Google sign-in start and callback route handlers
@@ -87,7 +87,7 @@ docker-compose.yml   local Postgres only
   generated `PageProps<"/route">` types. If typecheck or build complains
   about `.next/dev/types`, delete that folder (stale dev-server output).
 - There is no REST or GraphQL API. The only route handlers are the two
-  sign-in needs, the audio download, the audio status and the voice preview.
+  sign-in needs, the audio file, the audio status and the voice preview.
 
 ## Set editor
 
@@ -361,9 +361,10 @@ Code is in `src/lib/audio/`.
 - The sets list shows each set's audio state too: `listSetPreviews` builds
   every set's plan from the sentences it already loaded (`planFor` in
   `plan.ts`, no extra query per set), and only for sets that are `ready`,
-  the only ones compared with their plan. Each row's download button
-  (`src/components/set-audio-button.tsx`) polls with the same hook while
-  its set is generating.
+  the only ones compared with their plan. Each row's play and download
+  buttons (`src/components/set-audio-buttons.tsx`, one component so they
+  share the polled state) poll with the same hook while the set is
+  generating.
 - Progress is shown as a percentage, `audioPercent()` in `status.ts`:
   clips available out of clips needed, rounded down and capped at 99
   because the MP3 is still to be written when the last clip is made. Clips
@@ -385,7 +386,32 @@ Code is in `src/lib/audio/`.
   costs no speech quota.
 - **Download**: `GET /api/sets/[uuid]/audio`, owner only, streams the MP3
   as an attachment named after the set. It answers 404 unless the set is
-  `ready` and its fingerprint matches the current plan.
+  `ready` and its fingerprint matches the current plan. The player plays
+  the same address, so the handler also answers `Range` requests (one
+  range: `from-to`, `from-` or `-last`) with a 206 and those bytes;
+  browsers need that to seek, and Safari to play at all.
+- **Player** (`/sets/[uuid]/play`, `src/components/player.tsx`): nothing
+  about timing is stored. Each clip step of the plan carries the sentence
+  it belongs to and its side; `planTimeline()` in `plan.ts` walks the plan
+  adding the pauses and each clip's `audio_clips.duration_ms`, the same
+  sum as the length, and returns per spoken sentence its start, the start
+  of its first target reading, and its texts. The page checks the file
+  matches the plan like the download does, adds pinyin with `toPinyin`,
+  and gives the lines to the client component, keyed by the fingerprint
+  so a regenerated file starts a new player.
+  - The component follows `audio.currentTime` every animation frame while
+    playing (binary search over the starts) and sets state only when the
+    sentence or side changes; the seek bar keeps the running time in its
+    own component, so the transcript (memoised rows) is not redrawn as
+    time passes.
+  - Its effect's cleanup pauses the audio. That is what stops the sound
+    when the user leaves, because Next keeps the page mounted but hidden
+    (see "How data flows"); the effect runs again on return and resumes.
+  - The highlight can lead the sound by about 0.05 s (the MP3 encoder's
+    delay) and clip lengths are whole milliseconds; neither is audible
+    because every sentence starts after a pause.
+  - `saveSet` and `audioFinished` revalidate the player page along with
+    the set's page.
 - **Voice preview**: `GET /api/voices/preview?actor=&speed=&style=&text=`,
   any signed-in user, returns a WAV of `text` (at most
   `LIMITS.sentenceLength` characters) or, without it, of the sample sentence
