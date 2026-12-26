@@ -10,7 +10,7 @@ const ERRORS: Record<string, string> = {
 };
 
 const BUTTON =
-  "w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover transition-transform motion-safe:active:scale-95";
+  "w-full rounded-md bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:bg-primary-hover transition-transform motion-safe:active:scale-95";
 
 // Plain links on purpose: the target is a route handler that redirects to Google.
 function GoogleButton() {
@@ -42,7 +42,7 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/sign-in">["
           </a>
           <a
             href="/api/auth/google?choose=1"
-            className="text-sm text-neutral-500 underline-offset-4 hover:underline"
+            className="text-sm text-muted underline-offset-4 hover:underline"
           >
             Sign in with another account
           </a>
@@ -50,7 +50,7 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/sign-in">["
       ) : (
         <GoogleButton />
       )}
-      {message && <p className="text-sm text-red-600">{message}</p>}
+      {message && <p className="text-sm text-danger">{message}</p>}
     </>
   );
 }
@@ -58,11 +58,11 @@ async function Actions({ searchParams }: { searchParams: PageProps<"/sign-in">["
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <div className="motion-safe:animate-rise flex w-full max-w-sm flex-col items-center gap-6 rounded-2xl border border-neutral-200 p-8 text-center shadow-sm dark:border-neutral-800">
+      <div className="motion-safe:animate-rise flex w-full max-w-sm flex-col items-center gap-6 rounded-lg border border-line p-6 text-center shadow-sm">
         <div>
           <Mascot mood="hello" className="mx-auto mb-4 h-32" />
           <h1 className="text-3xl font-semibold">西瓜 Xigua</h1>
-          <p className="mt-2 text-neutral-500">Learn languages by listening.</p>
+          <p className="mt-2 text-muted">Learn languages by listening.</p>
         </div>
         <Suspense fallback={<GoogleButton />}>
           <Actions searchParams={searchParams} />

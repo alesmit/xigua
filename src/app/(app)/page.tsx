@@ -11,8 +11,8 @@ import { button } from "@/components/ui";
 // sets: then the empty state carries it instead.
 function Heading({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex min-h-9.5 items-center justify-between">
-      <h1 className="text-2xl font-semibold">Sets</h1>
+    <div className="flex min-h-8 items-center justify-between">
+      <h1 className="text-xl font-semibold">Sets</h1>
       {children}
     </div>
   );
@@ -50,7 +50,7 @@ async function Sets() {
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <Suspense
         fallback={
           <>

@@ -144,8 +144,8 @@ export function Player({ src, lines, durationMs, languages }: Props) {
       <audio ref={audio} src={src} preload="auto" />
       <Transcript lines={lines} current={current} languages={languages} onJump={jump} />
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
-        <div className="mx-auto flex min-h-16 w-full max-w-4xl items-center gap-3 px-4 py-3">
+      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-panel">
+        <div className="mx-auto flex min-h-12 w-full max-w-4xl items-center gap-3 px-4 py-2">
           <button
             type="button"
             onClick={toggle}
@@ -155,7 +155,7 @@ export function Player({ src, lines, durationMs, languages }: Props) {
             {playing ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}
           </button>
           {failed ? (
-            <p className="flex-1 text-sm text-red-600">The audio could not be played. Reload the page to try again.</p>
+            <p className="flex-1 text-sm text-danger">The audio could not be played. Reload the page to try again.</p>
           ) : (
             <SeekBar audio={audio} seconds={durationMs / 1000} onSeek={seek} />
           )}
@@ -165,7 +165,7 @@ export function Player({ src, lines, durationMs, languages }: Props) {
               data-tooltip="Playback speed"
               value={speed}
               onChange={(e) => changeSpeed(Number(e.target.value))}
-              className="appearance-none rounded-lg border border-neutral-300 bg-transparent py-1 pr-7 pl-2.5 text-sm tabular-nums outline-none hover:border-neutral-400 focus:border-primary-ink dark:border-neutral-700 dark:hover:border-neutral-600"
+              className="appearance-none rounded-md border border-line bg-transparent py-1 pr-7 pl-2.5 text-sm tabular-nums outline-none hover:border-muted focus:border-primary-ink"
             >
               {SPEEDS.map((value) => (
                 <option key={value} value={value}>
@@ -173,7 +173,7 @@ export function Player({ src, lines, durationMs, languages }: Props) {
                 </option>
               ))}
             </select>
-            <ChevronIcon className="pointer-events-none absolute right-2 size-3.5 rotate-90 text-neutral-400" />
+            <ChevronIcon className="pointer-events-none absolute right-2 size-3.5 rotate-90 text-muted" />
           </span>
         </div>
       </div>
@@ -203,7 +203,7 @@ function SeekBar(props: {
   }, [audio]);
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 text-xs text-neutral-500 tabular-nums">
+    <div className="flex min-w-0 flex-1 items-center gap-3 text-xs text-muted tabular-nums">
       <span>{clock(time)}</span>
       <input
         type="range"
@@ -280,7 +280,7 @@ const Line = memo(function Line(props: {
         data-line
         aria-current={speaking ? "true" : undefined}
         onClick={() => onJump(line.startMs)}
-        className={`-mx-3 flex w-[calc(100%+1.5rem)] flex-col gap-1 rounded-xl px-3 py-3 text-left transition-opacity duration-300 hover:bg-black/5 dark:hover:bg-white/10 ${
+        className={`-mx-3 flex w-[calc(100%+1.5rem)] flex-col gap-1 rounded-md px-3 py-2 text-left transition-opacity duration-300 hover:bg-foreground/6 ${
           speaking ? "" : "opacity-40 hover:opacity-80"
         }`}
       >
@@ -295,7 +295,7 @@ function Text(props: { text: string; reading: string; language: Language; speaki
   const chinese = props.language === "zh";
   const size = props.large ? (chinese ? "text-3xl" : "text-2xl") : chinese ? "text-xl" : "text-base";
   return (
-    <span className={`block transition-colors duration-300 ${props.speaking ? "text-primary-ink" : ""}`}>
+    <span className={`block transition-colors duration-300 ${props.speaking ? "text-second" : ""}`}>
       <span
         lang={LANGUAGE[props.language].htmlLang}
         style={chinese ? { fontFamily: HANZI_FONT } : undefined}
@@ -303,7 +303,7 @@ function Text(props: { text: string; reading: string; language: Language; speaki
       >
         {props.text}
       </span>
-      {props.reading && <span className={`block text-sm ${props.speaking ? "" : "text-neutral-500"}`}>{props.reading}</span>}
+      {props.reading && <span className={`block text-sm ${props.speaking ? "" : "text-muted"}`}>{props.reading}</span>}
     </span>
   );
 }

@@ -6,7 +6,7 @@ import { CardsIcon } from "./icons";
 import { useToday } from "./use-today";
 
 const iconClass =
-  "relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 dark:text-neutral-400";
+  "relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted";
 
 // The cards button of a row in the sets list: a link to the set's
 // flashcards with the number of cards due today, both directions together.
@@ -36,13 +36,13 @@ export function StudyLink(props: { uuid: string; title: string; cardCount: numbe
       href={`/sets/${uuid}/cards`}
       aria-label={`Study the flashcards of “${title}”${count > 0 ? `, ${count} due` : ""}`}
       data-tooltip={count > 0 ? `Study flashcards (${count} due)` : "Study flashcards"}
-      className={`${iconClass} hover:bg-black/5 hover:text-primary-ink dark:hover:bg-white/10`}
+      className={`${iconClass} hover:bg-foreground/6 hover:text-primary-ink`}
     >
       <CardsIcon className="size-4.5" />
       {count > 0 && (
         <span
           aria-hidden
-          className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[0.65rem] leading-4 font-medium text-primary-foreground tabular-nums"
+          className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-second px-1 text-center text-[0.65rem] leading-4 font-medium text-second-foreground tabular-nums"
         >
           {count > 99 ? "99+" : count}
         </span>

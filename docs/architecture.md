@@ -4,8 +4,9 @@
 
 - One Next.js application (App Router, React, TypeScript) at the repository
   root. No workspaces: there is one package.
-- Tailwind CSS v4, hand-written. Text is Arial (set on `body` in
-  `globals.css`); no web font is loaded. Shared button/input styles live in
+- Tailwind CSS v4, hand-written. Text is the device's system typeface
+  (set on `body` in `globals.css`); no web font is loaded. Colours are
+  CSS variables there (see Brand in `docs/pages.md`). Shared button/input styles live in
   `src/components/ui.ts`; dialogs use the native `<dialog>` element.
   Empty lists use `EmptyState` from `src/components/empty-state.tsx` (text
   plus one action passed as children).

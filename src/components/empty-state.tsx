@@ -12,11 +12,11 @@ export function EmptyState({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex w-full flex-col items-center gap-4 rounded-2xl border border-dashed border-neutral-300 px-6 py-12 text-center dark:border-neutral-700">
+    <div className="flex w-full flex-col items-center gap-4 rounded-lg border border-dashed border-line px-6 py-8 text-center">
       <Mascot mood="sleepy" className="h-24" />
       <div className="flex flex-col gap-1">
         <p className="font-medium">{title}</p>
-        <p className="text-sm text-neutral-500">{description}</p>
+        <p className="text-sm text-muted">{description}</p>
       </div>
       {children}
     </div>

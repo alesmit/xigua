@@ -18,11 +18,11 @@ async function CardsDetail({ params }: { params: PageProps<"/sets/[uuid]/cards">
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{set.title}</h1>
+      <h1 className="text-xl font-semibold">{set.title}</h1>
       {cards.length > 0 ? (
         <Flashcards cards={cards} languages={languagesOf(set)} voice={voicesOf(set).targets[0]} />
       ) : (
-        <p className="text-neutral-500">This set has no sentence with both texts yet. Open the set to add some.</p>
+        <p className="text-muted">This set has no sentence with both texts yet. Open the set to add some.</p>
       )}
     </>
   );
@@ -38,7 +38,7 @@ function CardsSkeleton() {
 
 export default function CardsPage({ params }: PageProps<"/sets/[uuid]/cards">) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <Suspense fallback={<span className="h-5" />}>
         <BackLink params={params} />
       </Suspense>
@@ -52,7 +52,7 @@ export default function CardsPage({ params }: PageProps<"/sets/[uuid]/cards">) {
 async function BackLink({ params }: { params: PageProps<"/sets/[uuid]/cards">["params"] }) {
   const { uuid } = await params;
   return (
-    <Link href={`/sets/${uuid}`} className="self-start text-sm text-neutral-500 hover:underline">
+    <Link href={`/sets/${uuid}`} className="self-start text-sm text-muted hover:underline">
       ← Back to the set
     </Link>
   );

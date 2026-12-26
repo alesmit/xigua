@@ -5,7 +5,7 @@ import { deleteSet } from "@/app/(app)/sets/actions";
 import { button } from "./ui";
 
 const iconClass =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-red-100 hover:text-red-700 dark:text-neutral-400 dark:hover:bg-red-950 dark:hover:text-red-500";
+  "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500";
 
 function BinIcon() {
   return (
@@ -43,10 +43,10 @@ export function DeleteSetButton({ uuid, title }: { uuid: string; title: string }
       </button>
       <dialog
         ref={dialog}
-        className="m-auto w-full max-w-sm rounded-2xl border border-neutral-200 bg-background p-6 text-foreground backdrop:bg-black/40 dark:border-neutral-800"
+        className="m-auto w-full max-w-sm rounded-lg border border-line bg-background p-6 text-foreground backdrop:bg-black/40"
       >
         <h2 className="text-lg font-semibold">Delete this set?</h2>
-        <p className="mt-2 text-sm text-neutral-500">
+        <p className="mt-2 text-sm text-muted">
           “{title}” and all of its sentences will be permanently deleted.
         </p>
         <div className="mt-6 flex justify-end gap-3">

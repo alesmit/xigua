@@ -32,8 +32,8 @@ async function PlayDetail({ params }: { params: PageProps<"/sets/[uuid]/play">["
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold">{set.title}</h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <h1 className="text-xl font-semibold">{set.title}</h1>
+        <p className="mt-1 text-sm text-muted">
           {LANGUAGE[languages.source].name} <span aria-hidden>→</span> {LANGUAGE[languages.target].name}
         </p>
       </div>
@@ -47,7 +47,7 @@ async function PlayDetail({ params }: { params: PageProps<"/sets/[uuid]/play">["
           languages={languages}
         />
       ) : (
-        <p className="text-neutral-500">
+        <p className="text-muted">
           {set.audioStatus === "generating"
             ? "The audio is being generated. Come back when it is ready."
             : "This set has no audio that matches its sentences yet. Open the set to make it."}
@@ -68,7 +68,7 @@ function PlaySkeleton() {
 
 export default function PlayPage({ params }: PageProps<"/sets/[uuid]/play">) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <Suspense fallback={<span className="h-5" />}>
         <BackLink params={params} />
       </Suspense>
@@ -82,7 +82,7 @@ export default function PlayPage({ params }: PageProps<"/sets/[uuid]/play">) {
 async function BackLink({ params }: { params: PageProps<"/sets/[uuid]/play">["params"] }) {
   const { uuid } = await params;
   return (
-    <Link href={`/sets/${uuid}`} className="self-start text-sm text-neutral-500 hover:underline">
+    <Link href={`/sets/${uuid}`} className="self-start text-sm text-muted hover:underline">
       ← Back to the set
     </Link>
   );

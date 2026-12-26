@@ -33,8 +33,8 @@ function SetDetailSkeleton() {
 
 export default function SetPage({ params }: PageProps<"/sets/[uuid]">) {
   return (
-    <div className="flex flex-col gap-6">
-      <GuardedLink href="/" className="self-start text-sm text-neutral-500 hover:underline">
+    <div className="flex flex-col gap-4">
+      <GuardedLink href="/" className="self-start text-sm text-muted hover:underline">
         ← All sets
       </GuardedLink>
       <Suspense fallback={<SetDetailSkeleton />}>

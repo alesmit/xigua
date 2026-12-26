@@ -54,7 +54,7 @@ export function AudioControl({ uuid, audio, onChange, pending, speakable, empty 
   if (pending) {
     if (!speakable) return null;
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-muted">
         {uuid && audio.status !== "none" ? "Save to regenerate audio" : "Save to generate audio"}
       </p>
     );
@@ -69,7 +69,7 @@ export function AudioControl({ uuid, audio, onChange, pending, speakable, empty 
           data-tooltip="The audio is being generated. The first time can take several minutes; you can leave this page and come back."
           className={`${button.secondary} gap-2`}
         >
-          <span className="size-3.5 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent" aria-hidden />
+          <span className="size-3.5 animate-spin rounded-full border-2 border-muted border-t-transparent" aria-hidden />
           Generating audio{generating && audio.total > 0 ? ` ${audioPercent(audio)}%` : "…"}
         </button>
       </div>
@@ -98,7 +98,7 @@ export function AudioControl({ uuid, audio, onChange, pending, speakable, empty 
   const note = failure ?? (audio.status === "ready" ? "Audio is out of date." : "No audio yet.");
   const action = audio.status === "failed" ? "Retry" : audio.status === "ready" ? "Regenerate" : "Generate";
   return (
-    <p className={`flex flex-wrap items-center gap-x-1.5 text-sm ${failure ? "text-red-600" : "text-neutral-500"}`}>
+    <p className={`flex flex-wrap items-center gap-x-1.5 text-sm ${failure ? "text-danger" : "text-muted"}`}>
       {note}
       <button type="button" className="font-medium hover:underline" onClick={generate}>
         {action}

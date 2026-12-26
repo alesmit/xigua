@@ -18,7 +18,7 @@ function WritingSquare({ character, language }: { character: string; language: L
     <span
       aria-hidden="true"
       lang={LANGUAGE[language].htmlLang}
-      className="relative flex size-14 shrink-0 items-center justify-center rounded-md border border-primary-ink/50 text-[2rem] leading-none font-medium"
+      className="relative flex size-10 shrink-0 items-center justify-center rounded-md border border-primary-ink/50 text-2xl leading-none font-medium"
       style={fontOf(language)}
     >
       <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-primary-ink/25" />
@@ -35,43 +35,43 @@ function WritingSquare({ character, language }: { character: string; language: L
 // target sentence is the sample.
 export function SetList({ sets }: { sets: SetPreview[] }) {
   return (
-    <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+    <ul className="divide-y divide-line">
       {sets.map((set, i) => (
         <li
           key={set.uuid}
-          className="flex items-center gap-2 motion-safe:animate-rise"
+          className="flex items-center motion-safe:animate-rise"
           style={{ animationDelay: `${Math.min(i, 12) * 45}ms` }}
         >
           <Link
             href={`/sets/${set.uuid}`}
-            className="group flex min-w-0 flex-1 items-center gap-4 rounded-lg py-4 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary-ink"
+            className="group mr-2 flex min-w-0 flex-1 items-center gap-3 rounded-md py-2 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary-ink"
           >
             <WritingSquare character={set.squareCharacter} language={set.squareLanguage} />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline gap-2">
                 <span className="truncate font-semibold group-hover:text-primary-ink">{set.title}</span>
                 <span
-                  className="shrink-0 text-xs text-neutral-500"
+                  className="shrink-0 text-xs text-muted"
                   aria-label={`${LANGUAGE[set.languages.source].name} to ${LANGUAGE[set.languages.target].name}`}
                 >
                   {set.languages.source.toUpperCase()} → {set.languages.target.toUpperCase()}
                 </span>
               </span>
               {set.firstTarget ? (
-                <span className="mt-1 flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-3">
-                  <span className="truncate text-lg" style={fontOf(set.languages.target)} lang={LANGUAGE[set.languages.target].htmlLang}>
+                <span className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                  <span className="truncate text-base" style={fontOf(set.languages.target)} lang={LANGUAGE[set.languages.target].htmlLang}>
                     {set.firstTarget}
                   </span>
-                  {set.firstTarget2 && <span className="truncate text-sm text-neutral-500">{set.firstTarget2}</span>}
+                  {set.firstTarget2 && <span className="truncate text-sm text-muted">{set.firstTarget2}</span>}
                 </span>
               ) : (
-                <span className="mt-1 block text-sm text-neutral-500">Nothing written yet</span>
+                <span className="block text-sm text-muted">Nothing written yet</span>
               )}
-              <span className="mt-1 block text-sm text-neutral-500 sm:hidden">
+              <span className="mt-0.5 block text-xs text-muted sm:hidden">
                 {sentenceCount(set.sentenceCount)}, <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
               </span>
             </span>
-            <span className="hidden shrink-0 text-right text-sm text-neutral-500 sm:block">
+            <span className="hidden shrink-0 text-right text-xs text-muted sm:block">
               <span className="block">{sentenceCount(set.sentenceCount)}</span>
               <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
             </span>
@@ -104,17 +104,17 @@ export function SetListSkeleton() {
     <ul
       role="status"
       aria-label="Loading sets"
-      className="divide-y divide-neutral-200 motion-safe:animate-pulse dark:divide-neutral-800"
+      className="divide-y divide-line motion-safe:animate-pulse"
     >
       {SKELETON_ROWS.map(([title, sample, count], i) => (
-        <li key={i} aria-hidden="true" className="flex items-center gap-2">
-          <span className="flex min-w-0 flex-1 items-center gap-4 py-4">
-            <span className="size-14 shrink-0 rounded-md bg-foreground/10" />
+        <li key={i} aria-hidden="true" className="flex items-center">
+          <span className="mr-2 flex min-w-0 flex-1 items-center gap-3 py-2">
+            <span className="size-10 shrink-0 rounded-md bg-foreground/10" />
             <span className="min-w-0 flex-1">
               <span className="flex h-6 items-center">
                 <span className={`${bar} ${title}`} />
               </span>
-              <span className="mt-1 flex h-12 flex-col justify-around sm:h-7 sm:justify-center">
+              <span className="flex h-12 flex-col justify-around sm:h-6 sm:justify-center">
                 <span className={`${bar} ${sample}`} />
                 <span className={`${bar} h-3 w-36 sm:hidden`} />
               </span>
@@ -127,10 +127,10 @@ export function SetListSkeleton() {
               <span className={`${bar} h-3 w-16`} />
             </span>
           </span>
-          <span className="size-9 shrink-0" />
-          <span className="size-9 shrink-0" />
-          <span className="size-9 shrink-0" />
-          <span className="size-9 shrink-0" />
+          <span className="size-8 shrink-0" />
+          <span className="size-8 shrink-0" />
+          <span className="size-8 shrink-0" />
+          <span className="size-8 shrink-0" />
         </li>
       ))}
     </ul>

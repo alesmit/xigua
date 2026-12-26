@@ -71,10 +71,10 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog
         ref={dialog}
-        className="m-auto w-full max-w-sm rounded-2xl border border-neutral-200 bg-background p-6 text-foreground backdrop:bg-black/40 dark:border-neutral-800"
+        className="m-auto w-full max-w-sm rounded-lg border border-line bg-background p-6 text-foreground backdrop:bg-black/40"
       >
         <h2 className="text-lg font-semibold">Leave without saving?</h2>
-        <p className="mt-2 text-sm text-neutral-500">Your unsaved changes will be lost.</p>
+        <p className="mt-2 text-sm text-muted">Your unsaved changes will be lost.</p>
         <div className="mt-6 flex justify-end gap-3">
           <button type="button" className={button.secondary} onClick={() => dialog.current?.close()}>
             Stay

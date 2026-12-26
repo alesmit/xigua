@@ -5,33 +5,62 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f4f5f0;
-  --foreground: #171717;
-  /* Brand green: buttons, focus, links. */
-  --primary: #1f6b45;
-  --primary-hover: #185638;
+  /* "Graphite": neutral greys with white surfaces, near-black buttons and
+     no accent hue, so the watermelon logo and mascot are the colour on
+     screen. Chosen by the owner on a temporary /lab page. */
+  --background: #eeeef0;
+  --foreground: #1b1b1f;
+  /* Surfaces on the page: header, bottom bars, sentence strips, the
+     timeline's tray. */
+  --panel: #ffffff;
+  /* Borders and dividers. */
+  --line: #d8d8dd;
+  /* Secondary text and resting icons. */
+  --muted: #686870;
+  /* Buttons and other filled shapes. */
+  --primary: #1b1b1f;
+  --primary-hover: #36363d;
   --primary-foreground: #ffffff;
-  /* The green when it is text or a thin line instead of a filled shape. */
-  --primary-ink: #1f6b45;
+  /* The same as text or a thin line: focus, outlines, the translation. */
+  --primary-ink: #1b1b1f;
+  /* The second colour, the mascot's rind green: counts and small marks. */
+  --second: #1f6b45;
+  --second-foreground: #ffffff;
+  /* Error text. */
+  --danger: #c62828;
   color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-ink: var(--primary-ink);
+  --color-second: var(--second);
+  --color-second-foreground: var(--second-foreground);
+  --color-danger: var(--danger);
 }
 
 .dark {
-  --background: #141714;
-  --foreground: #ededed;
-  /* Same green as the light theme; hover goes lighter instead of darker. */
-  --primary-hover: #26805a;
-  /* Lighter, so green text and outlines stay readable on the dark page. */
-  --primary-ink: #5db487;
+  --background: #1e1e22;
+  --foreground: #ededf0;
+  --panel: #2a2a2f;
+  --line: #3c3c43;
+  --muted: #a1a1ab;
+  /* Inverted: light buttons with dark text. */
+  --primary: #ededf0;
+  --primary-hover: #ffffff;
+  --primary-foreground: #1e1e22;
+  --primary-ink: #ededf0;
+  /* A lighter rind green, so the dot and the sparkle show on the dark page. */
+  --second: #6fcf9c;
+  --second-foreground: #0f2a1c;
+  --danger: #ff8a80;
   color-scheme: dark;
 }
 
@@ -91,7 +120,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* Everything clickable shows the hand cursor. Tailwind resets buttons to the

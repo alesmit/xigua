@@ -4,7 +4,7 @@ import { useState } from "react";
 import { LANGUAGE, type LanguagePair } from "@/lib/languages";
 import { defaultVoiceChoice, type SetSettings, type VoiceChoice } from "@/lib/set-editor";
 import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice, voicesFor } from "@/lib/voices";
-import { input } from "./ui";
+import { button, input } from "./ui";
 import { PlayIcon, useSentencePreview, useVoicePreview, type SentenceStep } from "./voice-preview";
 
 // The audio settings of a set, drawn as one sentence the way it will be
@@ -30,8 +30,8 @@ function SampleButton(props: { voice: VoiceChoice; title: string; filled: boolea
       onClick={toggle}
       aria-label={`${props.title}: ${state === "idle" ? "play a sample" : "stop the sample"}`}
       data-tooltip={state === "idle" ? "Play a sample" : "Stop the sample"}
-      className={`relative z-10 inline-flex size-9 shrink-0 items-center justify-center rounded-full ${
-        props.filled ? "bg-white/20 text-white hover:bg-white/30" : "border border-primary-ink/50 text-primary-ink hover:bg-primary-ink/10"
+      className={`relative z-10 inline-flex size-7 shrink-0 items-center justify-center rounded-full ${
+        props.filled ? "bg-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/30" : "border border-primary-ink/50 text-primary-ink hover:bg-primary-ink/10"
       }`}
     >
       <PlayIcon state={state} />
@@ -82,8 +82,8 @@ export function AudioTimeline({
   const styles = voice ? (findVoice(voice.actor)?.styles ?? []) : [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="-mx-1 flex items-stretch overflow-x-auto px-1 py-2">
+    <div className="flex flex-col gap-3">
+      <div className="-mx-1 flex items-stretch overflow-x-auto px-1 py-1.5">
         {segments.map((segment, i) => {
           const outline = sameSegment(segment, current) ? "outline-2 outline-offset-2 outline-primary-ink" : "outline-0";
           if (segment.kind === "pause") {
@@ -96,10 +96,10 @@ export function AudioTimeline({
                 aria-label={`${segment.which === "short" ? "Short" : "Long"} pause, ${seconds(ms)}`}
                 data-tooltip={segment.which === "short" ? "Short pause" : "Long pause"}
                 style={{ width: `${1.5 + (ms / 1000) * 1.25}rem` }}
-                className={`group mx-2 flex h-20 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl ${outline}`}
+                className={`group mx-1.5 flex h-12 shrink-0 flex-col items-center justify-center gap-1 rounded-md ${outline}`}
               >
-                <span className="text-xs text-neutral-500 group-hover:text-foreground">{seconds(ms)}</span>
-                <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-neutral-300 dark:bg-neutral-700">
+                <span className="text-xs text-muted group-hover:text-foreground">{seconds(ms)}</span>
+                <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-line">
                   {sentence.active === i && (
                     <span
                       className="absolute inset-0 origin-left animate-timeline-fill bg-primary-ink"
@@ -117,7 +117,7 @@ export function AudioTimeline({
           return (
             <div
               key={i}
-              className={`relative flex h-20 min-w-28 flex-1 basis-0 items-center gap-2.5 rounded-2xl px-3 transition-transform motion-reduce:transition-none ${outline} ${
+              className={`relative flex h-12 min-w-28 flex-1 basis-0 items-center gap-2 rounded-md px-2 transition-transform motion-reduce:transition-none ${outline} ${
                 isTarget ? "bg-primary text-primary-foreground" : "border border-primary-ink/50"
               } ${sentence.active === i ? "-translate-y-1" : ""}`}
             >
@@ -125,12 +125,12 @@ export function AudioTimeline({
                 type="button"
                 onClick={() => setSelected(segment)}
                 aria-label={`Edit ${voiceTitle(segment.index)}`}
-                className="absolute inset-0 rounded-2xl"
+                className="absolute inset-0 rounded-md"
               />
               <SampleButton voice={v} title={voiceTitle(segment.index)} filled={isTarget} onError={setError} />
               <span className="pointer-events-none min-w-0">
-                <span className="block truncate font-medium">{shortName(v.actor)}</span>
-                <span className={`block truncate text-xs ${isTarget ? "text-white/75" : "text-neutral-500"}`}>
+                <span className="block truncate text-sm leading-5 font-medium">{shortName(v.actor)}</span>
+                <span className={`block truncate text-xs leading-4 ${isTarget ? "text-primary-foreground/75" : "text-muted"}`}>
                   {isTarget ? targetName : sourceName}
                   , {v.speed}×
                   {v.style ? `, ${v.style}` : ""}
@@ -142,7 +142,7 @@ export function AudioTimeline({
         <span
           // A label is only announced on an element with a role.
           role="img"
-          className="flex h-20 shrink-0 items-center pl-1 text-lg text-neutral-400"
+          className="flex h-12 shrink-0 items-center pl-1 text-lg text-muted"
           data-tooltip="Then the next sentence"
           aria-label="Then the next sentence"
         >
@@ -150,12 +150,12 @@ export function AudioTimeline({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={sentence.active === null ? playSentence : sentence.stop}
           data-tooltip={sentence.active === null ? "Hear one sentence the way it will sound in the audio" : undefined}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+          className={`${button.primary} gap-1.5`}
         >
           <PlayIcon state={sentence.active === null ? "idle" : "playing"} />
           {sentence.active === null ? "Play one sentence" : "Stop"}
@@ -167,15 +167,15 @@ export function AudioTimeline({
               onChange({ ...settings, targetVoices: [...targets, defaultVoiceChoice(languages.target)] });
               setSelected({ kind: "voice", index: targets.length });
             }}
-            className="rounded-full border border-dashed border-neutral-400 px-4 py-2 text-sm hover:border-primary-ink hover:text-primary-ink"
+            className={button.secondary}
           >
             Add {targetName} voice
           </button>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
       </div>
 
-      <div className="rounded-2xl bg-black/4 p-4 dark:bg-white/6">
+      <div className="rounded-md bg-panel p-3">
         {current.kind === "voice" && voice ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -183,7 +183,7 @@ export function AudioTimeline({
               {current.index >= 0 && targets.length > 1 && (
                 <button
                   type="button"
-                  className="text-sm text-neutral-500 hover:text-foreground hover:underline"
+                  className="text-sm text-muted hover:text-foreground hover:underline"
                   onClick={() => {
                     onChange({ ...settings, targetVoices: targets.filter((_, i) => i !== current.index) });
                     setSelected({ kind: "voice", index: -1 });
@@ -254,7 +254,7 @@ export function AudioTimeline({
               }
               className="w-full accent-primary"
             />
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-muted">
               {current.which === "short"
                 ? `After the ${sourceName} sentence, and between ${targetName} voices.`
                 : "Before the next sentence starts."}

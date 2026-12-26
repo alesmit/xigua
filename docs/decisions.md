@@ -572,3 +572,65 @@ Decided while building (agent, open to change):
   in the order of the set;
 - the end of a session offers another batch of new cards instead of
   limiting new cards per day.
+
+## 2026-12-26
+
+**Visual style is "Plum"** (owner). The owner was unhappy with the look:
+too much padding, so small components took too much of the screen; a dark
+theme that was too dark and a light one that was too light; and the green
+accent. They compared five styles on a temporary `/lab` page (today's
+colours tightened, Slice, Ink, Tide, Plum; since removed) and chose Plum
+with its restyled components: a muted plum accent, a melon yellow second
+colour for counts, mid-tone page backgrounds, compact spacing, and
+sentences as single strips with a plum bar on the target side. This
+replaces the green primary colour, the off-white and charcoal backgrounds
+and the outlined/filled sentence blocks decided earlier. The exact shades
+and sizes are the agent's proposals from the lab.
+The logo keeps its green rind.
+
+**The audio timeline keeps its design** (owner). In the audio settings the
+timeline stays as designed, with its larger outlined source blocks and
+filled target blocks; only its colours follow the new palette.
+
+**The cards badge counts cards due today only** (owner). Asked whether the
+number on a set row's cards icon should also count cards never studied, the
+owner kept it as it was: answered cards due today, nothing for a set not
+yet started.
+
+**Small touches kept from the lab** (owner). A yellow dot before "Unsaved
+changes", and "Add sentence" / "Add 5 sentences with AI" as small outlined
+buttons at the left instead of two wide dashed ones.
+
+**Text is the system typeface** (owner). The lab's Plum sample used Avenir
+Next; the owner asked for the device's default system font instead.
+
+**The timeline follows the compact style** (owner). Left at its original
+size, the audio settings looked too different from the rest: its blocks are
+now 48px tall with 6px corners, and "Play one sentence" and "Add voice" are
+the regular primary and outlined buttons instead of pills. The outlined
+source block and filled target blocks stay.
+
+**Colours are the watermelon's, not plum** (owner). After living with Plum
+the owner found the watermelon logo and mascot looked wrong next to it and
+asked for something like the watermelon's colours instead. The palette is
+now the lab's "Slice": a muted flesh red as the accent, the rind green as
+the second colour (it replaces the melon yellow), and pages with a faint
+rind tint. Everything else chosen with Plum stays: mid-tone pages, compact
+spacing, strip sentence rows. The shades are the agent's proposals.
+
+**Colours are "Graphite", with rind green as the second colour** (owner).
+Slice "vibrated" (red on a green-tinted page), and two more rounds on a
+temporary `/lab` page (five palettes, then five variations of "Seed") still
+looked amateurish to the owner, who asked for something professional that
+the mascot's colours look good on, possibly minimal and neutral. From a
+third round of ten palettes on clean greys with white surfaces they chose
+Graphite: no accent hue, near-black buttons (inverted to light buttons in
+the dark theme), the watermelon as the only colour. The owner set the
+second colour to the mascot's rind green `#1f6b45` instead of the lab's
+red. Agent's calls: a lighter green (`#6fcf9c`) for it in the dark theme so
+small marks show, the header and bottom bars on the surface colour, and a
+`--danger` variable so error text is readable in the dark theme, and in
+the player the side being heard turns green, since the accent no longer
+differs from ordinary text. Compact
+spacing, strip sentence rows and the timeline stay as decided. The lab page
+is removed.

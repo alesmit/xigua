@@ -16,7 +16,7 @@ record every change here.
 
 Rows sit directly on the page, separated by thin lines; no table, card or
 background. Each row, left to right:
-- a writing square (田字格: thin green outline with dashed centre lines)
+- a writing square (田字格: thin dark outline with dashed centre lines)
   holding the first character of the set's Chinese side, source or target;
   when neither side is Chinese, the first letter of its target side. Empty
   when that side has no text yet
@@ -71,7 +71,7 @@ A bar fixed to the bottom of the window holds the page's actions: the audio
 control on the left (see below), the length of the audio next to it (see
 below), a "Study" button (outlined, cards icon) that opens the set's
 flashcards, shown when the saved set has a sentence with both texts
-(asking first if there are unsaved edits), and, on the right, "Unsaved changes",
+(asking first if there are unsaved edits), and, on the right, "Unsaved changes" after a small green dot,
 "Saved." (for three seconds after a save) or an error followed by the Save
 button. On narrow screens the bar wraps onto two lines.
 
@@ -104,7 +104,7 @@ Top section:
   clicking the heading opens or closes it, and its state is not
   remembered. Labels in it name the set's languages ("Italian voice", "Add
   Spanish voice"); the examples here are for English → Chinese. Inside is a timeline: one sentence drawn the way it will be heard. From left to right: the English
-  voice (outlined block), short pause, each Chinese voice (green blocks,
+  voice (outlined block), short pause, each Chinese voice (filled blocks,
   short pause between them), long pause, then a loop mark for "next
   sentence". Pauses are gaps as wide as they are long, labelled in seconds.
   - Selecting a block or a gap opens its controls in the panel underneath.
@@ -159,23 +159,24 @@ Top section:
     up: "≈ 2 min 30 s", "≈ 12 min". It follows typing and the audio
     settings at once.
 
-Sentences, one per row, drawn like the audio timeline. The list has no
-heading of its own: it starts right under the audio settings. Left to right:
+Sentences, one per row, each a single pale strip (`--panel`) about 40px
+tall, 4px apart. The list has no heading of its own: it starts right under
+the audio settings. Left to right inside the strip:
 - drag handle (reorder by drag and drop, also works from the keyboard)
-- an outlined source block: a round play button that speaks what is
-  written with the set's source voice, then the source text
+- the source side: a small bare play icon that speaks what is written
+  with the set's source voice, then the source text
 - translate button, a borderless grey "文A" translate icon like the bin
-  (green on hover, a spinner while translating): fills the target text
+  (darker on hover, a spinner while translating): fills the target text
   from the source one
-- a green target block: a round play button that speaks what is written
-  with the set's first target voice, then the target text
+- the target side, marked by a dark bar on its left
+  edge: a play icon that speaks what is written with the set's first target
+  voice, then the target text
 - delete button, a bin icon (no confirmation; nothing is lost until Save)
 
 An empty field shows its language's own name ("English", "中文",
-"Italiano", "Español"). A Chinese text, on either side, is larger, in the
+"Italiano", "Español"). Sentence text is 14px. A Chinese text, on either side, is in the
 device's Chinese typeface, and has a second line under it with its pinyin,
-read-only and updating live (grey in the outlined block, pale in the green
-one). Other languages have one line.
+read-only and updating live, in grey. Other languages have one line.
 
 The text fields have no box of their own; the block is outlined while one
 is being typed in.
@@ -190,9 +191,8 @@ The play buttons use the text and the voice (actor, speed, style) as they
 are in the editor, saved or not; they are disabled while their field is
 empty and turn into a stop button while playing.
 
-Under the list are two dashed buttons side by side (stacked on narrow
-screens). "Add sentence", with a plus icon, appends an empty row. "Add 5
-sentences with AI", with a sparkle icon, appends five new sentences with
+Under the list are two small outlined buttons side by side, at the left. "Add sentence", with a plus icon, appends an empty row. "Add 5
+sentences with AI", with a green sparkle icon, appends five new sentences with
 both sides filled in, in the set's languages, written from the title, the description
 and the sentences on screen; they are unsaved rows like any other, so they
 can be edited or deleted before Save. While it works the button reads
@@ -223,7 +223,7 @@ waits for the play button). Leaving the page pauses it; coming back
 continues from where it was.
 
 The bar, left to right:
-- a round green play/pause button;
+- a round filled play/pause button;
 - the time played, a seek slider, the length of the audio ("0:48 … 0:51");
 - a speed picker: 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2× (1× when the page
   opens; the pitch does not change). Tooltip "Playback speed".
@@ -233,7 +233,7 @@ texts), in order, straight on the page: the source text and under it the
 target text, larger and bold. A Chinese text, on either side, is in the
 device's Chinese typeface with its pinyin under it.
 - The sentence being spoken is in full colour and the others are dimmed.
-  Within it, the side being heard right now is green: the source from the
+  Within it, the side being heard right now is green (`--second`): the source from the
   start of the sentence, the target from its first target reading to the
   end of the sentence.
 - The page scrolls by itself to keep that sentence in the middle of the
@@ -262,7 +262,7 @@ sentence says so in place of everything under the title.
 The options line:
 - left, a two-way switch naming the set's languages, "English → Chinese"
   and "Chinese → English": which side is shown and which has to be
-  recalled. The chosen one is green; each shows the number of its cards
+  recalled. The chosen one is filled; each shows the number of its cards
   due today in a small pill. Each direction has its own progress.
   Switching starts a new session in the other direction;
 - right, two checkboxes. "Show pinyin", only when one of the set's
@@ -279,7 +279,7 @@ left · new", "· box 2", "· again" for one missed earlier in the session).
 
 The card is a large outlined box with the prompt side in the middle.
 Clicking it, the "Show answer" button under it, Space or Enter flips it:
-the other side appears under a short dashed line, in green. The target
+the other side appears under a short dashed line, in the accent colour. The target
 side, whichever it is, has a round play button that speaks it with the
 set's first target voice, so in target → source it can be heard before
 flipping, but only by asking.
@@ -341,20 +341,34 @@ ready.").
 
 ## Brand
 
-The primary colour is a watermelon-rind green, `#1f6b45`, the same in both
-themes, defined once as `--primary` in `src/app/globals.css`. It is used for primary
-buttons, the focus border of fields, the "Saved." message and the hover of
-set titles. The logo is a slice of red watermelon with a green rind
+The style is "Graphite", all of it defined as variables in
+`src/app/globals.css`. It has no accent hue: the interface is neutral grey
+and the watermelon logo and mascot are the colour on screen.
+
+- `--background`, the page: a light grey `#eeeef0`, a soft charcoal
+  `#1e1e22` in the dark theme.
+- `--panel`, the surfaces on it: white (`#2a2a2f` in the dark theme) for
+  the header, the bottom bars, sentence strips and the timeline's tray.
+- `--primary`, near-black `#1b1b1f` with white text: primary buttons, the
+  target blocks of the audio timeline, the bar of a sentence's target
+  side. Inverted in the dark theme: `#ededf0` with dark text.
+- `--primary-ink`, the same colour as text or a thin line: focus borders,
+  writing squares, title hover, the "Saved." message.
+- `--second`, the mascot's rind green `#1f6b45` (a lighter `#6fcf9c` in
+  the dark theme): the count of cards due in the sets list, the dot before
+  "Unsaved changes", the sparkle of the AI button.
+- `--line` for borders and dividers; `--muted` for secondary text and
+  resting icons; `--danger` for error text (`#c62828`, `#ff8a80` in the
+  dark theme).
+
+Hover tints are a translucent `--foreground`. Spacing is compact: buttons
+and icon buttons are 32px tall, the header 44px, corners 6px (8px for
+cards and dialogs). The audio timeline keeps its outlined and filled blocks, at the
+same compact size (48px tall) and with the regular buttons. Text is the device's system typeface.
+
+The logo is a slice of red watermelon with a green rind
 (`src/components/logo.tsx`); it sits next to the product name in the header
 and is the favicon (`src/app/icon.svg`).
-
-Where the green is text or a thin line (the "Saved." message, title hover,
-focus borders, writing squares) it uses `--primary-ink`: the same green in
-the light theme, a lighter `#5db487` in the dark one so it stays readable.
-
-The light theme's page background is a soft off-white and the dark theme's a
-soft charcoal with a hint of green (`--background`), not pure white or black.
-Hover tints are translucent black or white so they show on them.
 
 ## Mascot and motion
 

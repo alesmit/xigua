@@ -7,7 +7,7 @@ import { PlayIcon } from "./icons";
 import { useAudioPolling } from "./use-audio-polling";
 
 const iconClass =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 dark:text-neutral-400";
+  "inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted";
 
 function DownloadIcon() {
   return (
@@ -32,7 +32,7 @@ function ProgressRing({ percent }: { percent: number }) {
   const length = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 20 20" fill="none" strokeWidth="2.5" aria-hidden="true" className="size-4.5 -rotate-90">
-      <circle cx="10" cy="10" r={r} className="stroke-neutral-300 dark:stroke-neutral-700" />
+      <circle cx="10" cy="10" r={r} className="stroke-line" />
       <circle
         cx="10"
         cy="10"
@@ -71,7 +71,7 @@ export function SetAudioButtons({ uuid, title, initial }: { uuid: string; title:
           href={`/sets/${uuid}/play`}
           aria-label={`Play the audio of “${title}”`}
           data-tooltip="Play audio"
-          className={`${iconClass} hover:bg-black/5 hover:text-primary-ink dark:hover:bg-white/10`}
+          className={`${iconClass} hover:bg-foreground/6 hover:text-primary-ink`}
         >
           <PlayIcon className="size-4.5" />
         </Link>
@@ -80,7 +80,7 @@ export function SetAudioButtons({ uuid, title, initial }: { uuid: string; title:
           download
           aria-label={`Download the audio of “${title}”`}
           data-tooltip="Download audio"
-          className={`${iconClass} hover:bg-black/5 hover:text-primary-ink dark:hover:bg-white/10`}
+          className={`${iconClass} hover:bg-foreground/6 hover:text-primary-ink`}
         >
           <DownloadIcon />
         </a>

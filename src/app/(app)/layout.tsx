@@ -20,10 +20,10 @@ async function UserMenu() {
           src={user.imageUrl}
           alt=""
           referrerPolicy="no-referrer"
-          className="size-8 rounded-full"
+          className="size-7 rounded-full"
         />
       ) : (
-        <span className="flex size-8 items-center justify-center rounded-full bg-neutral-200 text-sm font-medium dark:bg-neutral-800">
+        <span className="flex size-7 items-center justify-center rounded-full bg-foreground/12 text-sm font-medium">
           {name[0]?.toUpperCase()}
         </span>
       )}
@@ -38,8 +38,8 @@ async function UserMenu() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <UnsavedChangesProvider>
-      <header className="border-b border-neutral-200 dark:border-neutral-800">
-        <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between px-4">
+      <header className="border-b border-line bg-panel">
+        <div className="mx-auto flex h-11 w-full max-w-4xl items-center justify-between px-4">
           <GuardedLink href="/" className="group flex items-center gap-2 text-lg font-semibold">
             <Logo className="size-6 motion-safe:group-hover:animate-wiggle" />
             西瓜 Xigua
@@ -49,7 +49,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5">{children}</main>
     </UnsavedChangesProvider>
   );
 }

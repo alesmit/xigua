@@ -22,10 +22,6 @@ import { GuardedLink, useUnsavedChanges } from "./unsaved-changes";
 // The new-set page is the same editor with no uuid: its first Save creates
 // the set and moves to the set's own page.
 
-// The dashed buttons under the sentence list.
-const addButton =
-  "flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-neutral-500 hover:border-primary-ink hover:bg-primary-ink/5 hover:text-primary-ink disabled:opacity-50 disabled:hover:border-neutral-300 disabled:hover:bg-transparent disabled:hover:text-neutral-500 dark:border-neutral-700 dark:disabled:hover:border-neutral-700";
-
 const toRows = (data: EditorData): Row[] =>
   data.sentences.map((s) => ({ key: s.uuid ?? crypto.randomUUID(), ...s }));
 
@@ -89,7 +85,7 @@ function useAiAction<Answer extends object>(
 function AiNote({ note }: { note: AiNoteText | null }) {
   if (!note) return null;
   return (
-    <p role="status" className={`text-sm ${note.kind === "error" ? "text-red-600" : "text-neutral-500"}`}>
+    <p role="status" className={`text-sm ${note.kind === "error" ? "text-danger" : "text-muted"}`}>
       {note.text}
     </p>
   );
@@ -105,7 +101,7 @@ function LanguageSelect(props: { label: string; value: Language; onChange: (lang
         aria-label={props.label}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value as Language)}
-        className="appearance-none rounded-lg border border-neutral-300 bg-transparent py-1 pr-8 pl-3 outline-none hover:border-neutral-400 focus:border-primary-ink dark:border-neutral-700 dark:hover:border-neutral-600"
+        className="appearance-none rounded-md border border-line bg-transparent py-1 pr-8 pl-3 outline-none hover:border-muted focus:border-primary-ink"
       >
         {LANGUAGES.map((language) => (
           <option key={language} value={language}>
@@ -113,7 +109,7 @@ function LanguageSelect(props: { label: string; value: Language; onChange: (lang
           </option>
         ))}
       </select>
-      <ChevronIcon className="pointer-events-none absolute right-2.5 size-3.5 rotate-90 text-neutral-400" />
+      <ChevronIcon className="pointer-events-none absolute right-2.5 size-3.5 rotate-90 text-muted" />
     </span>
   );
 }
@@ -258,7 +254,9 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       {suggest.running ? (
         <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
       ) : (
-        <SparklesIcon />
+        <span className="text-second">
+          <SparklesIcon />
+        </span>
       )}
       {suggest.running ? "Writing sentences…" : `Add ${AI_SENTENCES} sentences with AI`}
     </>
@@ -286,10 +284,10 @@ function Editor({ uuid, initial, initialAudio }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-10 pb-32">
+    <div className="flex flex-col gap-6 pb-24">
       {/* Title and description look like plain text until hovered or focused. */}
       <section className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-xl font-semibold">
           <input
             aria-label="Title"
             placeholder="Untitled set"
@@ -298,7 +296,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             maxLength={LIMITS.titleLength}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            className="-mx-2 w-[calc(100%+1rem)] truncate rounded-lg border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:hover:border-neutral-700"
+            className="-mx-2 w-[calc(100%+1rem)] truncate rounded-md border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-muted hover:border-line focus:border-primary-ink"
           />
         </h1>
         <div className="flex items-start gap-1">
@@ -310,7 +308,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             value={description}
             maxLength={LIMITS.descriptionLength}
             onChange={(e) => setDescription(e.target.value)}
-            className="-ml-2 block min-w-0 flex-1 resize-none overflow-hidden rounded-lg border border-transparent bg-transparent px-2 py-1 text-neutral-600 outline-none placeholder:text-neutral-400 hover:border-neutral-300 focus:border-primary-ink dark:text-neutral-400 dark:placeholder:text-neutral-600 dark:hover:border-neutral-700"
+            className="-ml-2 block min-w-0 flex-1 resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-2 py-1 text-muted outline-none placeholder:text-muted hover:border-line focus:border-primary-ink"
           />
           <button
             type="button"
@@ -318,7 +316,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             disabled={describe.running}
             data-tooltip="Fill with AI"
             aria-label="Fill description with AI"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
           >
             {describe.running ? (
               <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -329,11 +327,11 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         </div>
         <AiNote note={describe.note} />
         {uuid ? (
-          <p className="px-0 py-1 text-sm text-neutral-500">
+          <p className="px-0 py-1 text-sm text-muted">
             {LANGUAGE[languages.source].name} → {LANGUAGE[languages.target].name}
           </p>
         ) : (
-          <div className="flex flex-wrap items-center gap-2 py-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="flex flex-wrap items-center gap-2 py-1 text-sm text-muted">
             <LanguageSelect label="Source language" value={languages.source} onChange={(l) => chooseLanguage("source", l)} />
             <span aria-hidden>→</span>
             <LanguageSelect label="Target language" value={languages.target} onChange={(l) => chooseLanguage("target", l)} />
@@ -344,9 +342,9 @@ function Editor({ uuid, initial, initialAudio }: Props) {
       <details className="group">
         <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md [&::-webkit-details-marker]:hidden">
           <h2 className="text-lg font-semibold">Audio settings</h2>
-          <ChevronIcon className="size-4 text-neutral-400 transition-transform group-open:rotate-90" />
+          <ChevronIcon className="size-4 text-muted transition-transform group-open:rotate-90" />
         </summary>
-        <div className="mt-3">
+        <div className="mt-2">
           <AudioTimeline settings={settings} languages={languages} onChange={setSettings} />
         </div>
       </details>
@@ -367,7 +365,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         )}
         <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={rowKeys} strategy={verticalListSortingStrategy}>
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-1">
               {rows.map((row) => (
                 <SentenceRow
                   key={row.key}
@@ -384,14 +382,14 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           </SortableContext>
         </DndContext>
         {rows.length > 0 && (
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="button" className={addButton} disabled={rows.length >= LIMITS.sentences} onClick={addRow}>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={`${button.secondary} gap-1.5`} disabled={rows.length >= LIMITS.sentences} onClick={addRow}>
               <PlusIcon />
               Add sentence
             </button>
             <button
               type="button"
-              className={addButton}
+              className={`${button.secondary} gap-1.5`}
               disabled={suggest.running || rows.length + AI_SENTENCES > LIMITS.sentences}
               onClick={suggest.run}
             >
@@ -402,8 +400,8 @@ function Editor({ uuid, initial, initialAudio }: Props) {
         <AiNote note={suggest.note} />
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-background dark:border-neutral-800">
-        <div className="mx-auto flex min-h-16 w-full max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-panel">
+        <div className="mx-auto flex min-h-12 w-full max-w-4xl flex-wrap items-center gap-2 px-4 py-2">
           <AudioControl
             uuid={uuid}
             audio={audio}
@@ -421,7 +419,7 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           )}
           {spokenNow.length > 0 && (
             <p
-              className="text-sm text-neutral-500"
+              className="text-sm text-muted"
               data-tooltip={
                 exactMs === null
                   ? "Estimated length of the audio. The exact length shows once the audio is ready."
@@ -432,9 +430,14 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             </p>
           )}
           <div className="ml-auto flex items-center gap-4">
-            {dirty && !saving && <p className="text-sm text-neutral-500">Unsaved changes</p>}
+            {dirty && !saving && (
+              <p className="flex items-center gap-1.5 text-sm text-muted">
+                <span className="size-1.5 rounded-full bg-second" aria-hidden />
+                Unsaved changes
+              </p>
+            )}
             {!dirty && message?.kind === "ok" && <p className="text-sm text-primary-ink motion-safe:animate-pop">{message.text}</p>}
-            {message?.kind === "error" && <p className="text-sm text-red-600">{message.text}</p>}
+            {message?.kind === "error" && <p className="text-sm text-danger">{message.text}</p>}
             <button type="button" className={button.primary} disabled={saving || !dirty} onClick={save}>
               {saving ? "Saving…" : "Save"}
             </button>

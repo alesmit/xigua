@@ -17,15 +17,18 @@ import { SpeakButton } from "./voice-preview";
 // The blocks draw the shape, so the fields inside have no box of their own.
 const field = "field-sizing-content resize-none overflow-hidden bg-transparent outline-none";
 
+// The play button of either side: a bare icon, since the strip is the shape.
+const speak =
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-full hover:bg-primary-ink/10 disabled:opacity-40 disabled:hover:bg-transparent";
+
 const noNewlines = (e: React.KeyboardEvent) => {
   if (e.key === "Enter") e.preventDefault();
 };
 
 // The text of one side, in that side's language. A language with a reading
 // (Chinese) is set larger, in the device's Chinese typeface, with its
-// pinyin under it, read-only and updating live. `filled` is the green
-// target block, where text is white.
-function SentenceField(props: { language: Language; value: string; filled: boolean; onChange: (value: string) => void }) {
+// pinyin under it, read-only and updating live.
+function SentenceField(props: { language: Language; value: string; onChange: (value: string) => void }) {
   const info = LANGUAGE[props.language];
   const reading = useMemo(() => (info.reading ? toPinyin(props.value) : ""), [info.reading, props.value]);
   return (
@@ -40,9 +43,9 @@ function SentenceField(props: { language: Language; value: string; filled: boole
         onKeyDown={noNewlines}
         onChange={(e) => props.onChange(e.target.value)}
         style={props.language === "zh" ? { fontFamily: HANZI_FONT } : undefined}
-        className={`${field} block w-full ${info.reading ? "text-lg" : ""} ${props.filled ? "caret-white placeholder:text-white/50" : ""}`}
+        className={`${field} block w-full placeholder:text-muted/70 text-sm ${info.reading ? "leading-5" : ""}`}
       />
-      {reading && <p className={`text-xs ${props.filled ? "text-white/75" : "text-neutral-500"}`}>{reading}</p>}
+      {reading && <p className="text-xs leading-4 text-muted">{reading}</p>}
     </div>
   );
 }
@@ -91,7 +94,7 @@ export const SentenceRow = memo(function SentenceRow({
     });
 
   const block =
-    "flex min-h-14 min-w-0 flex-1 basis-0 items-center gap-2.5 rounded-2xl px-3 py-2 focus-within:outline-2 sm:min-h-18 focus-within:outline-offset-2 focus-within:outline-primary-ink";
+    "flex min-h-10 min-w-0 flex-1 basis-0 items-center gap-1.5 px-1.5 py-1 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary-ink";
 
   // Between the two blocks on wide screens; at the end of the source block
   // on narrow ones, where the blocks stack and a row of its own costs height.
@@ -102,7 +105,7 @@ export const SentenceRow = memo(function SentenceRow({
       disabled={translating || !row.source.trim()}
       data-tooltip={translateTitle}
       aria-label={translateTitle}
-      className={`${visibility} size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400`}
+      className={`${visibility} size-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-primary-ink/10 hover:text-primary-ink disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted`}
     >
       {translating ? (
         <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -114,35 +117,40 @@ export const SentenceRow = memo(function SentenceRow({
     </button>
   );
 
-  // Drawn like the audio timeline: an outlined source block, then a green
-  // target block, in the order they are heard.
+  // One quiet strip per sentence: the source side, then the target side
+  // marked by a bar in the accent colour, in the order they are heard.
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={isDragging ? "relative z-10 opacity-80" : ""}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 rounded-md bg-panel px-1">
         <button
           type="button"
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
           aria-label="Drag to reorder" data-tooltip="Drag to reorder"
-          className="shrink-0 cursor-grab touch-none max-sm:hidden rounded p-1 text-neutral-400 hover:text-foreground active:cursor-grabbing"
+          className="shrink-0 cursor-grab touch-none max-sm:hidden rounded p-1 text-muted hover:text-foreground active:cursor-grabbing"
         >
           <svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden>
             {[3, 9, 15].flatMap((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" />))}
           </svg>
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-1.5 sm:flex-row sm:gap-2">
-          <div className={`${block} border border-primary-ink/50`}>
-            <SpeakButton text={row.source} voice={sourceVoice} label={sourceName} onError={setError} />
+        <div className="flex min-w-0 flex-1 flex-col items-stretch sm:flex-row sm:gap-1">
+          <div className={`${block} rounded-md`}>
+            <SpeakButton
+              text={row.source}
+              voice={sourceVoice}
+              label={sourceName}
+              onError={setError}
+              className={`${speak} text-muted hover:text-primary-ink`}
+            />
             <SentenceField
               language={sourceLanguage}
               value={row.source}
-              filled={false}
               onChange={(source) => onChange(row.key, { source })}
             />
             {translateButton("inline-flex sm:hidden")}
@@ -150,18 +158,17 @@ export const SentenceRow = memo(function SentenceRow({
 
           {translateButton("hidden self-center sm:inline-flex")}
 
-          <div className={`${block} bg-primary text-primary-foreground`}>
+          <div className={`${block} border-l-2 border-primary text-primary-ink`}>
             <SpeakButton
               text={row.target}
               voice={targetVoice}
               label={targetName}
               onError={setError}
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 disabled:opacity-40 disabled:hover:bg-white/20"
+              className={`${speak} text-primary-ink`}
             />
             <SentenceField
               language={targetLanguage}
               value={row.target}
-              filled
               onChange={(target) => onChange(row.key, { target })}
             />
           </div>
@@ -172,14 +179,14 @@ export const SentenceRow = memo(function SentenceRow({
           onClick={() => onDelete(row.key)}
           aria-label="Delete sentence"
           data-tooltip="Delete sentence"
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-500"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden>
             <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />
           </svg>
         </button>
       </div>
-      {error && <p className="mt-1 text-sm text-red-600 sm:pl-8">{error}</p>}
+      {error && <p className="mt-1 text-sm text-danger sm:pl-8">{error}</p>}
     </li>
   );
 });
