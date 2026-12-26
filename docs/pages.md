@@ -70,8 +70,7 @@ nothing to load and shows no placeholder.
 Save creates the set.
 
 A bar fixed to the bottom of the window holds the page's actions: the audio
-control on the left (see below), the length of the audio next to it (see
-below), a "Study" button (outlined, cards icon) that opens the set's
+control on the left (see below), a "Study" button (outlined, cards icon) that opens the set's
 flashcards, shown when the saved set has a sentence with both texts
 (asking first if there are unsaved edits), and, on the right, "Unsaved changes" after a small green dot,
 "Saved." (for three seconds after a save) or an error followed by the Save
@@ -94,16 +93,22 @@ Top section:
   what the set is about, a grey note under the field says the AI does not
   have enough context and the description is left alone. Errors (not set
   up, credit run out) show there in red.
-- **Languages**, a line under the description. On `/sets/new`: two small
+- **Languages**, at the right end of the title's row (under the title
+  when the row is too narrow, as on phones). On `/sets/new`: two small
   pickers with an arrow between them, source then target, each listing
   Italian, English, Spanish and Chinese; English → Chinese at first.
   Picking the language the other side already has swaps the two. A side
   whose language changes goes back to that language's default voice (and a
   single voice, for the target); sentences already typed stay as they are.
-  On a saved set: plain grey text, "English → Chinese", not editable.
-- **Audio settings**, a collapsible section under the languages: closed
-  when the page opens, with only its heading and a chevron to its right showing;
-  clicking the heading opens or closes it, and its state is not
+  On a saved set: a small outlined grey pill, "English → Chinese", not
+  editable.
+- **Audio**, an outlined row (`--panel`) under the description that opens
+  the audio settings. Closed when the page opens, it reads, left to right:
+  a speaker icon and "Audio", a grey summary ("2 voices · pauses 0.5 s /
+  2 s", then the audio length, see below) and, at the right end,
+  "Customize" with a chevron pointing down. Clicking anywhere on the row
+  opens the settings inside the same box, under a thin line; the right end
+  then reads "Close" with the chevron pointing up. Its state is not
   remembered. Labels in it name the set's languages ("Italian voice", "Add
   Spanish voice"); the examples here are for English → Chinese. Inside is a timeline: one sentence drawn the way it will be heard. From left to right: the English
   voice (outlined block), short pause, each Chinese voice (filled blocks,
@@ -151,8 +156,9 @@ Top section:
   "Download audio" and "Play" are therefore never offered for a file that
   differs from what is on the page. The links are underlined on hover, like the breadcrumb links.
   Saving again while audio is generating restarts it from the new save.
-- **Audio length**, grey text right of the audio control, shown whenever
-  the page has a sentence with both texts (so on `/sets/new` too):
+- **Audio length**, the last item of the Audio row's summary, shown
+  whenever the page has a sentence with both texts (so on `/sets/new`
+  too), with a tooltip saying whether it is exact or estimated:
   - the audio is ready and matches what is on the page: its exact length,
     "12 min 34 s" (hours as "1 h 2 min 3 s");
   - anything else (unsaved edits that change the audio, generating,
@@ -163,7 +169,7 @@ Top section:
 
 Sentences, one per row, each a single pale strip (`--panel`) about 40px
 tall, 4px apart. The list has no heading of its own: it starts right under
-the audio settings. Left to right inside the strip:
+the Audio row. Left to right inside the strip:
 - drag handle (reorder by drag and drop, also works from the keyboard)
 - the source side: a small bare play icon that speaks what is written
   with the set's source voice, then the source text

@@ -652,3 +652,13 @@ on a temporary `/lab` page (today's, Wash, Marker, Inked square, Strips,
 Quiet actions, Cards, Table; since removed) and chose "Wash": no lines
 between rows, and the whole hovered row, icons included, on a soft grey
 rounded background. The character no longer tilts.
+
+**The set page gathers the audio facts in one row** (owner, 2026-12-26).
+The owner found three things misplaced: the audio length was a bare value
+next to "Study" in the bottom bar, the languages sat as a grey line under
+the description, and the closed "Audio settings" looked like a section
+heading that users did not notice. Now an outlined "Audio" row shows a
+summary of the settings and the audio length and opens the settings from
+anywhere on it ("Customize"), still closed at first; the bottom bar holds
+only actions; the languages are a pill at the right end of the title's row
+(the pickers on `/sets/new`).

@@ -12,7 +12,7 @@ import { AI_SENTENCES, LIMITS, defaultVoiceChoice, type EditorData, type SetSett
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
-import { CardsIcon, ChevronIcon, PlusIcon, SparklesIcon } from "./icons";
+import { CardsIcon, ChevronIcon, PlusIcon, SparklesIcon, SpeakerIcon } from "./icons";
 import { SentenceRow, type Row } from "./sentence-row";
 import { button } from "./ui";
 import { GuardedLink, useUnsavedChanges } from "./unsaved-changes";
@@ -287,18 +287,32 @@ function Editor({ uuid, initial, initialAudio }: Props) {
     <div className="flex flex-col gap-6 pb-24">
       {/* Title and description look like plain text until hovered or focused. */}
       <section className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">
-          <input
-            aria-label="Title"
-            placeholder="Untitled set"
-            autoFocus={!uuid}
-            value={title}
-            maxLength={LIMITS.titleLength}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            className="-mx-2 w-[calc(100%+1rem)] truncate rounded-md border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-muted hover:border-line focus:border-primary-ink"
-          />
-        </h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="min-w-48 flex-1 text-xl font-semibold">
+            <input
+              aria-label="Title"
+              placeholder="Untitled set"
+              autoFocus={!uuid}
+              value={title}
+              maxLength={LIMITS.titleLength}
+              onChange={(e) => setTitle(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              className="-ml-2 w-[calc(100%+0.5rem)] truncate rounded-md border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-muted hover:border-line focus:border-primary-ink"
+            />
+          </h1>
+          {/* The languages: fixed once the set exists, chosen on the new-set page. */}
+          {uuid ? (
+            <p className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-sm text-muted">
+              {LANGUAGE[languages.source].name} → {LANGUAGE[languages.target].name}
+            </p>
+          ) : (
+            <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm text-muted">
+              <LanguageSelect label="Source language" value={languages.source} onChange={(l) => chooseLanguage("source", l)} />
+              <span aria-hidden>→</span>
+              <LanguageSelect label="Target language" value={languages.target} onChange={(l) => chooseLanguage("target", l)} />
+            </div>
+          )}
+        </div>
         <div className="flex items-start gap-1">
           <textarea
             ref={descriptionRef}
@@ -326,25 +340,39 @@ function Editor({ uuid, initial, initialAudio }: Props) {
           </button>
         </div>
         <AiNote note={describe.note} />
-        {uuid ? (
-          <p className="px-0 py-1 text-sm text-muted">
-            {LANGUAGE[languages.source].name} → {LANGUAGE[languages.target].name}
-          </p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2 py-1 text-sm text-muted">
-            <LanguageSelect label="Source language" value={languages.source} onChange={(l) => chooseLanguage("source", l)} />
-            <span aria-hidden>→</span>
-            <LanguageSelect label="Target language" value={languages.target} onChange={(l) => chooseLanguage("target", l)} />
-          </div>
-        )}
       </section>
 
-      <details className="group">
-        <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md [&::-webkit-details-marker]:hidden">
-          <h2 className="text-lg font-semibold">Audio settings</h2>
-          <ChevronIcon className="size-4 text-muted transition-transform group-open:rotate-90" />
+      {/* The audio at a glance; the whole row opens its settings. */}
+      <details className="group rounded-lg border border-line bg-panel">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-sm hover:bg-foreground/6 [&::-webkit-details-marker]:hidden">
+          <h2 className="flex items-center gap-1.5 font-semibold">
+            <SpeakerIcon className="size-4.5 text-muted" />
+            Audio
+          </h2>
+          <p className="text-muted">
+            {1 + settings.targetVoices.length} voices · pauses {settings.msPauseShort / 1000} s / {settings.msPauseLong / 1000} s
+            {spokenNow.length > 0 && (
+              <>
+                {" · "}
+                <span
+                  data-tooltip={
+                    exactMs === null
+                      ? "Estimated length of the audio. The exact length shows once the audio is ready."
+                      : "Length of the audio"
+                  }
+                >
+                  {formatDuration(exactMs ?? estimatedMs, exactMs === null)}
+                </span>
+              </>
+            )}
+          </p>
+          <span className="ml-auto flex items-center gap-1 text-muted group-hover:text-foreground">
+            <span className="group-open:hidden">Customize</span>
+            <span className="hidden group-open:inline">Close</span>
+            <ChevronIcon className="size-4 rotate-90 transition-transform group-open:-rotate-90" />
+          </span>
         </summary>
-        <div className="mt-2">
+        <div className="border-t border-line p-3">
           <AudioTimeline settings={settings} languages={languages} onChange={setSettings} />
         </div>
       </details>
@@ -416,18 +444,6 @@ function Editor({ uuid, initial, initialAudio }: Props) {
               <CardsIcon />
               Study
             </GuardedLink>
-          )}
-          {spokenNow.length > 0 && (
-            <p
-              className="text-sm text-muted"
-              data-tooltip={
-                exactMs === null
-                  ? "Estimated length of the audio. The exact length shows once the audio is ready."
-                  : "Length of the audio"
-              }
-            >
-              {formatDuration(exactMs ?? estimatedMs, exactMs === null)}
-            </p>
           )}
           <div className="ml-auto flex items-center gap-4">
             {dirty && !saving && (
