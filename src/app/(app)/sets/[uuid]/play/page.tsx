@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
@@ -6,6 +5,7 @@ import { buildPlan, planTimeline } from "@/lib/audio/plan";
 import { LANGUAGE } from "@/lib/languages";
 import { toPinyin } from "@/lib/pinyin";
 import { getSet, languagesOf } from "@/lib/sets";
+import { ALL_SETS, Breadcrumbs } from "@/components/breadcrumbs";
 import { Player, type PlayerLine } from "@/components/player";
 
 // Player page: the set's audio with its sentences, which follow the sound.
@@ -31,6 +31,7 @@ async function PlayDetail({ params }: { params: PageProps<"/sets/[uuid]/play">["
 
   return (
     <>
+      <Breadcrumbs items={[ALL_SETS, { label: set.title, href: `/sets/${set.uuid}` }, { label: "Player" }]} />
       <div>
         <h1 className="text-xl font-semibold">{set.title}</h1>
         <p className="mt-1 text-sm text-muted">
@@ -59,31 +60,22 @@ async function PlayDetail({ params }: { params: PageProps<"/sets/[uuid]/play">["
 
 function PlaySkeleton() {
   return (
-    <div role="status" aria-label="Loading player" className="flex flex-col gap-2 motion-safe:animate-pulse">
-      <span className="h-7 w-64 max-w-full rounded bg-foreground/10" />
-      <span className="h-4 w-36 rounded bg-foreground/10" />
-    </div>
+    <>
+      <Breadcrumbs items={[ALL_SETS]} loading />
+      <div role="status" aria-label="Loading player" className="flex flex-col gap-2 motion-safe:animate-pulse">
+        <span className="h-7 w-64 max-w-full rounded bg-foreground/10" />
+        <span className="h-4 w-36 rounded bg-foreground/10" />
+      </div>
+    </>
   );
 }
 
 export default function PlayPage({ params }: PageProps<"/sets/[uuid]/play">) {
   return (
     <div className="flex flex-col gap-4">
-      <Suspense fallback={<span className="h-5" />}>
-        <BackLink params={params} />
-      </Suspense>
       <Suspense fallback={<PlaySkeleton />}>
         <PlayDetail params={params} />
       </Suspense>
     </div>
-  );
-}
-
-async function BackLink({ params }: { params: PageProps<"/sets/[uuid]/play">["params"] }) {
-  const { uuid } = await params;
-  return (
-    <Link href={`/sets/${uuid}`} className="self-start text-sm text-muted hover:underline">
-      ← Back to the set
-    </Link>
   );
 }

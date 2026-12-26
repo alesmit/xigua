@@ -147,7 +147,7 @@ Top section:
   - no audio was ever made (same kind of set): "No audio yet." and a
     "Generate" link.
   "Download audio" and "Play" are therefore never offered for a file that
-  differs from what is on the page. The links are underlined on hover, like "All sets".
+  differs from what is on the page. The links are underlined on hover, like the breadcrumb links.
   Saving again while audio is generating restarts it from the new save.
 - **Audio length**, grey text right of the audio control, shown whenever
   the page has a sentence with both texts (so on `/sets/new` too):
@@ -206,7 +206,7 @@ button and the "Add 5 sentences with AI" button beside it, so a new set can
 be filled from its title and description alone. Rows left completely empty
 are dropped on save.
 
-Leaving with unsaved changes: in-app links (header "Xigua", "← All sets")
+Leaving with unsaved changes: in-app links (header "Xigua", the breadcrumbs)
 open a "Leave without saving?" dialog; reload, tab close and typing a new
 address get the browser's own prompt. The browser's Back button is **not**
 guarded.
@@ -214,7 +214,7 @@ guarded.
 ## Player (`/sets/[uuid]/play`)
 
 Reached from the play icon of a row in the sets list and from "Play" in the
-set editor's bottom bar. Top to bottom: a "← Back to the set" link, the
+set editor's bottom bar. Top to bottom: the breadcrumbs, the
 set's title with its languages under it in grey ("English → Chinese"), the
 transcript, and a bar fixed to the bottom of the window.
 
@@ -253,7 +253,7 @@ languages will be.
 ## Flashcards (`/sets/[uuid]/cards`)
 
 Reached from the cards icon of a row in the sets list and from "Study" in
-the set editor's bottom bar. Top to bottom: a "← Back to the set" link, the
+the set editor's bottom bar. Top to bottom: the breadcrumbs, the
 set's title, a line of options, and the card.
 
 Only sentences with both texts are cards. If the set has none, a grey
@@ -316,6 +316,25 @@ The theme toggle is an icon button showing the current theme (sun for light,
 moon for dark); clicking it switches to the other one. Until it is used the
 app follows the system setting; after that the choice is remembered in the
 browser. `/sign-in` has no toggle but uses the same theme.
+
+## Breadcrumbs
+
+Every page under the sets list starts with a line of small grey text
+showing where it sits; there are no "back" links. Each page above the
+current one is a link (underlined on hover), the current page is last, in
+the normal text colour and not a link, and the parts are separated by "/":
+
+| Page | Breadcrumbs |
+|---|---|
+| `/sets/new` | All sets / New set |
+| `/sets/[uuid]` | All sets / *set title* |
+| `/sets/[uuid]/play` | All sets / *set title* / Player |
+| `/sets/[uuid]/cards` | All sets / *set title* / Flashcards |
+
+"All sets" goes to `/`, the set title to the set editor. The title is the
+saved one: in the editor it follows the heading only after Save. A long
+title is cut with "…". While the set loads, "All sets" is already there and
+a pulsing grey bar stands for the rest. The sets list itself has none.
 
 ## Tooltips
 

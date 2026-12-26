@@ -104,7 +104,7 @@ export function useUnsavedChanges(dirty: boolean) {
 }
 
 // Use instead of next/link for every in-app link a user could click while
-// editing (shell header, back links).
+// editing (shell header, breadcrumbs).
 export function GuardedLink({ href, ...props }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const guard = useGuard();
   const onNavigate = useCallback(

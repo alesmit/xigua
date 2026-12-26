@@ -634,3 +634,13 @@ the player the side being heard turns green, since the accent no longer
 differs from ordinary text. Compact
 spacing, strip sentence rows and the timeline stay as decided. The lab page
 is removed.
+
+**Breadcrumbs replace the back links** (owner, 2026-12-26). The flashcards
+and the player are opened from the sets list as well as from the set, but
+their only way up was "← Back to the set", so returning to the list took
+two steps. The owner asked for breadcrumbs instead of the "back to X"
+links. Agent's calls: the trail is "All sets / set title / Flashcards" (or
+"Player"), with "New set" for `/sets/new`; the current page is the last
+part and not a link; "/" as the separator; the set's crumb shows its saved
+title, so the editor's follows the heading on Save; the page headings stay
+as they were.

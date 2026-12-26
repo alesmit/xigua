@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { listCards } from "@/lib/card-data";
 import { getSet, languagesOf } from "@/lib/sets";
 import { voicesOf } from "@/lib/set-voices";
+import { ALL_SETS, Breadcrumbs } from "@/components/breadcrumbs";
 import { Flashcards } from "@/components/flashcards";
 
 // Cards page: the set's sentences as flashcards, in either direction. Where
@@ -18,6 +18,7 @@ async function CardsDetail({ params }: { params: PageProps<"/sets/[uuid]/cards">
 
   return (
     <>
+      <Breadcrumbs items={[ALL_SETS, { label: set.title, href: `/sets/${set.uuid}` }, { label: "Flashcards" }]} />
       <h1 className="text-xl font-semibold">{set.title}</h1>
       {cards.length > 0 ? (
         <Flashcards cards={cards} languages={languagesOf(set)} voice={voicesOf(set).targets[0]} />
@@ -30,30 +31,21 @@ async function CardsDetail({ params }: { params: PageProps<"/sets/[uuid]/cards">
 
 function CardsSkeleton() {
   return (
-    <div role="status" aria-label="Loading cards" className="flex flex-col gap-2 motion-safe:animate-pulse">
-      <span className="h-7 w-64 max-w-full rounded bg-foreground/10" />
-    </div>
+    <>
+      <Breadcrumbs items={[ALL_SETS]} loading />
+      <div role="status" aria-label="Loading cards" className="flex flex-col gap-2 motion-safe:animate-pulse">
+        <span className="h-7 w-64 max-w-full rounded bg-foreground/10" />
+      </div>
+    </>
   );
 }
 
 export default function CardsPage({ params }: PageProps<"/sets/[uuid]/cards">) {
   return (
     <div className="flex flex-col gap-4">
-      <Suspense fallback={<span className="h-5" />}>
-        <BackLink params={params} />
-      </Suspense>
       <Suspense fallback={<CardsSkeleton />}>
         <CardsDetail params={params} />
       </Suspense>
     </div>
-  );
-}
-
-async function BackLink({ params }: { params: PageProps<"/sets/[uuid]/cards">["params"] }) {
-  const { uuid } = await params;
-  return (
-    <Link href={`/sets/${uuid}`} className="self-start text-sm text-muted hover:underline">
-      ← Back to the set
-    </Link>
   );
 }
