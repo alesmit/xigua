@@ -42,10 +42,12 @@ unfamiliar API.
 ```
 src/app/            root layout, sign-in page
 src/app/(app)/      signed-in pages; layout.tsx is the shell (header), page.tsx the sets list (home)
-src/app/(app)/sets/ new-set, set and player ([uuid]/play) pages, and actions.ts (server actions)
+src/app/(app)/sets/ new-set, set, player ([uuid]/play) and flashcards ([uuid]/cards) pages, and actions.ts (server actions)
 src/components/     shared client components; ui.ts holds shared Tailwind class strings
 src/lib/sets.ts     set queries, always scoped to the owner
 src/lib/sentences.ts  the one query for a set's sentences in order
+src/lib/cards.ts    flashcard rules shared by server and browser (directions, boxes, next due day)
+src/lib/card-data.ts  flashcard queries
 src/lib/set-voices.ts  the one mapping between a set's voice columns and voice choices
 src/lib/languages.ts  the languages a set can use and what each needs (names, codes, whether it has pinyin)
 src/lib/voices.ts   voice catalog and the limits for speed and pauses
@@ -434,6 +436,42 @@ Code is in `src/lib/audio/`.
 - Storage is a disk directory, so the app must run as a **single
   instance**. Deleting a set deletes its MP3; its clips go at a later
   pruning if no other set uses them.
+
+## Flashcards
+
+- A card is a sentence with both texts, asked in one of two directions
+  (`CARD_DIRECTIONS` in `src/lib/cards.ts`). Each direction has its own
+  progress, a row of `cards` holding a box and the day it is due;
+  `nextProgress` is the one place that moves a card (up a box when known,
+  to box 1 when not; `BOX_DAYS` is how long each box rests).
+- **Days, not times.** A card is due on a calendar day in the learner's
+  time zone, which the server does not know. So the server never decides
+  what is due: the cards page gets every card with its progress
+  (`listCards` in `src/lib/card-data.ts`) and the sets list gets counts per
+  due day (`dueCountsBySet`), and the browser compares them with its own
+  today (`useToday` in `src/components/use-today.ts`, null on the server,
+  so nothing date-dependent is in the server's HTML). Each answer carries
+  the browser's today; `answerCard` accepts it only within a day of the
+  server's own date.
+- `/sets/[uuid]/cards` renders `Flashcards` (`src/components/flashcards.tsx`).
+  It keeps every card's progress in state, so an answer shows at once and
+  is sent to `answerCard` without waiting. A session's queue is built once
+  when it starts (`buildQueue`: the due cards in an order scrambled from
+  their uuid and the day, so rendering stays pure, then up to
+  `NEW_CARDS_PER_SESSION` new ones in set order); a missed card is put
+  back three places down, and only a card's first answer in a session is
+  sent. Changing direction or asking for more new cards starts a new
+  session (a new `key`).
+- `answerCard` (in `actions.ts`) checks the sentence is the user's, ignores
+  an answer for a card that is not due yet (so a repeated call counts
+  once), upserts the row and revalidates `/` and the cards page. `saveSet`
+  revalidates the cards page too.
+- The direction and the two checkboxes are kept in `localStorage` under
+  `cards` and read with `useSyncExternalStore`.
+- The target side is spoken through the voice preview route with the set's
+  first target voice, so a sentence already in the set's audio costs no
+  speech quota. `useVoicePreview` gives `play` and `stop` for this: the
+  flip calls `play()` straight from the click or key press (Safari).
 
 ## Environments
 

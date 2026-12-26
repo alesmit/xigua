@@ -4,6 +4,7 @@ import type { SetPreview } from "@/lib/sets";
 import { DeleteSetButton } from "./delete-set-button";
 import { LocalDate } from "./local-date";
 import { SetAudioButtons } from "./set-audio-buttons";
+import { StudyLink } from "./study-link";
 
 // Chinese text is drawn in the device's own Chinese typeface.
 const fontOf = (language: Language) => (language === "zh" ? { fontFamily: HANZI_FONT } : undefined);
@@ -27,7 +28,7 @@ function WritingSquare({ character, language }: { character: string; language: L
   );
 }
 
-// The list on the home page (/). Each row opens its set; the play and
+// The list on the home page (/). Each row opens its set; the cards, play and
 // download buttons and the bin at the end are outside the link, and the bin asks before
 // deleting. The first character of the set's Chinese side (of its target
 // side when neither is Chinese) sits in a writing square and its first
@@ -75,6 +76,7 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
               <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
             </span>
           </Link>
+          <StudyLink uuid={set.uuid} title={set.title} cardCount={set.cardCount} due={set.cardsDue} />
           <SetAudioButtons uuid={set.uuid} title={set.title} initial={set.audio} />
           <DeleteSetButton uuid={set.uuid} title={set.title} />
         </li>
@@ -125,6 +127,7 @@ export function SetListSkeleton() {
               <span className={`${bar} h-3 w-16`} />
             </span>
           </span>
+          <span className="size-9 shrink-0" />
           <span className="size-9 shrink-0" />
           <span className="size-9 shrink-0" />
           <span className="size-9 shrink-0" />

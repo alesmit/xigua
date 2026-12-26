@@ -23,8 +23,9 @@ async function failureMessage(url: string) {
 
 // Plays `text`, or the fixed sample sentence when there is none, in the
 // voice as currently chosen in the editor (actor, speed and style), saved or
-// not. `toggle` starts it, or stops it if it is loading or playing. Problems
-// are reported through `onError` (null clears the last one).
+// not. `toggle` starts it, or stops it if it is loading or playing; `play`
+// and `stop` do one or the other whatever the state. Problems are reported
+// through `onError` (null clears the last one).
 export function useVoicePreview(voice: VoiceChoice, onError: (message: string | null) => void, text?: string) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const stop = useRef<(() => void) | null>(null);
@@ -61,7 +62,8 @@ export function useVoicePreview(voice: VoiceChoice, onError: (message: string | 
     });
   };
 
-  return { state, toggle: state === "idle" ? play : () => stop.current?.() };
+  const halt = () => stop.current?.();
+  return { state, play, stop: halt, toggle: state === "idle" ? play : halt };
 }
 
 // One step of a sentence preview: a voice's sample, or a silence.

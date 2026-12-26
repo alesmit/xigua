@@ -6,8 +6,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
+import { cards, sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { findCard } from "@/lib/card-data";
+import { daysBetween, nextProgress, type CardProgress } from "@/lib/cards";
 import { LANGUAGE, type LanguagePair } from "@/lib/languages";
 import { toPinyin } from "@/lib/pinyin";
 import { AI_SENTENCES, LIMITS, type EditorData } from "@/lib/set-editor";
@@ -16,7 +18,7 @@ import { planFor } from "@/lib/audio/plan";
 import type { AudioState } from "@/lib/audio/status";
 import { setAudioPath } from "@/lib/audio/storage";
 import { listSentences } from "@/lib/sentences";
-import { aiContextSchema, firstIssue, setInputSchema, translateInputSchema } from "@/lib/set-input";
+import { aiContextSchema, cardAnswerSchema, firstIssue, setInputSchema, translateInputSchema } from "@/lib/set-input";
 import { audioStateFor, getAudioState, getEditorData, getSet } from "@/lib/sets";
 import { voiceColumns } from "@/lib/set-voices";
 
@@ -181,7 +183,36 @@ export async function saveSet(uuid: string, input: EditorData): Promise<SaveSetR
   revalidatePath("/");
   revalidatePath(`/sets/${uuid}`);
   revalidatePath(`/sets/${uuid}/play`);
+  revalidatePath(`/sets/${uuid}/cards`);
   return result;
+}
+
+export type AnswerCardResult = { error: string } | { progress: CardProgress };
+
+// Records one answer on the cards page and moves the card to its next box
+// (src/lib/cards.ts). `today` is the learner's calendar day, which the
+// server cannot know; it is only trusted within a day of the server's own.
+// A card that is not due yet is left where it is, so an answer sent twice
+// counts once.
+export async function answerCard(input: unknown): Promise<AnswerCardResult> {
+  const user = await requireUser();
+  const parsed = cardAnswerSchema.safeParse(input);
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const { sentence, direction, knew, today } = parsed.data;
+  if (Math.abs(daysBetween(new Date().toISOString().slice(0, 10), today)) > 1) return { error: "Invalid date." };
+
+  const card = await findCard(user, sentence, direction);
+  if (!card) return { error: "This card no longer exists." };
+  if (card.progress && card.progress.dueOn > today) return { progress: card.progress };
+
+  const progress = nextProgress(card.progress, knew, today);
+  await db
+    .insert(cards)
+    .values({ sentenceId: card.sentenceId, direction, ...progress })
+    .onConflictDoUpdate({ target: [cards.sentenceId, cards.direction], set: { ...progress, updatedAt: new Date() } });
+  revalidatePath("/");
+  revalidatePath(`/sets/${card.setUuid}/cards`);
+  return { progress };
 }
 
 export type TranslateResult = { error: string } | { text: string };

@@ -536,3 +536,39 @@ icon shows the progress ring and the play icon is just faded, since two
 rings side by side said the same thing twice; coming back to the player
 continues from where it was, at the speed chosen, rather than from the
 start.
+
+**Flashcards that remember what you know** (owner, 2026-12-26). The owner
+asked for flashcards and chose, over a plain flip-through, the version
+that stores how each card went: "that's the whole point of the
+flashcards". This takes spaced repetition and progress tracking off the
+non-goals. The owner's choices:
+- five boxes (known: up one; not known: back to box 1; resting 1, 2, 4, 8,
+  16 days), over a tuned scheduler with four grades (slower to answer,
+  opaque, more to build for one user and sets of tens of sentences) and
+  over "weak cards first" with no dates;
+- studied per set, not on one review page across sets;
+- both directions, chosen on the page, each with its own progress;
+- a "Show pinyin" checkbox when one of the set's languages is Chinese (the
+  agent had proposed always hiding it on a Chinese prompt);
+- a "Speak the cards" checkbox, so the cards can be studied in silence.
+The agent's calls, which the owner accepted as proposed: a session is the
+due cards plus up to 10 new ones; a missed card returns in the same
+session until known once; only due cards are counted on the sets list;
+editing a sentence keeps its progress; the target is spoken at the flip
+and, in target → source, not with the prompt.
+Decided while building (agent, open to change):
+- "Show pinyin" is all or nothing: ticked shows the pinyin wherever the
+  Chinese shows, unticked never shows it, also after the flip. Hiding it
+  only before the flip would have left the checkbox doing nothing in the
+  direction where the Chinese is the answer;
+- the due day is a date in the learner's time zone, supplied by the
+  browser, not a timestamp: a card answered at 23:00 is due the next
+  calendar day, not 24 hours later. The cost is that the server cannot
+  say what is due, so the browser counts;
+- the play button on the target side stays when "Speak the cards" is off;
+  the checkbox only stops the automatic speaking;
+- the three options are remembered for all sets together, not per set;
+- due cards come in a mixed order that is the same all day; new cards come
+  in the order of the set;
+- the end of a session offers another batch of new cards instead of
+  limiting new cards per day.

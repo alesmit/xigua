@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CARD_DIRECTIONS } from "./cards";
 import { LIMITS } from "./set-editor";
 import { LANGUAGES, type Language } from "./languages";
 import { MAX_TARGET_VOICES, PAUSE_MS, SPEED, findVoice } from "./voices";
@@ -101,4 +102,14 @@ export const aiContextSchema = z.object({
     .array(z.object({ source: cut(LIMITS.sentenceLength), target: cut(LIMITS.sentenceLength) }))
     .nullish()
     .transform((rows) => (rows ?? []).slice(0, LIMITS.sentences)),
+});
+
+// What the cards page sends after each answer: the sentence, the direction
+// it was asked in, whether it was known and the day it is where the learner
+// is (the server does not know their time zone).
+export const cardAnswerSchema = z.object({
+  sentence: z.uuid("Unknown card."),
+  direction: z.enum(CARD_DIRECTIONS, "Unknown card."),
+  knew: z.boolean("Invalid answer."),
+  today: z.iso.date("Invalid date."),
 });

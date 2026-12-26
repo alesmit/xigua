@@ -12,10 +12,10 @@ import { AI_SENTENCES, LIMITS, defaultVoiceChoice, type EditorData, type SetSett
 import { AudioControl } from "./audio-control";
 import { AudioTimeline } from "./audio-timeline";
 import { EmptyState } from "./empty-state";
-import { ChevronIcon, PlusIcon, SparklesIcon } from "./icons";
+import { CardsIcon, ChevronIcon, PlusIcon, SparklesIcon } from "./icons";
 import { SentenceRow, type Row } from "./sentence-row";
 import { button } from "./ui";
-import { useUnsavedChanges } from "./unsaved-changes";
+import { GuardedLink, useUnsavedChanges } from "./unsaved-changes";
 
 // The whole set page: title, description, settings and sentences, saved
 // together with one Save button. Nothing is stored until Save is pressed.
@@ -412,6 +412,13 @@ function Editor({ uuid, initial, initialAudio }: Props) {
             speakable={spokenNow.length > 0}
             empty={spokenSaved.length === 0}
           />
+          {/* Flashcards are made of the saved sentences that have both texts. */}
+          {uuid && spokenSaved.length > 0 && (
+            <GuardedLink href={`/sets/${uuid}/cards`} className={`${button.secondary} gap-1.5`}>
+              <CardsIcon />
+              Study
+            </GuardedLink>
+          )}
           {spokenNow.length > 0 && (
             <p
               className="text-sm text-neutral-500"

@@ -10,6 +10,7 @@ record every change here.
 | `/sets/new` | The set editor (see below) with nothing in it: empty title and description, English → Chinese, default audio settings, no sentences. The only page where the set's languages can be chosen. Nothing is stored until Save, which creates the set with everything on the page and goes to the new set's page. Save needs a title. The audio control is empty until a sentence has both texts, then reads "Save to generate audio". |
 | `/sets/[uuid]` | The set editor; see below. |
 | `/sets/[uuid]/play` | The player: the set's audio with a transcript that follows it; see "Player" below. |
+| `/sets/[uuid]/cards` | The set's sentences as flashcards; see "Flashcards" below. |
 
 ## Sets list (`/`)
 
@@ -24,6 +25,11 @@ background. Each row, left to right:
   with its pinyin in grey beside it when the target is Chinese ("Nothing
   written yet" when there is none)
 - the number of sentences and the last-updated date (date only)
+- a cards icon that opens the set's flashcards (see "Flashcards"). A small
+  green number on its corner counts the cards due today, both directions
+  together ("99+" above 99); cards never studied are not counted. Tooltip
+  "Study flashcards" or "Study flashcards (8 due)". Disabled and faded,
+  tooltip "No cards yet", while the set has no sentence with both texts
 - a play icon that opens the set's player (see below)
 - a download icon for the set's audio (see below)
 - a bin icon that opens the delete confirmation
@@ -41,7 +47,7 @@ The play and download icons show on every row and have three looks:
   audio yet", "Audio generation failed. Open the set to retry", "The audio
   is out of date. Open the set to regenerate it").
 
-The whole row except the three icons is one link to the set. Chinese text uses the
+The whole row except the four icons is one link to the set. Chinese text uses the
 device's own modern Chinese typeface (PingFang, YaHei...), not a downloaded
 font. On narrow screens the count and date move under the sentence.
 
@@ -63,7 +69,9 @@ Save creates the set.
 
 A bar fixed to the bottom of the window holds the page's actions: the audio
 control on the left (see below), the length of the audio next to it (see
-below) and, on the right, "Unsaved changes",
+below), a "Study" button (outlined, cards icon) that opens the set's
+flashcards, shown when the saved set has a sentence with both texts
+(asking first if there are unsaved edits), and, on the right, "Unsaved changes",
 "Saved." (for three seconds after a save) or an error followed by the Save
 button. On narrow screens the bar wraps onto two lines.
 
@@ -242,6 +250,61 @@ place of the transcript and the bar.
 While the set loads, two pulsing grey bars stand where the title and
 languages will be.
 
+## Flashcards (`/sets/[uuid]/cards`)
+
+Reached from the cards icon of a row in the sets list and from "Study" in
+the set editor's bottom bar. Top to bottom: a "← Back to the set" link, the
+set's title, a line of options, and the card.
+
+Only sentences with both texts are cards. If the set has none, a grey
+sentence says so in place of everything under the title.
+
+The options line:
+- left, a two-way switch naming the set's languages, "English → Chinese"
+  and "Chinese → English": which side is shown and which has to be
+  recalled. The chosen one is green; each shows the number of its cards
+  due today in a small pill. Each direction has its own progress.
+  Switching starts a new session in the other direction;
+- right, two checkboxes. "Show pinyin", only when one of the set's
+  languages is Chinese: ticked, the pinyin is under the Chinese text
+  wherever that text shows; unticked, it never shows. "Speak the cards":
+  ticked, the target side is spoken when the card is flipped.
+The direction and both checkboxes are remembered in the browser, for all
+sets; at first they are source → target, ticked and ticked.
+
+A session is every card due today, in a mixed order, then up to 10 cards
+never studied in this direction, in the order of the set. Above the card,
+grey text: how many cards are left and where this one stands ("6 cards
+left · new", "· box 2", "· again" for one missed earlier in the session).
+
+The card is a large outlined box with the prompt side in the middle.
+Clicking it, the "Show answer" button under it, Space or Enter flips it:
+the other side appears under a short dashed line, in green. The target
+side, whichever it is, has a round play button that speaks it with the
+set's first target voice, so in target → source it can be heard before
+flipping, but only by asking.
+
+After the flip two buttons replace "Show answer": "Didn't know" (key 1)
+and "Knew it" (key 2). The key names show on the buttons, except on narrow
+screens.
+- "Knew it" moves the card up one box; "Didn't know" sends it to box 1.
+  Boxes 1 to 5 rest 1, 2, 4, 8 and 16 days. A new card that is known goes
+  to box 1.
+- A missed card comes back three cards later in the same session, until it
+  is known once; that later answer does not move it.
+- Each answer is stored at once; leaving in the middle loses nothing. An
+  answer that cannot be stored shows a red line under the card.
+
+When no card is left, a dashed box takes the card's place: the mascot
+waving and "Done for now" after a session, or dozing and "Nothing to study
+right now" when the page opened with nothing to do; under it, when the next
+cards are due ("The next cards are due tomorrow." / "in 4 days."); and,
+while the set still has cards never studied in this direction, a "Study 10
+new cards" button (fewer when fewer remain) that starts another session.
+
+Nothing is drawn under the title until the browser has said what day it is.
+While the set loads, a pulsing grey bar stands where the title will be.
+
 ## Shell
 
 Every signed-in page (the `(app)` route group) shares one layout: a header
@@ -263,7 +326,7 @@ control is focused from the keyboard, and goes away on click, scroll,
 Escape or when the mouse leaves. Nothing shows on touch screens. The
 browser's own `title` tooltips are not used.
 
-Controls with a tooltip: theme toggle ("Switch theme"); play and download icons on a set row
+Controls with a tooltip: theme toggle ("Switch theme"); the cards icon on a set row ("Study flashcards", with the number due, or "No cards yet"); the play button on a flashcard ("Listen to the Chinese" / "Stop", naming the set's target language); play and download icons on a set row
 ("Play audio" / "Download audio", or why they are disabled) and the bin next to them
 ("Delete set"); the player's speed picker ("Playback speed"); in the timeline, the play button of a voice block ("Play a
 sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),

@@ -50,6 +50,13 @@
       "when": 1798132712645,
       "tag": "0006_short_tigra",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798246281573,
+      "tag": "0007_many_maximus",
+      "breakpoints": true
     }
   ]
 }

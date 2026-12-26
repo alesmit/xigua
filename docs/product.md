@@ -40,6 +40,10 @@ data so that more people can be let in later.
 - Generate and download one **audio file** per set.
 - Play that file in the app, with a transcript that follows the sound and
   jumps to a sentence when it is clicked.
+- Study a set as **flashcards**, from source to target or the other way.
+  The app remembers how each card went: a card answered right rests for
+  longer each time (1, 2, 4, 8, then 16 days), one answered wrong comes
+  back the next day.
 
 ## What the audio file contains
 
@@ -59,8 +63,9 @@ For each sentence, in order:
 - Changing a set's languages after it is saved.
 - Traditional Chinese.
 - Playing a whole set in the browser (only voice samples and single
-  sentences can be heard there), spaced repetition, progress tracking,
-  sharing sets.
+  sentences can be heard there), sharing sets.
+- For the flashcards: a review page that mixes the cards of all sets,
+  grading a card with more than "knew it" or "didn't", statistics.
 - Public sign-up. Only emails on an allowlist can sign in.
 - A second, "robotic" speech engine (planned, then dropped by the owner).
 

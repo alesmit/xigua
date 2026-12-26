@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { sentences, sets, type SentenceSet, type User } from "@/db/schema";
 import { buildPlan, planDurationMs, planFor, type Plan } from "./audio/plan";
 import { audioState, type AudioState } from "./audio/status";
+import { dueCountsBySet } from "./card-data";
+import type { DueCount } from "./cards";
 import { listSentences, type SentenceRow } from "./sentences";
 import { LANGUAGE, type Language, type LanguagePair } from "./languages";
 import type { EditorData } from "./set-editor";
@@ -36,6 +38,10 @@ export type SetPreview = {
   squareCharacter: string;
   squareLanguage: Language;
   audio: AudioState;
+  // Flashcards: how many sentences have both texts, and when the answered
+  // ones come due.
+  cardCount: number;
+  cardsDue: DueCount[];
 };
 
 export async function listSetPreviews(user: User): Promise<SetPreview[]> {
@@ -48,6 +54,7 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
     .orderBy(asc(sentences.position));
   // Grouped once, not searched again for every set.
   const rowsBySet = Map.groupBy(rows, (row) => row.setId);
+  const dueBySet = await dueCountsBySet(all.map((set) => set.id));
   return all.map((set) => {
     const own = rowsBySet.get(set.id) ?? [];
     const first = own.find((row) => row.target.trim());
@@ -66,6 +73,8 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
       squareLanguage: languages[squareSide],
       // Only a `ready` set is compared with its plan, so only those are hashed.
       audio: audioState(set, set.audioStatus === "ready" ? planFor(set, own).fingerprint : null),
+      cardCount: own.filter((row) => row.source && row.target).length,
+      cardsDue: dueBySet.get(set.id) ?? [],
     };
   });
 }

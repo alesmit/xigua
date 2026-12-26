@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, numeric, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { check, date, index, integer, numeric, pgTable, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
 import { AUDIO_STATUSES } from "../lib/audio/status";
+import { BOX_DAYS, CARD_DIRECTIONS } from "../lib/cards";
 import { DEFAULT_LANGUAGES, LANGUAGES } from "../lib/languages";
 import { DEFAULT_SOURCE_VOICE, DEFAULT_TARGET_VOICE, PAUSE_MS } from "../lib/voices";
 
@@ -97,6 +98,33 @@ export const sentences = pgTable(
     ...audit,
   },
   (t) => [index("sentences_set_id_position_idx").on(t.setId, t.position)],
+);
+
+// Flashcard progress (src/lib/cards.ts): where a sentence stands in one
+// direction. A row appears the first time the card is answered; a sentence
+// without one is a new card.
+export const cards = pgTable(
+  "cards",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    uuid: uuid().notNull().unique().defaultRandom(),
+    sentenceId: integer("sentence_id")
+      .notNull()
+      .references(() => sentences.id, { onDelete: "cascade" }),
+    // One of CARD_DIRECTIONS: which side is shown and which is recalled.
+    direction: text({ enum: CARD_DIRECTIONS }).notNull(),
+    // 1 to BOX_DAYS.length; a higher box rests longer.
+    box: integer().notNull(),
+    // The day it is asked again, in the learner's own time zone.
+    dueOn: date("due_on").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("cards_sentence_id_direction_key").on(t.sentenceId, t.direction),
+    check("cards_direction_check", sql`${t.direction} in (${sql.raw(CARD_DIRECTIONS.map((direction) => `'${direction}'`).join(", "))})`),
+    check("cards_box_check", sql`${t.box} between 1 and ${sql.raw(String(BOX_DAYS.length))}`),
+  ],
 );
 
 // Cache of synthesized clips, shared by all sets and users. One row per

@@ -1,6 +1,6 @@
 # Data model
 
-Tables: `users`, `sets`, `sentences`, `audio_clips`. The definitions are in
+Tables: `users`, `sets`, `sentences`, `cards`, `audio_clips`. The definitions are in
 `src/db/schema.ts`; update this file whenever that one changes.
 
 ## Conventions
@@ -8,7 +8,7 @@ Tables: `users`, `sets`, `sentences`, `audio_clips`. The definitions are in
 - Every table has `id` (auto-increment primary key) and `uuid` (unique).
 - Foreign keys use `id`. URLs and anything the browser sees use `uuid`.
 - Deletes cascade: deleting a user deletes their sets; deleting a set
-  deletes its sentences.
+  deletes its sentences; deleting a sentence deletes its cards.
 - Audit columns: `created_at`, `updated_at`, `created_by`, `updated_by`
   (the last two reference `users.id`).
 - Language-neutral names: `source` is the side heard first, `target` the
@@ -63,6 +63,22 @@ that are new or whose text or position changed, so `updated_at` and
 | `target` | text in the set's target language |
 | `target2` | the same for `target` |
 | audit columns | all four |
+
+## `cards`
+
+Flashcard progress: where one sentence stands in one direction. A row is
+written the first time the card is answered (the `answerCard` action), so a
+sentence with no row is a new card; a sentence has at most two. Unique on
+(`sentence_id`, `direction`). The rules are in `src/lib/cards.ts`.
+Editing a sentence's texts leaves its cards as they are.
+
+| Column | Notes |
+|---|---|
+| `sentence_id` | references `sentences.id`, cascade. The owner is the sentence's set's user |
+| `direction` | `source_to_target` (the source is shown, the target recalled) or `target_to_source`: `CARD_DIRECTIONS`, which types the column and builds its check constraint (`cards_direction_check`) |
+| `box` | 1 to 5 (`cards_box_check`); box n rests `BOX_DAYS[n-1]` days: 1, 2, 4, 8, 16 |
+| `due_on` | date, no time: the day the card is asked again, counted in the learner's own time zone (the browser sends its "today" with each answer) |
+| `created_at`, `updated_at` | first and last answer that moved the card; no `created_by`/`updated_by` |
 
 ## Audio columns on `sets`
 
