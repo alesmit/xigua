@@ -40,7 +40,8 @@ data so that more people can be let in later.
 - Generate and download one **audio file** per set.
 - Play that file in the app, with a transcript that follows the sound and
   jumps to a sentence when it is clicked; the whole set or one sentence
-  can be put on repeat.
+  can be put on repeat. The phone's lock screen and headphone buttons can
+  pause it and move between sentences.
 - Study a set as **flashcards**, from source to target or the other way.
   The app remembers how each card went: a card answered right rests for
   longer each time (1, 2, 4, 8, then 16 days), one answered wrong comes

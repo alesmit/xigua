@@ -680,3 +680,16 @@ music players do, grey when off and rind green when on, with a "1" in the
 icon for one sentence; the repeated sentence includes its pauses and
 follows the user when they click another sentence or seek; off when the
 page opens and not remembered, like the speed.
+
+**Lock-screen controls for the player** (owner, 2026-12-26). The owner
+asked for them after the agent listed them as a gap; they had been on the
+player's "not built" list since 2026-12-25. Agent's calls, open to change:
+the lock screen shows the sentence being spoken (target as the title,
+source under it) with the set's title as the album, rather than only the
+set's title, so the screen works like a one-line transcript; previous and
+next move by sentence, and previous goes to the start of the current
+sentence unless pressed within its first two seconds; the picture is the
+logo on the light page colour as a PNG in `public/`, since phones do not
+reliably take an SVG there; with the screen off a repeated sentence turns
+back 250 ms early, which would clip the end of the speech only if the long
+pause were set shorter than that.

@@ -42,6 +42,7 @@ async function PlayDetail({ params }: { params: PageProps<"/sets/[uuid]/play">["
         <Player
           // A new file is a new player: it starts again from the beginning.
           key={plan.fingerprint}
+          title={set.title}
           src={`/api/sets/${set.uuid}/audio`}
           lines={lines}
           durationMs={timeline.durationMs}

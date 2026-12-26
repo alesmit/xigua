@@ -264,6 +264,20 @@ device's Chinese typeface with its pinyin under it.
   brightens it.
 - Space plays and pauses from anywhere on the page.
 
+The device is told what is playing, so the phone's lock screen and
+notification, headphone buttons and a keyboard's media keys can show and
+control it without the page on screen:
+- shown: the sentence being spoken (its target text as the title, its
+  source text under it), the set's title as the album, and the watermelon
+  logo as the picture;
+- play and pause;
+- previous and next move by sentence: next goes to the start of the next
+  sentence; previous goes to the start of the sentence being spoken, or to
+  the one before when pressed within its first two seconds;
+- where the device has a seek bar, it shows the position and can be
+  dragged.
+The audio goes on with the screen off, and repeat keeps working there.
+
 If the set has no audio that matches its sentences (never made, failed, out
 of date, being generated), the page shows a grey sentence saying so in
 place of the transcript and the bar.

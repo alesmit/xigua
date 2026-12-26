@@ -41,6 +41,7 @@ unfamiliar API.
 ## Folder layout
 
 ```
+public/             files served as they are: artwork.png, the picture the player gives the lock screen
 src/app/            root layout, sign-in page
 src/app/(app)/      signed-in pages; layout.tsx is the shell (header), page.tsx the sets list (home)
 src/app/(app)/sets/ new-set, set, player ([uuid]/play) and flashcards ([uuid]/cards) pages, and actions.ts (server actions)
@@ -412,12 +413,24 @@ Code is in `src/lib/audio/`.
     (see "How data flows"); the effect runs again on return and resumes.
   - Repeat is all in the component and not stored. Repeating the set is
     the audio element's own `loop`. Repeating one sentence is checked in
-    the same animation frame: when the time has run into another sentence
+    the same animation frame (see the next point for a hidden page): when the time has run into another sentence
     than the held one, it seeks back to the held one's start (and on
     `ended`, for the last sentence, seeks back and plays). The held
     sentence is the one at the time when the mode is turned on and after
     every `seeked`, so a seek by the user moves it; the frame check skips
     while `audio.seeking`, so that seek is not mistaken for running over.
+  - Lock-screen controls are the browser's Media Session API, set up in
+    the same effect and cleared in its cleanup: action handlers for play,
+    pause, previous and next (by sentence) and seek, the position reported
+    on play, pause, seek and speed change, and the metadata (current
+    sentence, set title, `public/artwork.png`) set again whenever the
+    sentence changes. Animation frames stop while the page is not on
+    screen, so there the same step (repeat check, current sentence) runs
+    on the audio's `timeupdate`, about four times a second; a repeated
+    sentence then goes back 250 ms before its end, inside its closing
+    pause, so the next one is not heard. `public/artwork.png` is the logo
+    on the light page colour, 512px, rendered once from an SVG; there is
+    no script for it.
   - The highlight can lead the sound by about 0.05 s (the MP3 encoder's
     delay) and clip lengths are whole milliseconds; neither is audible
     because every sentence starts after a pause.

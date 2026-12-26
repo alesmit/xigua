@@ -7,7 +7,8 @@ import { ChevronIcon, PauseIcon, PlayIcon, RepeatIcon } from "./icons";
 
 // The player page's client side: an <audio> element for the set's file, the
 // transcript that follows it, and a bar with play/pause, seek, repeat and
-// speed.
+// speed. It also tells the device what is playing, so the lock screen,
+// headphones and media keys can show and control it.
 
 // A sentence of the transcript: where it is in the file, its two texts and
 // their readings (pinyin; empty for a language without one).
@@ -33,6 +34,19 @@ const REPEAT_LABEL: Record<Repeat, string> = {
 // long, so they can look for a sentence without being pulled back.
 const FOLLOW_AGAIN_AFTER_MS = 4000;
 
+// With the screen off there are no animation frames, only the audio's
+// `timeupdate` about four times a second. A repeated sentence then goes back
+// this much before its end, inside the pause that closes it, so the start of
+// the next one is not heard.
+const HIDDEN_LEAD_MS = 250;
+
+// "Previous" goes to the sentence before only this soon after the start of
+// the one being spoken; later it goes back to that start.
+const PREVIOUS_WITHIN_MS = 2000;
+
+// The picture the device shows with what is playing.
+const ARTWORK = [{ src: "/artwork.png", sizes: "512x512", type: "image/png" }];
+
 // The sentence being spoken at `ms`: the last one that has started.
 function lineAt(lines: PlayerLine[], ms: number): number {
   let low = 0;
@@ -53,9 +67,9 @@ function clock(seconds: number) {
   return hours > 0 ? `${hours}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
-type Props = { src: string; lines: PlayerLine[]; durationMs: number; languages: LanguagePair };
+type Props = { title: string; src: string; lines: PlayerLine[]; durationMs: number; languages: LanguagePair };
 
-export function Player({ src, lines, durationMs, languages }: Props) {
+export function Player({ title, src, lines, durationMs, languages }: Props) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState<Current>({ index: 0, side: "source" });
@@ -78,30 +92,92 @@ export function Player({ src, lines, durationMs, languages }: Props) {
       setCurrent((was) => (was.index === index && was.side === side ? was : { index, side }));
     };
     const start = (index: number) => (element.currentTime = lines[index].startMs / 1000);
-    const follow = () => {
+    const step = () => {
       // Repeating a sentence: when the sound runs into the next one, go
       // back. A seek is the user choosing another sentence, not that.
       if (repeating.current === "sentence" && !element.seeking) {
-        if (lineAt(lines, element.currentTime * 1000) !== held.current) start(held.current);
+        const ms = element.currentTime * 1000 + (document.hidden ? HIDDEN_LEAD_MS : 0);
+        if (lineAt(lines, ms) !== held.current) start(held.current);
       }
       sync();
+    };
+    const follow = () => {
+      step();
       frame = requestAnimationFrame(follow);
+    };
+    // Where the sound is, for the device's own seek bar.
+    const session = "mediaSession" in navigator ? navigator.mediaSession : null;
+    const report = () => {
+      if (!session || !Number.isFinite(element.duration)) return;
+      try {
+        session.setPositionState({
+          duration: element.duration,
+          playbackRate: element.playbackRate,
+          position: Math.min(element.currentTime, element.duration),
+        });
+      } catch {
+        // A browser that does not take a position shows no seek bar.
+      }
     };
     const onPlay = () => {
       setPlaying(true);
       setFailed(false);
       cancelAnimationFrame(frame);
       follow();
+      report();
     };
     const onPause = () => {
       setPlaying(false);
       cancelAnimationFrame(frame);
       sync();
+      report();
     };
     const onSeeked = () => {
       held.current = lineAt(lines, element.currentTime * 1000);
       sync();
+      report();
     };
+    // Frames stop while the page is not on screen; this does not.
+    const onTime = () => {
+      if (document.hidden && !element.paused) step();
+    };
+    // The buttons of the lock screen, headphones and media keys. Previous
+    // and next move by sentence.
+    const actions: [MediaSessionAction, MediaSessionActionHandler | null][] = [
+      ["play", () => void element.play().catch(() => {})],
+      ["pause", () => element.pause()],
+      [
+        "previoustrack",
+        () => {
+          const ms = element.currentTime * 1000;
+          const index = lineAt(lines, ms);
+          start(ms - lines[index].startMs < PREVIOUS_WITHIN_MS ? Math.max(0, index - 1) : index);
+        },
+      ],
+      [
+        "nexttrack",
+        () => {
+          const index = lineAt(lines, element.currentTime * 1000);
+          if (index < lines.length - 1) start(index + 1);
+        },
+      ],
+      [
+        "seekto",
+        (details) => {
+          if (details.seekTime !== undefined) element.currentTime = details.seekTime;
+        },
+      ],
+    ];
+    const handle = (on: boolean) => {
+      for (const [action, handler] of actions) {
+        try {
+          session?.setActionHandler(action, on ? handler : null);
+        } catch {
+          // Not every browser knows every button.
+        }
+      }
+    };
+    handle(true);
     // The file ends when its last sentence does. (Repeating the set never
     // gets here: the element loops by itself.)
     const onEnded = () => {
@@ -114,6 +190,9 @@ export function Player({ src, lines, durationMs, languages }: Props) {
     element.addEventListener("pause", onPause);
     element.addEventListener("seeked", onSeeked);
     element.addEventListener("ended", onEnded);
+    element.addEventListener("timeupdate", onTime);
+    element.addEventListener("ratechange", report);
+    element.addEventListener("loadedmetadata", report);
     element.addEventListener("error", onError);
     // The user pressed Play to get here, so start; a browser that refuses
     // leaves the player paused, waiting for its play button.
@@ -126,10 +205,28 @@ export function Player({ src, lines, durationMs, languages }: Props) {
       element.removeEventListener("pause", onPause);
       element.removeEventListener("seeked", onSeeked);
       element.removeEventListener("ended", onEnded);
+      element.removeEventListener("timeupdate", onTime);
+      element.removeEventListener("ratechange", report);
+      element.removeEventListener("loadedmetadata", report);
+      handle(false);
+      if (session) session.metadata = null;
       element.removeEventListener("error", onError);
       element.pause();
     };
   }, [lines]);
+
+  // What the device shows as playing: the sentence being spoken, with the
+  // set as its album.
+  useEffect(() => {
+    if (!("mediaSession" in navigator)) return;
+    const line = lines[current.index];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: line.target,
+      artist: line.source,
+      album: title,
+      artwork: ARTWORK,
+    });
+  }, [lines, current.index, title]);
 
   const toggle = useCallback(() => {
     const element = audio.current!;
