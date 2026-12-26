@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HANZI_FONT, LANGUAGE, type Language } from "@/lib/languages";
+import { HANZI_FONT, LANGUAGE, type Language, type LanguagePair } from "@/lib/languages";
 import type { SetPreview } from "@/lib/sets";
 import { DeleteSetButton } from "./delete-set-button";
 import { LocalDate } from "./local-date";
@@ -28,6 +28,15 @@ function WritingSquare({ character, language }: { character: string; language: L
   );
 }
 
+// The set's languages in short: "EN → ZH".
+function LanguagesLabel({ languages }: { languages: LanguagePair }) {
+  return (
+    <span aria-label={`${LANGUAGE[languages.source].name} to ${LANGUAGE[languages.target].name}`}>
+      {languages.source.toUpperCase()} → {languages.target.toUpperCase()}
+    </span>
+  );
+}
+
 // The list on the home page (/). Rows have no lines between them; the one
 // under the mouse, icons included, gets a soft grey background that reaches
 // a little past the text on both sides. Each row opens its set; the cards, play and
@@ -50,32 +59,24 @@ export function SetList({ sets }: { sets: SetPreview[] }) {
           >
             <WritingSquare character={set.squareCharacter} language={set.squareLanguage} />
             <span className="min-w-0 flex-1">
-              <span className="flex items-baseline gap-2">
-                <span className="truncate font-semibold">{set.title}</span>
-                <span
-                  className="shrink-0 text-xs text-muted"
-                  aria-label={`${LANGUAGE[set.languages.source].name} to ${LANGUAGE[set.languages.target].name}`}
-                >
-                  {set.languages.source.toUpperCase()} → {set.languages.target.toUpperCase()}
-                </span>
-              </span>
+              <span className="block truncate font-semibold">{set.title}</span>
               {set.firstTarget ? (
-                <span className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-3">
-                  <span className="truncate text-base" style={fontOf(set.languages.target)} lang={LANGUAGE[set.languages.target].htmlLang}>
-                    {set.firstTarget}
-                  </span>
-                  {set.firstTarget2 && <span className="truncate text-sm text-muted">{set.firstTarget2}</span>}
+                <span className="block truncate text-base" style={fontOf(set.languages.target)} lang={LANGUAGE[set.languages.target].htmlLang}>
+                  {set.firstTarget}
                 </span>
               ) : (
                 <span className="block text-sm text-muted">Nothing written yet</span>
               )}
               <span className="mt-0.5 block text-xs text-muted sm:hidden">
-                {sentenceCount(set.sentenceCount)}, <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
+                <LanguagesLabel languages={set.languages} /> · {sentenceCount(set.sentenceCount)}, <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
               </span>
             </span>
-            <span className="hidden shrink-0 text-right text-xs text-muted sm:block">
-              <span className="block">{sentenceCount(set.sentenceCount)}</span>
-              <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
+            <span className="hidden shrink-0 items-center gap-4 text-xs text-muted sm:flex">
+              <LanguagesLabel languages={set.languages} />
+              <span className="text-right">
+                <span className="block">{sentenceCount(set.sentenceCount)}</span>
+                <LocalDate iso={set.updatedAt.toISOString()} dateOnly />
+              </span>
             </span>
           </Link>
           <StudyLink uuid={set.uuid} title={set.title} cardCount={set.cardCount} due={set.cardsDue} />
@@ -116,17 +117,19 @@ export function SetListSkeleton() {
               <span className="flex h-6 items-center">
                 <span className={`${bar} ${title}`} />
               </span>
-              <span className="flex h-12 flex-col justify-around sm:h-6 sm:justify-center">
+              <span className="flex h-6 items-center">
                 <span className={`${bar} ${sample}`} />
-                <span className={`${bar} h-3 w-36 sm:hidden`} />
               </span>
               <span className="mt-1 flex h-5 items-center sm:hidden">
                 <span className={`${bar} h-3 ${count}`} />
               </span>
             </span>
-            <span className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
-              <span className={`${bar} h-3 ${count}`} />
-              <span className={`${bar} h-3 w-16`} />
+            <span className="hidden shrink-0 items-center gap-4 sm:flex">
+              <span className={`${bar} h-3 w-12`} />
+              <span className="flex flex-col items-end gap-2">
+                <span className={`${bar} h-3 ${count}`} />
+                <span className={`${bar} h-3 w-16`} />
+              </span>
             </span>
           </span>
           <span className="size-8 shrink-0" />

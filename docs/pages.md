@@ -22,11 +22,13 @@ sides. Each row, left to right:
   holding the first character of the set's Chinese side, source or target;
   when neither side is Chinese, the first letter of its target side. Empty
   when that side has no text yet
-- the title with the set's languages beside it in small grey capitals
-  ("EN → ZH", "ZH → IT") and, under it, the set's first target sentence,
-  with its pinyin in grey beside it when the target is Chinese ("Nothing
-  written yet" when there is none)
-- the number of sentences and the last-updated date (date only)
+- the title and, under it, the set's first target sentence, without pinyin
+  ("Nothing written yet" when there is none)
+- the set's languages in small grey capitals ("EN → ZH", "ZH → IT"),
+  centred vertically in the row
+- the number of sentences and the last-updated date (date only). On a
+  phone the languages, the count and the date share one grey line under
+  the sentence
 - a cards icon that opens the set's flashcards (see "Flashcards"). A small
   green number on its corner counts the cards due today, both directions
   together ("99+" above 99); cards never studied are not counted. Tooltip

@@ -32,7 +32,6 @@ export type SetPreview = {
   languages: LanguagePair;
   sentenceCount: number;
   firstTarget: string;
-  firstTarget2: string;
   // The first character of the set's Chinese side, or of its target side
   // when neither is Chinese; `squareLanguage` says which language it is in.
   squareCharacter: string;
@@ -68,7 +67,6 @@ export async function listSetPreviews(user: User): Promise<SetPreview[]> {
       languages,
       sentenceCount: own.length,
       firstTarget: first?.target ?? "",
-      firstTarget2: first?.target2 ?? "",
       squareCharacter: [...squareText.trim()][0] ?? "",
       squareLanguage: languages[squareSide],
       // Only a `ready` set is compared with its plan, so only those are hashed.

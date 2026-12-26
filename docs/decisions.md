@@ -662,3 +662,10 @@ summary of the settings and the audio length and opens the settings from
 anywhere on it ("Customize"), still closed at first; the bottom bar holds
 only actions; the languages are a pill at the right end of the title's row
 (the pickers on `/sets/new`).
+
+**The sets list moves the languages right and drops the pinyin** (owner,
+2026-12-26). The owner asked for the "EN → ZH" label to leave the title's
+side and sit to the left of the sentence count and date, centred
+vertically, and for the grey pinyin beside the Chinese sample sentence to
+go. Agent's call: on a phone, where that right-hand block is hidden, the
+label opens the grey line under the sentence.
