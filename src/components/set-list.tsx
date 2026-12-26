@@ -23,33 +23,35 @@ function WritingSquare({ character, language }: { character: string; language: L
     >
       <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-primary-ink/25" />
       <span className="absolute inset-y-0 left-1/2 border-l border-dashed border-primary-ink/25" />
-      <span className="relative transition-transform duration-200 motion-safe:group-hover:scale-115 motion-safe:group-hover:-rotate-6">{character}</span>
+      <span className="relative">{character}</span>
     </span>
   );
 }
 
-// The list on the home page (/). Each row opens its set; the cards, play and
+// The list on the home page (/). Rows have no lines between them; the one
+// under the mouse, icons included, gets a soft grey background that reaches
+// a little past the text on both sides. Each row opens its set; the cards, play and
 // download buttons and the bin at the end are outside the link, and the bin asks before
 // deleting. The first character of the set's Chinese side (of its target
 // side when neither is Chinese) sits in a writing square and its first
 // target sentence is the sample.
 export function SetList({ sets }: { sets: SetPreview[] }) {
   return (
-    <ul className="divide-y divide-line">
+    <ul className="-mx-2">
       {sets.map((set, i) => (
         <li
           key={set.uuid}
-          className="flex items-center motion-safe:animate-rise"
+          className="flex items-center rounded-md px-2 transition-colors hover:bg-foreground/6 motion-safe:animate-rise"
           style={{ animationDelay: `${Math.min(i, 12) * 45}ms` }}
         >
           <Link
             href={`/sets/${set.uuid}`}
-            className="group mr-2 flex min-w-0 flex-1 items-center gap-3 rounded-md py-2 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary-ink"
+            className="mr-2 flex min-w-0 flex-1 items-center gap-3 rounded-md py-2 outline-2 outline-offset-2 outline-transparent focus-visible:outline-primary-ink"
           >
             <WritingSquare character={set.squareCharacter} language={set.squareLanguage} />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline gap-2">
-                <span className="truncate font-semibold group-hover:text-primary-ink">{set.title}</span>
+                <span className="truncate font-semibold">{set.title}</span>
                 <span
                   className="shrink-0 text-xs text-muted"
                   aria-label={`${LANGUAGE[set.languages.source].name} to ${LANGUAGE[set.languages.target].name}`}
@@ -104,10 +106,10 @@ export function SetListSkeleton() {
     <ul
       role="status"
       aria-label="Loading sets"
-      className="divide-y divide-line motion-safe:animate-pulse"
+      className="-mx-2 motion-safe:animate-pulse"
     >
       {SKELETON_ROWS.map(([title, sample, count], i) => (
-        <li key={i} aria-hidden="true" className="flex items-center">
+        <li key={i} aria-hidden="true" className="flex items-center px-2">
           <span className="mr-2 flex min-w-0 flex-1 items-center gap-3 py-2">
             <span className="size-10 shrink-0 rounded-md bg-foreground/10" />
             <span className="min-w-0 flex-1">

@@ -644,3 +644,11 @@ links. Agent's calls: the trail is "All sets / set title / Flashcards" (or
 part and not a link; "/" as the separator; the set's crumb shows its saved
 title, so the editor's follows the heading on Save; the page headings stay
 as they were.
+
+**A hovered set row gets a grey background** (owner, 2026-12-26). The owner
+did not like the sets list's hover: the character tilting in its square was
+barely visible and nothing else happened. They compared eight presentations
+on a temporary `/lab` page (today's, Wash, Marker, Inked square, Strips,
+Quiet actions, Cards, Table; since removed) and chose "Wash": no lines
+between rows, and the whole hovered row, icons included, on a soft grey
+rounded background. The character no longer tilts.

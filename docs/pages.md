@@ -14,8 +14,10 @@ record every change here.
 
 ## Sets list (`/`)
 
-Rows sit directly on the page, separated by thin lines; no table, card or
-background. Each row, left to right:
+Rows sit directly on the page with no lines between them; no table or
+card. The row under the mouse, its icons included, gets a soft grey
+background with rounded corners that reaches a little past the text on both
+sides. Each row, left to right:
 - a writing square (田字格: thin dark outline with dashed centre lines)
   holding the first character of the set's Chinese side, source or target;
   when neither side is Chinese, the first letter of its target side. Empty
@@ -400,8 +402,7 @@ a face, pink cheeks, headphones and little arms and legs. It has two moods:
 
 Small movements elsewhere:
 - the rows of the sets list rise into place one after the other when the
-  list appears, and the character in a row's writing square grows and tilts
-  a little while the row is hovered;
+  list appears;
 - the header logo wiggles when "西瓜 Xigua" is hovered;
 - the sign-in card rises into place;
 - "Saved." pops in;
