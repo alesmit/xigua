@@ -58,3 +58,13 @@ export function SpeakerIcon({ className = "size-4" }: { className?: string }) {
     </svg>
   );
 }
+
+// Two arrows chasing each other; with `one`, a "1" between them.
+export function RepeatIcon({ className = "size-4", one = false }: { className?: string; one?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />
+      {one && <path d="M11 10h1v4" />}
+    </svg>
+  );
+}

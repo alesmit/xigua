@@ -410,6 +410,14 @@ Code is in `src/lib/audio/`.
   - Its effect's cleanup pauses the audio. That is what stops the sound
     when the user leaves, because Next keeps the page mounted but hidden
     (see "How data flows"); the effect runs again on return and resumes.
+  - Repeat is all in the component and not stored. Repeating the set is
+    the audio element's own `loop`. Repeating one sentence is checked in
+    the same animation frame: when the time has run into another sentence
+    than the held one, it seeks back to the held one's start (and on
+    `ended`, for the last sentence, seeks back and plays). The held
+    sentence is the one at the time when the mode is turned on and after
+    every `seeked`, so a seek by the user moves it; the frame check skips
+    while `audio.seeking`, so that seek is not mistaken for running over.
   - The highlight can lead the sound by about 0.05 s (the MP3 encoder's
     delay) and clip lengths are whole milliseconds; neither is audible
     because every sentence starts after a pause.

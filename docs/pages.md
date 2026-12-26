@@ -235,6 +235,17 @@ continues from where it was.
 The bar, left to right:
 - a round filled play/pause button;
 - the time played, a seek slider, the length of the audio ("0:48 … 0:51");
+- a repeat button (two arrows in a loop). Each click moves to the next of
+  three states, named by its tooltip:
+  - "Repeat is off" (grey; the state when the page opens): the audio stops
+    at the end of the set;
+  - "Repeating the set" (green): after the last sentence the audio starts
+    again from the first;
+  - "Repeating one sentence" (green, with a "1" in the loop): the sentence
+    being spoken, with its pauses, starts again each time it ends. Clicking
+    another sentence or moving the seek slider repeats the sentence landed
+    on instead.
+  The state is not remembered;
 - a speed picker: 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2× (1× when the page
   opens; the pitch does not change). Tooltip "Playback speed".
 
@@ -357,7 +368,7 @@ browser's own `title` tooltips are not used.
 
 Controls with a tooltip: theme toggle ("Switch theme"); the cards icon on a set row ("Study flashcards", with the number due, or "No cards yet"); the play button on a flashcard ("Listen to the Chinese" / "Stop", naming the set's target language); play and download icons on a set row
 ("Play audio" / "Download audio", or why they are disabled) and the bin next to them
-("Delete set"); the player's speed picker ("Playback speed"); in the timeline, the play button of a voice block ("Play a
+("Delete set"); the player's repeat button ("Repeat is off" / "Repeating the set" / "Repeating one sentence") and speed picker ("Playback speed"); in the timeline, the play button of a voice block ("Play a
 sample" / "Stop the sample"), the pauses ("Short pause" / "Long pause"),
 the loop mark ("Then the next sentence") and "Play one sentence" ("Hear
 one sentence the way it will sound in the audio"); in a sentence row, the

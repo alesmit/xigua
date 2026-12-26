@@ -669,3 +669,14 @@ side and sit to the left of the sentence count and date, centred
 vertically, and for the grey pinyin beside the Chinese sample sentence to
 go. Agent's call: on a phone, where that right-hand block is hidden, the
 label opens the grey line under the sentence.
+
+**The player can repeat the set or one sentence** (owner, 2026-12-26). The
+product is about listening on repeat, but the player stopped at the end of
+the file; the agent pointed this out and the owner asked for repeat.
+Looping a sentence had been left on the player's "not built" list on
+2026-12-25. Agent's calls, open to change: one button in the bar between
+the seek slider and the speed picker that goes off → set → sentence, as
+music players do, grey when off and rind green when on, with a "1" in the
+icon for one sentence; the repeated sentence includes its pauses and
+follows the user when they click another sentence or seek; off when the
+page opens and not remembered, like the speed.

@@ -3,10 +3,11 @@
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { TimelineLine } from "@/lib/audio/plan";
 import { HANZI_FONT, LANGUAGE, type Language, type LanguagePair } from "@/lib/languages";
-import { ChevronIcon, PauseIcon, PlayIcon } from "./icons";
+import { ChevronIcon, PauseIcon, PlayIcon, RepeatIcon } from "./icons";
 
 // The player page's client side: an <audio> element for the set's file, the
-// transcript that follows it, and a bar with play/pause, seek and speed.
+// transcript that follows it, and a bar with play/pause, seek, repeat and
+// speed.
 
 // A sentence of the transcript: where it is in the file, its two texts and
 // their readings (pinyin; empty for a language without one).
@@ -16,6 +17,17 @@ type Side = "source" | "target";
 type Current = { index: number; side: Side };
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+// What happens at the end: nothing, the whole set starts again, or the
+// sentence being spoken starts again. The repeat button goes through them
+// in this order.
+const REPEATS = ["off", "set", "sentence"] as const;
+type Repeat = (typeof REPEATS)[number];
+const REPEAT_LABEL: Record<Repeat, string> = {
+  off: "Repeat is off",
+  set: "Repeating the set",
+  sentence: "Repeating one sentence",
+};
 
 // After the user scrolls by hand the transcript stops following for this
 // long, so they can look for a sentence without being pulled back.
@@ -49,6 +61,10 @@ export function Player({ src, lines, durationMs, languages }: Props) {
   const [current, setCurrent] = useState<Current>({ index: 0, side: "source" });
   const [speed, setSpeed] = useState(1);
   const [failed, setFailed] = useState(false);
+  const [repeat, setRepeat] = useState<Repeat>("off");
+  // The same for the listeners below, and the sentence that is repeated.
+  const repeating = useRef<Repeat>("off");
+  const held = useRef(0);
 
   // Follow the sound: every frame while playing, and after each seek. The
   // state only changes when another sentence or side begins.
@@ -61,7 +77,13 @@ export function Player({ src, lines, durationMs, languages }: Props) {
       const side: Side = ms >= lines[index].targetMs ? "target" : "source";
       setCurrent((was) => (was.index === index && was.side === side ? was : { index, side }));
     };
+    const start = (index: number) => (element.currentTime = lines[index].startMs / 1000);
     const follow = () => {
+      // Repeating a sentence: when the sound runs into the next one, go
+      // back. A seek is the user choosing another sentence, not that.
+      if (repeating.current === "sentence" && !element.seeking) {
+        if (lineAt(lines, element.currentTime * 1000) !== held.current) start(held.current);
+      }
       sync();
       frame = requestAnimationFrame(follow);
     };
@@ -76,10 +98,22 @@ export function Player({ src, lines, durationMs, languages }: Props) {
       cancelAnimationFrame(frame);
       sync();
     };
+    const onSeeked = () => {
+      held.current = lineAt(lines, element.currentTime * 1000);
+      sync();
+    };
+    // The file ends when its last sentence does. (Repeating the set never
+    // gets here: the element loops by itself.)
+    const onEnded = () => {
+      if (repeating.current !== "sentence") return;
+      start(held.current);
+      element.play().catch(() => {});
+    };
     const onError = () => setFailed(true);
     element.addEventListener("play", onPlay);
     element.addEventListener("pause", onPause);
-    element.addEventListener("seeked", sync);
+    element.addEventListener("seeked", onSeeked);
+    element.addEventListener("ended", onEnded);
     element.addEventListener("error", onError);
     // The user pressed Play to get here, so start; a browser that refuses
     // leaves the player paused, waiting for its play button.
@@ -90,7 +124,8 @@ export function Player({ src, lines, durationMs, languages }: Props) {
       cancelAnimationFrame(frame);
       element.removeEventListener("play", onPlay);
       element.removeEventListener("pause", onPause);
-      element.removeEventListener("seeked", sync);
+      element.removeEventListener("seeked", onSeeked);
+      element.removeEventListener("ended", onEnded);
       element.removeEventListener("error", onError);
       element.pause();
     };
@@ -139,6 +174,15 @@ export function Player({ src, lines, durationMs, languages }: Props) {
     audio.current!.playbackRate = value;
   };
 
+  const nextRepeat = () => {
+    const element = audio.current!;
+    const next = REPEATS[(REPEATS.indexOf(repeat) + 1) % REPEATS.length];
+    repeating.current = next;
+    held.current = lineAt(lines, element.currentTime * 1000);
+    element.loop = next === "set";
+    setRepeat(next);
+  };
+
   return (
     <>
       <audio ref={audio} src={src} preload="auto" />
@@ -159,6 +203,17 @@ export function Player({ src, lines, durationMs, languages }: Props) {
           ) : (
             <SeekBar audio={audio} seconds={durationMs / 1000} onSeek={seek} />
           )}
+          <button
+            type="button"
+            onClick={nextRepeat}
+            aria-label={REPEAT_LABEL[repeat]}
+            data-tooltip={REPEAT_LABEL[repeat]}
+            className={`inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-foreground/6 ${
+              repeat === "off" ? "text-muted hover:text-foreground" : "text-second"
+            }`}
+          >
+            <RepeatIcon className="size-5" one={repeat === "sentence"} />
+          </button>
           <span className="relative inline-flex shrink-0 items-center">
             <select
               aria-label="Speed"
