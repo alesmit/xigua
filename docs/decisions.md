@@ -710,3 +710,11 @@ Agent's calls, open to change: the README's sections and wording; the
 pictures live in `docs/readme/`; the mascot there is a standalone SVG copy
 of the "hello" mood with mid-tone greys, because GitHub shows it as an
 image on both light and dark pages and cannot run the app's component.
+
+**`/sets/new` checks sign-in itself** (owner). This takes `requireUser()`
+on `/sets/new` off the list of hardening notes left alone on 2026-12-01.
+With the repository about to be public the owner asked for a review of the
+allowlist; it found no way in, and this one page relying on the header's
+check, so a signed-out visitor could be sent the empty editor (no data, and
+every action refused) before being redirected. Agent's call: while the
+check runs the page shows only its breadcrumbs.

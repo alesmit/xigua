@@ -66,7 +66,8 @@ One page edits everything about a set, and **nothing is stored until the
 user presses Save**. While a saved set loads, two pulsing grey bars
 stand where the title and description fields will be, in boxes of the same
 heights, so the page does not jump when the editor appears; `/sets/new` has
-nothing to load and shows no placeholder.
+nothing to load and shows no placeholder, only its breadcrumbs for the
+moment the sign-in check takes.
 
 `/sets/new` is this same page for a set that does not exist yet; its first
 Save creates the set.
