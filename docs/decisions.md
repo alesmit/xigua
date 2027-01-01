@@ -693,3 +693,20 @@ logo on the light page colour as a PNG in `public/`, since phones do not
 reliably take an SVG there; with the screen off a repeated sentence turns
 back 250 ms early, which would clip the end of the speech only if the long
 pause were set shorter than that.
+
+## 2027-01-01
+
+**The repository is public, as a showcase** (owner). The owner wants
+companies reviewing their applications as a product engineer to be able to
+read it, this decision log included. Before the switch the agent scanned
+the whole git history for keys and personal data and found none. The
+owner's choices:
+- no licence file: the code is there to be read, not reused;
+- the production address stays in `docs/architecture.md`: the allowlist
+  keeps strangers from signing in;
+- a `README.md` for people, with the mascot, the name as the header shows
+  it ("西瓜 Xigua") and the owner's screenshots.
+Agent's calls, open to change: the README's sections and wording; the
+pictures live in `docs/readme/`; the mascot there is a standalone SVG copy
+of the "hello" mood with mid-tone greys, because GitHub shows it as an
+image on both light and dark pages and cannot run the app's component.

@@ -65,6 +65,8 @@ src/lib/auth/   session cookie, allowlist, getCurrentUser/requireUser, signOut, 
 src/db/         index.ts (client), schema.ts (tables), migrate.mts (applies migrations)
 drizzle/        generated SQL migrations; commit them
 docs/           project documentation for agents
+docs/readme/    pictures used by README.md: screenshots and mascot.svg, a standalone copy of the mascot (keep in step with src/components/mascot.tsx)
+README.md       the repository's public front page, for people; agents read CLAUDE.md and docs/
 docker-compose.yml   local Postgres only
 ```
 

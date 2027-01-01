@@ -64,8 +64,7 @@ For each sentence, in order:
   database change.
 - Changing a set's languages after it is saved.
 - Traditional Chinese.
-- Playing a whole set in the browser (only voice samples and single
-  sentences can be heard there), sharing sets.
+- Sharing sets.
 - For the flashcards: a review page that mixes the cards of all sets,
   grading a card with more than "knew it" or "didn't", statistics.
 - Public sign-up. Only emails on an allowlist can sign in.
